@@ -165,12 +165,37 @@ async function run(box, src, own) {
     box.textContent = String(e.message || e).split("\n")[0];
   }
 }
+// Diagrams whose box was not in the document when their turn came: a detached element has no
+// computed style, so its colours would all read as black. Each is drawn when its box is attached;
+// weak references, so a box that is thrown away never attached is not kept alive.
+const unattached = new Set();
+let attachWatch = null;
+function drawWhenAttached(box, src, own) {
+  unattached.add({ box: new WeakRef(box), src, own });
+  attachWatch ||= new MutationObserver(() => {
+    for (const job of unattached) {
+      const waiting = job.box.deref();
+      if (!waiting) unattached.delete(job);
+      else if (waiting.isConnected) {
+        unattached.delete(job);
+        renderDiagram(waiting, job.src, job.own);
+      }
+    }
+    if (!unattached.size) {
+      attachWatch?.disconnect();
+      attachWatch = null;
+    }
+  });
+  attachWatch.observe(document.documentElement, { childList: true, subtree: true });
+}
 /**
  * Draw `src` into `box` with the block attributes `own` (serial; the panel's preview uses it
- * too).
+ * too). A box that is not in the document yet is drawn once it is attached.
  */
 export const renderDiagram = (box, src, own) =>
-  (queue = queue.then(() => run(box, src, own)).catch(() => {}));
+  (queue = queue
+    .then(() => (box.isConnected ? run(box, src, own) : drawWhenAttached(box, src, own)))
+    .catch(() => {}));
 /** Resolves when every diagram queued so far is drawn (or shows its error). */
 export const diagramsDrawn = () => queue;
 /**

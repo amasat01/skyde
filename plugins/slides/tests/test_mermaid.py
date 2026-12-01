@@ -167,3 +167,41 @@ def test_panel_writes_attrs_one_undo(open_deck, rig):
         "mermaid:" not in t2 and "look=handDrawn" in t2 and "curve=step" in t2
     )  # one undo undid the whole "use as default"
     assert not p.errors
+
+
+def test_a_diagram_queued_while_its_slide_is_detached_takes_the_slide_colours_once_attached(
+    open_deck,
+):
+    # the stage can queue a slide's diagram before the slide is in the document; a detached
+    # element has no computed style, so drawing then would paint every colour black
+    p = open_edit(open_deck, "# A\n\nplain\n")
+    fills = p.evaluate(
+        """async () => {
+          const { renderDiagram, diagramsDrawn } = await import('/plugins/slides/page/rich.js');
+          const stage = document.getElementById('stage');
+          const slideWith = () => {
+            const slide = Object.assign(document.createElement('div'), { className: 'slide' });
+            const box = Object.assign(document.createElement('div'), { className: 'mermaid' });
+            slide.append(box);
+            return [slide, box];
+          };
+          const src = 'graph LR\\n  A --> B';
+          const [early, earlyBox] = slideWith();
+          stage.append(early);
+          renderDiagram(earlyBox, src, {});
+          await diagramsDrawn();
+          const [late, lateBox] = slideWith();
+          renderDiagram(lateBox, src, {});
+          await diagramsDrawn();
+          const drawnDetached = lateBox.querySelector('svg') !== null;
+          stage.append(late);
+          while (!lateBox.querySelector('svg')) await new Promise((r) => setTimeout(r, 20));
+          await diagramsDrawn();
+          const fill = (box) =>
+            getComputedStyle(box.querySelector('.node rect, .node polygon')).fill;
+          return [drawnDetached, fill(earlyBox), fill(lateBox)];
+        }"""
+    )
+    drawn_detached, attached_fill, late_fill = fills
+    assert not drawn_detached
+    assert late_fill == attached_fill and late_fill != "rgb(0, 0, 0)"
