@@ -1488,6 +1488,9 @@ body.view-fullscreen #backstage {
 .ed-pane .cm-editor {
   flex: 1;
   min-width: 0;
+  /* a flex item grows to its content by default: bounded, the text scrolls inside the editor
+     instead of the page scrolling the app's bars away */
+  min-height: 0;
   font: var(--fs-code) / 1.5 var(--font-code);
   background: var(--bg);
   color: var(--text);

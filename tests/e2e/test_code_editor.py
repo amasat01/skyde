@@ -9,7 +9,8 @@ import pytest
 from helpers import LOCAL, VIEW, connect, plant_listing, put, ratio, refuse_sockets_until, until
 
 SAVE = "ControlOrMeta+S"
-EDITOR = "#editor-area .ed-pane:not([hidden]) .cm-content"
+PANE = "#editor-area .ed-pane:not([hidden])"
+EDITOR = f"{PANE} .cm-content"
 BAR = "#ed-bar"
 FILES = {
     "tool.py": "def f(x):\n    return x + 1  # note\n",
@@ -612,3 +613,25 @@ def test_the_caret_of_a_file_tab_is_visible_in_dark_mode(workspace_page, theme):
     )
     # WCAG's minimum contrast for a non-text interface mark
     assert ratio(caret, ground) >= 3, (theme, caret, ground)
+
+
+def test_a_long_file_scrolls_inside_its_tab_and_the_app_bars_stay(workspace_page):
+    page, folder, _ = workspace_page
+    put(f"{folder}/long.py", "".join(f"line_{i} = {i}\n" for i in range(400)))
+    explorer(page, "long.py")
+    bars_top = page.evaluate("document.getElementById('top').getBoundingClientRect().top")
+    page.hover(f"{PANE} .cm-scroller")
+    page.mouse.wheel(0, 600)
+    until(lambda: page.evaluate(f"document.querySelector('{PANE} .cm-scroller').scrollTop") > 0)
+    sizes = page.evaluate(
+        f"""() => {{
+          const editor = document.querySelector('{PANE} .cm-editor');
+          const pane = editor.closest('.ed-pane');
+          return [editor.getBoundingClientRect().height, pane.getBoundingClientRect().height,
+                  document.scrollingElement.scrollTop,
+                  document.getElementById('top').getBoundingClientRect().top];
+        }}"""
+    )
+    editor_h, pane_h, page_scrolled, bars_after = sizes
+    assert editor_h <= pane_h
+    assert (page_scrolled, bars_after) == (0, bars_top)
