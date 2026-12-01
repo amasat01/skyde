@@ -105,5 +105,8 @@ gate: format-check type-check native host
 	$(PY) -m pytest -q -n 4 --dist loadfile --durations=15 -m 'not live' tests plugins  # host and plugin tests
 	$(PY) -m pytest -q -m live tests  # real hardware counters: serial, nothing else running from this gate
 
-run: host  # the app window on DECK (a deck or a workspace folder), service halves on the venv's Python
+screenshots: host  # regenerate docs/images/ from examples/tour.md through the test rig's browser (no app window)
+	$(PY) tools/screenshots.py
+
+run: host  # the app window on DECK (a deck or a workspace folder), the venv's Python for Sphinx template builds
 	native/target/release/skyde-host --python $(abspath $(PY)) $(DECK)
