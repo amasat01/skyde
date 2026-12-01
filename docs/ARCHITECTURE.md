@@ -15,7 +15,7 @@ files) and [REMOTE.md](REMOTE.md) (first run on a remote host).
   host (native/, Rust, inside the app process; `skyde-host` is the same host, headless with --no-browser)
         |   \--> web listener (second loopback port, one origin per app)
         |    \--> share listener (HTTPS, LAN; phone remote /r, audience /v), only while a share runs
-        |     \--> service halves (plugins/<id>/service, Python child processes, JSON-RPC on stdin / stdout)
+        |     \--> service halves (plugins/<id>/service, Rust crates linked into the app, JSON-RPC on an in-memory stream)
         |  Transport: local commands, or one SSH connection
         v
   kernel host (this Mac or an SSH host): tmux session -> ipykernel, shell window, metrics agent (remote/skyde_agent.py)
@@ -27,8 +27,8 @@ files) and [REMOTE.md](REMOTE.md) (first run on a remote host).
   serves the frontend files, owns the single kernel `Session` and speaks the Jupyter wire protocol to the kernel
   itself, reads and writes files, runs git, serves the agent endpoint (MCP) and the bus, and relays kernel output to
   every connected page as events. It starts no sidecar: the window, the host and the listeners share one process.
-- **Service halves.** A plugin's server-side code runs as its own child process of the host, started on first use;
-  the slides service is Python. The host never names a plugin: it knows only the manifests and the JSON-RPC contract
+- **Service halves.** A plugin's server-side code is a Rust crate linked into the app (a `command` half may also be a
+  subprocess, see PLUGINS.md), started on first use; the slides and graph plugins use linked halves. The host never names a plugin: it knows only the manifests and the JSON-RPC contract
   of [PLUGINS.md](PLUGINS.md).
 - **Kernel host.** The machine that runs the code. The kernel lives in a tmux session there, so it survives host
   restarts and dropped connections: a reconnect finds the session by name. A tiny stdlib-only agent on the host
@@ -106,7 +106,7 @@ wires them.
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
 | `plugins.rs`, `manifest.rs` | The plugin registry: reads `plugins/<id>/manifest.json`, checks its shape, says which kind a document opens as |
 | `routes.rs`              | `GET /api/plugins`, the trust grant, a plugin's page files and its generic service route                          |
-| `service.rs`, `services.rs` | Service halves: one child process per plugin, JSON-RPC over stdin / stdout, started on need, restarted, stopped with the host; the `service_call` op |
+| `service.rs`, `services.rs` | Service halves: one per plugin (a linked crate on an in-memory stream, or a child process on stdin / stdout), JSON-RPC, started on need, restarted, stopped with the host; the `service_call` op |
 | `hostreq.rs`             | The requests a service sends to the host (`host/...`)                                                             |
 | `page_requests.rs`       | Ask the editor page for something and wait for its answer (`POST /api/page-request/<id>`)                         |
 | `bus.rs`, `buspage.rs`   | The bus: typed topics with a writer namespace, `{seq, t}`, reader modes, the binary page frame, each page's reader |

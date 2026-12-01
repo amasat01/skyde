@@ -4,7 +4,10 @@ Written from `plugins/slides/page/deck.js`, `plugins/slides/page/slides.js` and 
 
 ## Deck
 
-A deck is one Markdown file. Slides are separated by a line `---`.
+A deck is one Markdown file. Slides are separated by a line `---`. `examples/tour.md` is a complete small deck
+(its own template, a cell with a plot, two columns, maths, a diagram); this is its start in the editor's text view:
+
+![The first slides of examples/tour.md as text](images/source-dark.png)
 
 Frontmatter is a flat block of `key: value` lines between two `---` lines (no nesting); a value in matching quotes reads as its content (`background: "#fff"`). The block at the very top
 is the deck frontmatter and is also slide 1's own. A `---` block right after a separator is that slide's

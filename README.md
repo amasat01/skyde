@@ -1,17 +1,20 @@
 # SkyDE
 
-A local browser app for live code presentations. A Markdown deck becomes 16:9 slides with morph transitions
-between them. Code cells on the slides run live in a Jupyter kernel on a local or remote machine. A `.pptx`
-template can supply the look, gauges show CPU, RAM and GPU load of the machine running the code, and there is a
-presenter view and a presenting mode.
+A macOS app for live slides. A Markdown deck becomes 16:9 slides with morph transitions between them. Code
+cells on the slides run live in a Jupyter kernel on this Mac or on a remote machine over ssh, and their output
+(text, tables, plots) stays on the slide. A `.pptx` template can supply the look, gauges show CPU, RAM and GPU
+load of the machine running the code, and there are a presenter view, a presenting mode and exports (PDF, HTML,
+PowerPoint). Next to the deck, SkyDE edits code and text files and shows `*.graph.json` files as graphs. The
+window is a native shell around a web page; the same page opens in any browser on the URL the host prints.
 
-## Prerequisites
+![The slide editor: a code cell and the plot it drew, slide thumbnails on the left, the ribbon on top](docs/images/editor-light.png)
 
-- A Rust toolchain (`cargo`) to build the host in `native/`; for the macOS app bundle also `cargo install tauri-cli --version '^2'`.
-- Python venv from `requirements.txt` (`make venv`): the plugins' service halves run in it, and so do the tests.
-- On the host that runs the code (local or over ssh): `tmux`, and `ipykernel` in the Python you point the app at.
-- Google Chrome and node, only to run the tests (`make dev` installs the pinned test, format and type tools).
-- node and network, only for `make vendor` (rebuilds `frontend/vendor/` and `plugins/slides/page/vendor/`).
+| Presenting | Design (dark appearance) |
+|---|---|
+| ![A slide full screen while presenting](docs/images/presenting-dark.png) | ![The Design ribbon on a two-column slide](docs/images/design-dark.png) |
+
+The pictures show `examples/tour.md`, a six-slide deck with its own template (`examples/skyline.pptx`, made by
+`examples/make_template.py`). `make screenshots` regenerates them.
 
 ## Install
 
@@ -27,19 +30,40 @@ make brew-install
 `make brew-install` builds the app, installs it as the cask `skyde/local/skyde` from a local tap (with `tmux`), and
 nothing leaves the Mac. Launch SkyDE from Launchpad or Spotlight. `make brew-uninstall` removes it.
 
-## Run
+The kernel's host (this Mac, or a remote machine over ssh) needs `tmux` and a Python with `ipykernel`
+(`python3 -m pip install ipykernel`). `make venv` makes a venv of the repository's own requirements, which the
+tests use and `make run` hands to the host as its Python. Google Chrome and node are needed only for the tests (`make dev`
+installs the pinned test, format and type tools); node and network only for `make vendor` (rebuilds
+`frontend/vendor/` and `plugins/slides/page/vendor/`).
+
+## Quick start
+
+From a checkout (after `make venv dev`):
 
 ```
-make venv dev
 make host                              # builds native/target/release/skyde-host
-make run DECK=examples/demo.md         # DECK: a deck file or a workspace folder
+make run DECK=examples/tour.md         # DECK: a deck file or a workspace folder
 ```
 
-The app window opens on the deck, with the host inside the same process; the URL
-(`http://127.0.0.1:<port>/?token=...`) is also printed. Click the status pill to connect: host `local` or an
-alias from `~/.ssh/config`, the path of the Python to use, and a session name. The kernel lives in a tmux session
-on the host, so it survives a host restart and is picked up again on reconnect. Cmd/Ctrl+S saves the deck and
-its outputs; in a workspace Cmd/Ctrl+Shift+S saves a version.
+1. The window opens on the deck. Click a slide's thumbnail, then the status pill (top right) to connect: host
+   `local` or an alias from `~/.ssh/config` (`docs/REMOTE.md` is the checklist for a remote machine), the path of
+   a Python that has `ipykernel`, and a session name. The pill turns green ("idle").
+2. Slide 3 holds a live cell: click into it and press Shift+Enter. The plot appears on the slide.
+3. Press `f` (or F5) to present from this slide, Right and Left to step, Esc to leave. `p` opens the presenter
+   window, `g` the gauges.
+4. Cmd/Ctrl+S saves the deck and its outputs.
+
+The first slide's front matter names the template (`template: skyline.pptx`); `docs/FORMATS.md` defines every
+deck key, block and cell option.
+
+| Source text of the deck | Files of the open folder |
+|---|---|
+| ![The deck as Markdown in the code editor](docs/images/source-dark.png) | ![The Explorer listing the deck and its template](docs/images/files-dark.png) |
+
+## Using the app
+
+The kernel lives in a tmux session on the host, so it survives a host restart and is picked up again on
+reconnect. In a workspace Cmd/Ctrl+Shift+S saves a version.
 
 Every save that replaces a file of the open folder keeps the replaced content: the last 20 versions of each file are
 in a hidden `.versions/<file name>/` folder next to it (not for the outputs file; not on a remote host's folder).
@@ -52,14 +76,14 @@ asked), the last 1000.
 
 ```
 skyde-host [--port N] [--no-browser] [--share-bind ADDR] [--appearance system|off]
-        [--plugins DIR] [--python PATH] [--frontend DIR] [deck]
+        [--plugins DIR] [--python PATH] [--frontend DIR] [--into DIR] [deck]
 skyde-host run-check [--target local|<ssh alias>] [--python PATH] [--save] <deck>
 ```
 
 `--no-browser` stays headless and only prints the URL, `--share-bind` sets the address the share listener binds
 (instead of the LAN one), `--appearance off` stops reading the Mac's glass and accent settings, `--plugins` and
-`--frontend` name the plugin and page folders, `--python` the Python the plugins' service halves run with (else
-`python3`). `run-check` runs every cell of a deck headlessly and prints a table (`docs/FORMATS.md`).
+`--frontend` name the plugin and page folders, `--python` the Python that builds a Sphinx template and that a deck may name as `template_python` (else
+`python3`), `--into` the folder a `.skydebundle` file opens into. `run-check` runs every cell of a deck headlessly and prints a table (`docs/FORMATS.md`).
 
 Closing the window stops the host. Exporting a PDF in the window opens a save panel and prints the page natively.
 `make app-bundle` builds the macOS app bundle (`cargo tauri build`).
@@ -130,11 +154,14 @@ Keys are ignored while typing in an editor or form field.
 | F5, f | present from this slide (Shift+F5 from slide 1) |
 | Cmd+Return, Cmd+Shift+Return | outside an editor or field: present from this slide / from slide 1 |
 | Cmd/Ctrl+B, I, U | in the inline text editor: bold, italic, underline the selection (an empty selection formats the whole box) |
-| g | gauges overlay |
+| g | gauges overlay (while presenting: the slide grid) |
 | t | the docked terminal panel on or off (the Terminal button does the same); Esc stays in the terminal |
 | c | hide or show the toolbar |
-| p | open the presenter window |
+| p | open the presenter window (while presenting: the pen; h highlighter, e eraser, c clear ink) |
 | l | laser pointer |
+| b, w | while presenting: black or white screen |
+| digits, Enter | while presenting: jump to that slide number |
+| v, z, ? | while presenting: the cockpit (share links), zoom, key help |
 | m | presenting mode: show the bottom bar |
 | Cmd/Ctrl+S | save deck and outputs |
 | Cmd/Ctrl+Shift+S | save a version (workspace only) |
@@ -165,6 +192,7 @@ pages carry a strict CSP. A deck whose theme runs code on this Mac (a Sphinx fol
 ## Licences
 
 Vendored libraries in `frontend/vendor/` are built from npm packages by `tools/vendor`: CodeMirror (MIT),
-DOMPurify (MPL-2.0 or Apache-2.0), ansi_up (MIT), xterm.js and its fit addon (MIT), Google's material-color-utilities (Apache-2.0); the slides plugin's markdown-it (MIT), KaTeX (MIT) and Mermaid (MIT) are built into `plugins/slides/page/vendor/`. Fonts are SIL OFL 1.1: see `frontend/vendor/fonts/LICENSES.txt`. A template has its
-own licence and it applies to every deck that uses it; see `assets/templates/*/SOURCE.txt`. The bundled example
-uses SlidesCarnival "Hexagonal Tech", CC BY 4.0, credit to SlidesCarnival required.
+DOMPurify (MPL-2.0 or Apache-2.0), ansi_up (MIT), xterm.js and its fit addon (MIT), Google's material-color-utilities (Apache-2.0); the slides plugin's markdown-it (MIT), KaTeX (MIT) and Mermaid (MIT) are built into `plugins/slides/page/vendor/`. Fonts are SIL OFL 1.1: see `frontend/vendor/fonts/LICENSES.txt`. `examples/tour.md`, `examples/skyline.pptx` and the script that draws it are this project's own (Apache-2.0).
+A template you download has its own licence and it applies to every deck that uses it; `examples/demo.md` names
+the SlidesCarnival "Hexagonal Tech" template (CC BY 4.0, credit to SlidesCarnival required), which is not in this
+repository: see `NOTICE` and `assets/templates/*/SOURCE.txt` for where to fetch it.
