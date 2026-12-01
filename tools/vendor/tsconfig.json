@@ -1,0 +1,3 @@
+// The vendor build's own (empty) TypeScript settings. esbuild reads the nearest tsconfig.json; without this file
+// it would read the repository's, whose "paths" (for the page's type check) must not change how packages resolve.
+{}

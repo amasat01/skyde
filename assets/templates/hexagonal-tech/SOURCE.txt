@@ -1,0 +1,7 @@
+File: hexagonal-tech.pptx ("Imogen" / Hexagonal Tech, SlidesCarnival sc00029)
+Page: https://www.slidescarnival.com/template/imogen-free-presentation-template/399
+URL: https://www.slidescarnival.com/download/sc00029/imogen-free-presentation-template/pptx
+License: CC BY 4.0 (https://www.slidescarnival.com/terms-of-use#templates-license). Attribution to SlidesCarnival
+  required; photos keep their own licenses (keep the Credits slide if photos are used).
+Fetched: 2026-11-15
+sha256: 1e27e6e107df0c00409a361c426a987302934741bf622d9abd66cf8c6721bb41

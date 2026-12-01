@@ -1,0 +1,13 @@
+{
+  "format": "mv-graph",
+  "version": 1,
+  "nodes": [
+    { "id": "n1", "kind": "sine", "x": 40, "y": 40, "params": { "freq": 2 } },
+    { "id": "n2", "kind": "gain", "x": 240, "y": 40, "params": { "factor": 0.5 } },
+    { "id": "n3", "kind": "scope", "x": 440, "y": 40, "params": {} }
+  ],
+  "edges": [
+    { "from": "n1.out", "to": "n2.in" },
+    { "from": "n2.out", "to": "n3.in" }
+  ]
+}

@@ -1,0 +1,36 @@
+[package]
+name = "skyde-web"
+description = "SkyDE host: the web part, proxied web items, sharing with other devices, the Mac's appearance."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+skyde-core.workspace = true
+skyde-fetch.workspace = true
+axum.workspace = true
+base64.workspace = true
+bytes = "1"
+futures.workspace = true
+getrandom.workspace = true
+http-body-util = "0.1"
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+rcgen = { version = "0.13", default-features = false, features = ["ring", "pem"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde_json.workspace = true
+serde_urlencoded = "0.7"
+sha2 = "0.10"
+subtle.workspace = true
+tokio.workspace = true
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+tokio-util.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+# the paused clock: a share's 12 h lifetime is crossed by moving the clock
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

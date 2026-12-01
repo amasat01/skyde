@@ -1,0 +1,4 @@
+/* The echo fixture's manifest stylesheet: the page half reads this property when it starts. */
+:root {
+  --echo-styled: 1;
+}

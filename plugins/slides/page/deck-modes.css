@@ -1,0 +1,691 @@
+/*
+ * The deck's modes, loaded by the host before the deck starts (the slides manifest's `styles`):
+ * presenter cockpit, arrange, presenting (bar, menu, laser), print, ink, recording, sharing; read
+ * from the deck root's classes.
+ */
+/* presenter cockpit */
+#presenter {
+  display: none;
+}
+/* the cockpit as the presenter window's deck root: it fills the window's one view box */
+#presenter.presenter {
+  box-sizing: border-box;
+  min-height: 100%;
+  align-content: start;
+  background: var(--chrome-canvas);
+  display: grid;
+  grid-template-columns: 62fr 38fr;
+  gap: 24px;
+  padding: 24px;
+  flex: 1;
+  min-height: 0;
+}
+#pv-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+}
+#pv-main .pv-frame {
+  flex: none;
+}
+#presenter aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+}
+#presenter h2,
+.pv-in h2 {
+  margin: 0;
+  font-size: var(--fs-large);
+  font-weight: 500;
+  color: var(--chrome-muted);
+}
+.pv-frame {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--stage-ar);
+  background: var(--bg);
+  border: 1px solid var(--chrome-line);
+  align-self: start;
+}
+.pv-frame .slide {
+  width: var(--stage-w);
+  height: var(--stage-h);
+  inset: auto;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+#notes {
+  margin: 0;
+  max-width: 68ch;
+  overflow: auto;
+  white-space: pre-wrap;
+  font: 20px/1.5 var(--font-ui);
+  color: var(--chrome-text);
+}
+#timer {
+  font-size: 56px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+#pv-pos {
+  font-size: 24px;
+  color: var(--chrome-muted);
+  font-variant-numeric: tabular-nums;
+}
+#pv-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--fs-large);
+  font-variant-numeric: tabular-nums;
+}
+#pv-status span:not(.light) {
+  color: var(--chrome-muted);
+}
+#pv-state {
+  color: var(--chrome-text) !important;
+}
+
+.cell.selected {
+  outline: 1px solid color-mix(in srgb, var(--chrome-accent) 55%, transparent);
+  outline-offset: 3px;
+}
+.deck-root.presenting .cell.selected {
+  outline-color: transparent;
+} /* the audience never sees command-mode selection */
+
+/* presenting: idle cursor, bottom bar, context menu, laser (the host hides the chrome) */
+.deck-root.presenting.idle,
+.deck-root.presenting.idle * {
+  cursor: none !important;
+}
+
+.pbar {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: var(--chrome-surface);
+  border: 1px solid var(--chrome-line);
+  border-radius: 8px;
+  color: var(--chrome-text);
+  font-size: var(--fs-small);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s,
+    visibility 0.25s;
+}
+.deck-root.presenting.bar-on .pbar {
+  opacity: 1;
+  visibility: visible;
+}
+.pbar button,
+.pmenu button {
+  background: transparent;
+  border: 1px solid transparent;
+  color: inherit;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: var(--fs-small);
+  text-align: left;
+}
+.pbar button:hover,
+.pmenu button:hover,
+.pmenu button:focus {
+  background: var(--chrome-surface);
+}
+.pbar button:focus-visible,
+.pmenu button:focus-visible {
+  outline: 2px solid var(--chrome-accent);
+  outline-offset: 1px;
+}
+.pbar button[aria-pressed="true"] {
+  background: var(--chrome-surface);
+  color: var(--alert);
+}
+.ppos {
+  min-width: 52px;
+  text-align: center;
+  color: var(--chrome-muted);
+}
+
+.pmenu {
+  position: fixed;
+  z-index: 30;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  background: var(--chrome-surface);
+  border: 1px solid var(--chrome-line);
+  border-radius: 8px;
+  color: var(--chrome-text);
+  box-shadow: var(--chrome-lift);
+}
+.pmenu button {
+  width: 100%;
+}
+
+.pstate {
+  display: none;
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  z-index: 20;
+}
+.deck-root.presenting .pstate {
+  display: block;
+} /* colours: the .light table in chrome.css */
+
+.laser-dot {
+  position: fixed;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--alert);
+  box-shadow: 0 0 10px 3px color-mix(in srgb, var(--alert) 55%, transparent);
+  pointer-events: none;
+  z-index: 40;
+}
+.laser-dot.trail {
+  opacity: 0.4;
+  z-index: 39;
+}
+.deck-root.laser #stage,
+.deck-root.laser #stage * {
+  cursor: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pbar {
+    transition: none;
+  }
+  .laser-dot.trail {
+    display: none;
+  }
+}
+
+/*
+ * in-window cockpit: the real stage on the left, next slide, notes, timer and kernel state on
+ * the right
+ */
+.pv-in {
+  display: none;
+}
+.deck-root.presenting.cockpit {
+  flex-direction: row;
+}
+.deck-root.presenting.cockpit #viewport {
+  flex: 62 1 0;
+  min-width: 0;
+}
+.deck-root.presenting.cockpit .pv-in {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 38 1 0;
+  min-width: 0;
+  padding: 20px;
+  background: var(--chrome-surface);
+  color: var(--chrome-text);
+}
+.pv-in .pv-frame {
+  flex: none;
+}
+.pv-timer {
+  font-size: 48px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.pv-kernel {
+  color: var(--chrome-muted);
+  font-size: var(--fs-large);
+}
+.pv-notes {
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  font: 18px/1.5 var(--font-ui);
+}
+#draft {
+  position: fixed;
+  left: 50%;
+  top: 56px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 14px;
+  background: var(--chrome-surface);
+  color: var(--chrome-text);
+  border: 1px solid var(--chrome-line);
+  border-left: 3px solid var(--chrome-accent);
+  border-radius: var(--radius);
+  box-shadow: var(--chrome-lift);
+}
+/* the deck's printed sheet (export.js), which the host prints alone (host.print) */
+@media print {
+  @page {
+    size: 1920px 1080px;
+    margin: 0;
+  }
+  .deck-print .page {
+    width: 1920px;
+    height: 1080px;
+    aspect-ratio: auto;
+    border: 0;
+    break-after: page;
+  }
+  .deck-print .page:last-child {
+    break-after: auto;
+  }
+  /* handout: the slide with its speaker notes below, one sheet per slide on a taller named page */
+  @page handout {
+    size: 1920px 1480px;
+    margin: 0;
+  }
+  .deck-print .handout {
+    page: handout;
+    width: 1920px;
+    height: 1480px;
+    break-after: page;
+    background: #fff;
+    color: #111;
+  }
+  .deck-print .handout:last-child {
+    break-after: auto;
+  }
+  .deck-print .handout .page {
+    break-after: auto;
+  }
+  .deck-print .handout-notes {
+    box-sizing: border-box;
+    height: 400px;
+    padding: 40px 80px;
+    overflow: hidden;
+    font:
+      34px/1.45 system-ui,
+      sans-serif;
+    white-space: pre-wrap;
+  }
+}
+
+/*
+ * overlays (jump, find, grid, black/white screen, help, rehearsal), offline marker, slide
+ * transitions
+ */
+.pover {
+  position: fixed;
+  z-index: 40;
+  color: var(--chrome-text);
+  background: var(--chrome-surface);
+  font: 14px var(--font-ui);
+}
+.pjump {
+  right: 24px;
+  top: 24px;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  font-size: 28px;
+}
+.pscreen {
+  inset: 0;
+  z-index: 50;
+}
+.pfind {
+  left: 50%;
+  top: 20%;
+  transform: translateX(-50%);
+  width: 420px;
+  padding: 12px;
+  border: 1px solid var(--chrome-line);
+  border-radius: 8px;
+}
+.pfind input {
+  width: 100%;
+}
+.pfind button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-top: 2px;
+}
+.pgrid {
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  padding: 24px;
+  overflow: auto;
+  align-content: start;
+}
+.pth {
+  padding: 0;
+  background: none;
+  border: 2px solid transparent;
+  text-align: left;
+}
+.pth.cur {
+  border-color: var(--chrome-accent);
+}
+.pth.dim {
+  opacity: 0.4;
+}
+.pth .pv-frame {
+  pointer-events: none;
+}
+.phelp {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 18px;
+  padding: 20px 26px;
+  border: 1px solid var(--chrome-line);
+  border-radius: 8px;
+}
+.phelp h3 {
+  grid-column: 1 / 3;
+  margin: 0 0 6px;
+}
+.phelp kbd {
+  color: var(--chrome-muted);
+}
+.psave {
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 14px;
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--radius);
+}
+.pv-in.offline .pv-kernel {
+  color: var(--err);
+}
+.pv-budget {
+  color: var(--chrome-muted);
+  font-variant-numeric: tabular-nums;
+}
+html[data-tr="fade"] *,
+html[data-tr="push"] * {
+  view-transition-name: none !important;
+}
+html[data-tr="push"]::view-transition-old(root) {
+  animation: 300ms ease both pv-to-l;
+}
+html[data-tr="push"]::view-transition-new(root) {
+  animation: 300ms ease both pv-from-r;
+}
+html[data-tr="push"][data-dir="back"]::view-transition-old(root) {
+  animation-name: pv-to-r;
+}
+html[data-tr="push"][data-dir="back"]::view-transition-new(root) {
+  animation-name: pv-from-l;
+}
+@keyframes pv-to-l {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes pv-from-r {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes pv-to-r {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes pv-from-l {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+/* zoom: the pick layer and its rubber band */
+.zsel {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  cursor: crosshair;
+}
+.zband {
+  position: fixed;
+  border: 2px solid var(--alert);
+  background: color-mix(in srgb, var(--alert) 12%, transparent);
+}
+/* ink: the pen layer over the stage (zooms with it), its mirror over the presenter's frame */
+#ink,
+#pink {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+  pointer-events: none;
+  display: none;
+  z-index: 5;
+}
+.deck-root.presenting #ink,
+#pink {
+  display: block;
+}
+#pink {
+  position: fixed;
+  left: 0;
+  top: 0;
+  transform: none;
+  z-index: 30;
+}
+.deck-root[data-tool] #ink {
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+#ink path,
+#pink path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* recording: a red dot while it runs */
+.deck-root.recording::after {
+  content: "";
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--rec);
+  z-index: 60;
+  pointer-events: none;
+}
+/* sharing: the Present question, the cockpit's QR codes and fingerprint */
+.pshare {
+  padding: 14px 16px;
+  color: var(--chrome-text);
+  background: var(--chrome-surface);
+  border: 1px solid var(--chrome-line);
+  border-radius: 10px;
+  font: 14px var(--font-ui);
+}
+.pshare[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pshare h3 {
+  margin: 0;
+  font-size: var(--fs-large);
+}
+.pshare .prow {
+  display: flex;
+  gap: 6px;
+}
+.pshare button {
+  background: var(--chrome-surface);
+  color: inherit;
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--radius);
+  padding: 6px 12px;
+}
+.pshare button.def {
+  border-color: var(--chrome-accent);
+}
+.pv-share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pv-share figure {
+  margin: 0;
+  width: 120px;
+  font-size: var(--fs-tiny);
+  text-align: center;
+}
+.pv-share svg {
+  width: 120px;
+  height: 120px;
+  display: block;
+}
+.pv-share .fp {
+  font: 10px var(--font-code, monospace);
+  word-break: break-all;
+  width: 100%;
+  margin: 0;
+}
+/* the File > Share page: one left-aligned column, the mode buttons, the status line, the QR codes
+   side by side, then the fingerprint wrapping inside the page's width */
+#bs-body #bs-share-modes {
+  justify-content: flex-start;
+}
+#bs-body [data-page="slides.share"] .pv-share {
+  align-items: flex-start;
+  margin-top: 14px;
+  width: 100%;
+  max-width: 560px;
+}
+#bs-body [data-page="slides.share"] .pv-share :is(.mode, .fp) {
+  flex: 0 0 100%;
+  margin: 0;
+}
+/* QR style panel */
+.qrpanel {
+  position: fixed;
+  right: 16px;
+  top: 56px;
+  width: 310px;
+  max-height: calc(100vh - 80px);
+  overflow: auto;
+  z-index: 60;
+  background: var(--chrome-surface);
+  color: var(--chrome-text);
+  border: 1px solid var(--chrome-line);
+  border-radius: 10px;
+  font: var(--fs-small) var(--font-ui);
+  box-shadow: var(--chrome-lift);
+}
+.qp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  font-weight: 600;
+}
+.qp-head button,
+.qp-body button,
+.qp-body select,
+.qp-body input {
+  font: inherit;
+  color: inherit;
+  background: var(--chrome-surface);
+  border: 1px solid var(--chrome-line);
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+.qp-prev {
+  margin: 0 12px;
+  height: 170px;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--fg, var(--text));
+  border-radius: 8px;
+}
+.qp-prev svg {
+  height: 100%;
+}
+.qp-body {
+  padding: 8px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.qp-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.qp-row > span {
+  width: 78px;
+  flex: none;
+  color: var(--chrome-muted);
+}
+.qp-row input[type="text"],
+.qp-row input:not([type]) {
+  min-width: 0;
+  flex: 1;
+}
+.qp-row input[type="color"] {
+  padding: 0;
+  width: 28px;
+  height: 24px;
+}
+.qp-sw {
+  width: 34px;
+  height: 34px;
+  padding: 4px !important;
+}
+.qp-sw svg {
+  width: 100%;
+  height: 100%;
+}
+.qp-sw[aria-pressed="true"] {
+  border-color: var(--chrome-accent) !important;
+}
+.qp-col {
+  width: 48px;
+  height: 24px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid var(--chrome-line);
+  background: var(--sw, transparent);
+}
+.qp-col[data-empty] {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--chrome-surface) 0 5px,
+    var(--chrome-line) 5px 6px
+  );
+}

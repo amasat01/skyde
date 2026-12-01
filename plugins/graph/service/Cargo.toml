@@ -1,0 +1,22 @@
+[package]
+name = "skyde-graph-service"
+workspace = "../../../native"
+description = "SkyDE graph plugin: the service half that evaluates open graphs and publishes their scopes."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "graph-service"
+path = "src/main.rs"
+
+[dependencies]
+skyde-service.workspace = true
+base64.workspace = true
+futures.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

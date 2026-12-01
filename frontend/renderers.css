@@ -1,0 +1,369 @@
+/*
+ * The host's item renderers (cell.js, gauges.js, control.js, terminal.js, media.js, web.js,
+ * outputs.js): their own markup, wherever a plugin mounts them (a slide's slot, a plugin's box,
+ * the terminal dock). A plugin lays a renderer out in its own boxes with its own stylesheet.
+ */
+.gauge {
+  text-align: center;
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+.gauge svg {
+  width: var(--gauge-size);
+  height: var(--gauge-size);
+  display: block;
+  margin: auto;
+}
+.gauge .track {
+  stroke: var(--gauge-track);
+}
+.gauge .arc {
+  stroke: var(--accent);
+  transition: stroke-dashoffset 250ms ease;
+}
+.gauge text {
+  fill: var(--text);
+  font: 600 24px var(--font-head, var(--font));
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+}
+.gauge.na .arc {
+  stroke: none;
+}
+.gauge.na text {
+  fill: var(--muted);
+}
+.gauge .lab {
+  color: var(--text-2);
+}
+.gauge .sub {
+  color: var(--muted);
+}
+.cell {
+  position: relative;
+  background: var(--code-bg, var(--surface));
+  border: 1px solid var(--border);
+  border-radius: var(--exhibit-radius);
+  overflow: hidden;
+}
+.cell:focus-within {
+  border-color: var(--accent);
+}
+.cell-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px var(--pad);
+  font-size: var(--fs-small);
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+.cell-bar .count {
+  color: var(--accent-2);
+  font-family: var(--font-code);
+}
+.cell-bar .spacer {
+  flex: 1;
+}
+.tools {
+  display: flex;
+  gap: 2px;
+}
+.tools svg {
+  width: 14px;
+  height: 14px;
+}
+.cell[data-status="running"] .status {
+  color: var(--accent-2);
+}
+.cell[data-status="error"] .status,
+.cell[data-status="lost"] .status {
+  color: var(--err);
+}
+.cell[data-status="ok"] .status {
+  color: var(--ok);
+}
+.editor .cm-editor {
+  background: transparent;
+  color: var(--text);
+  font: var(--fs-code)/1.5 var(--font-code);
+  outline: none;
+}
+.editor .cm-gutters {
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+}
+.editor .cm-activeLine,
+.editor .cm-activeLineGutter {
+  background: var(--surface-2);
+}
+/* the caret of every code editor: cells on slides (.editor) and the file tabs (.ed-pane) */
+.editor .cm-cursor,
+.ed-pane .cm-cursor {
+  border-left-color: var(--text);
+}
+.editor .cm-content,
+.ed-pane .cm-content {
+  caret-color: var(--text);
+}
+.editor .cm-line {
+  word-break: break-word;
+}
+.out {
+  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.out:empty {
+  display: none;
+}
+.cell[data-style="editor"] .out {
+  border-top: 1px solid var(--border);
+}
+.out pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: var(--fs-code)/1.4 var(--font-code);
+  color: var(--text-2);
+}
+.out pre.stderr {
+  color: var(--err);
+}
+.out pre.error {
+  padding-left: 12px;
+  border-left: 3px solid var(--err);
+  background: color-mix(in srgb, var(--err) 8%, transparent);
+}
+.out img,
+.out svg,
+.out video {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  margin: auto;
+}
+.stale {
+  color: var(--busy);
+  font-size: var(--fs-small);
+}
+.stale[hidden] {
+  display: none;
+}
+.cell[data-style="exhibit"] .stale {
+  position: absolute;
+  right: 96px;
+  bottom: 10px;
+}
+[data-fit="scroll"] .out {
+  overflow: auto;
+  max-height: 100%;
+}
+[data-fit="scale"] {
+  overflow: hidden;
+}
+iframe.web {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+  border-radius: var(--radius);
+}
+.out.cached {
+  opacity: 0.5;
+}
+.badge {
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+/* exhibit: no header row; Run is always visible but quiet; the signal line carries state */
+.signal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 4px;
+  width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.cell[data-status="running"] .signal {
+  width: 100%;
+  opacity: 1;
+  background: linear-gradient(90deg, transparent, var(--accent) 45%, var(--accent) 55%, transparent)
+    no-repeat;
+  background-size: 30% 100%;
+  animation: travel 1.4s linear infinite;
+}
+.cell[data-status="ok"] .signal,
+.cell[data-status="error"] .signal,
+.cell[data-status="lost"] .signal {
+  width: 56px;
+  opacity: 1;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+.cell[data-status="error"] .signal,
+.cell[data-status="lost"] .signal {
+  background: var(--err);
+}
+@keyframes travel {
+  from {
+    background-position: -30% 0;
+  }
+  to {
+    background-position: 130% 0;
+  }
+}
+.cell[data-style="exhibit"] .cell-bar {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.cell[data-style="exhibit"] :is(.count, .status, .spacer) {
+  display: none;
+}
+.cell[data-style="exhibit"] .tools {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  pointer-events: auto;
+  opacity: 0.35;
+  transition: opacity 0.15s;
+}
+.cell[data-style="exhibit"]:hover .tools,
+.cell[data-style="exhibit"] .tools:focus-within,
+.cell[data-status="running"] .tools {
+  opacity: 1;
+}
+.cell[data-style="exhibit"] .ms {
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.cell[data-style="exhibit"] .ms.on {
+  opacity: 0.85;
+}
+.cell[data-style="exhibit"] .badge {
+  position: absolute;
+  right: 150px;
+  bottom: 10px;
+} /* in the bar, never over the cached output */
+/* {control} inputs (slider, dropdown, toggle) */
+.control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  color: var(--fg);
+}
+.control input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent1, var(--accent));
+}
+.control select {
+  font: inherit;
+  padding: 4px 8px;
+}
+.out .cmp-prev {
+  opacity: 0.6;
+  border-bottom: 1px dashed var(--muted);
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+}
+.cmp-prev .lbl {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+.cell[data-style="exhibit"] .cm-gutters {
+  display: none;
+}
+.cell[data-style="exhibit"] .editor {
+  padding: calc(var(--exhibit-pad) * 0.6) var(--exhibit-pad);
+}
+.cell[data-show="code"] .out,
+.cell[data-show="output"] .editor {
+  display: none;
+}
+.out pre .more {
+  display: block;
+  color: var(--muted);
+  font-style: italic;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell[data-status="running"] .signal {
+    animation: none;
+    background: color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  .gauge .arc,
+  .cell .tools,
+  .cell .ms {
+    transition: none;
+  }
+}
+.gauges {
+  display: flex;
+  gap: var(--gap);
+}
+
+/* terminal and media */
+.term-host {
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.term-host .xterm {
+  height: 100%;
+}
+[data-media] :is(img, video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/*
+ * the terminal measures its own characters: docs CSS (letter-spacing, word-spacing, features)
+ * must not reach it
+ */
+.xterm,
+.xterm * {
+  letter-spacing: normal !important;
+  word-spacing: normal !important;
+  text-transform: none !important;
+  font-feature-settings: normal !important;
+  font-variation-settings: normal !important;
+  font-kerning: none !important;
+  text-indent: 0 !important;
+}
+.cell .cm-line {
+  transition: opacity 200ms;
+}
+.cell .cm-line.dim {
+  opacity: 0.3;
+}
+
+/* gauge history sparkline, draft prompt, export */
+.gauge .spark {
+  display: block;
+  width: 100%;
+  height: 1.2em;
+  margin-top: 2px;
+  opacity: 0.7;
+}
+.gauge .spark polyline {
+  stroke: var(--accent);
+}
+.gauge.na .spark {
+  visibility: hidden;
+}

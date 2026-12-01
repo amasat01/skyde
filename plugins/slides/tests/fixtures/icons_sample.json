@@ -1,0 +1,100 @@
+{
+ "native": {
+  "base": "https://icons.example.test/",
+  "sheets": [
+   {
+    "href": null,
+    "media": "",
+    "rules": [
+     {
+      "body": "--fa: normal 900 1em/1 TinyIcons;",
+      "k": "s",
+      "lost": false,
+      "sel": ":root"
+     },
+     {
+      "body": ";;;;;;;;;;;;;;;;;; font-weight: 900; content: \"A\";",
+      "k": "s",
+      "lost": true,
+      "sel": ".x::after"
+     },
+     {
+      "body": "color: red;;;;;;;;;;;;;;;;;;; line-height: inherit;",
+      "k": "s",
+      "lost": true,
+      "sel": ".w::after"
+     },
+     {
+      "body": ";;;;;;;;;;;;;;;;;; font-weight: 700; content: \"B\";",
+      "k": "s",
+      "lost": true,
+      "sel": ".y::before"
+     },
+     {
+      "body": ";;;;;;;;;;;;;;;;;; font-weight: 700;",
+      "k": "s",
+      "lost": true,
+      "sel": ".y::before"
+     }
+    ],
+    "text": "\n:root{--fa:normal 900 1em/1 TinyIcons}\n.x::after{font:var(--fa);font-weight:900;content:\"A\"}\n.w:after{color:red;font:var(--fa);line-height:inherit}\n.y::before{font:var(--other);font-weight:700;content:\"B\"}\n.y::before{font:var(--another);font-weight:700}\n"
+   },
+   {
+    "href": null,
+    "media": "",
+    "rules": [
+     {
+      "body": "color: red;",
+      "k": "s",
+      "lost": false,
+      "sel": ".z"
+     }
+    ],
+    "text": ".z{color:red}"
+   },
+   {
+    "href": null,
+    "media": "",
+    "rules": [
+     {
+      "body": "transition: none !important; animation: auto ease 0s 1 normal none running none !important;",
+      "k": "s",
+      "lost": false,
+      "sel": "*"
+     }
+    ],
+    "text": "*{transition:none!important;animation:none!important}"
+   }
+  ],
+  "snap": {
+   "article": [],
+   "body_class": "",
+   "footer": null,
+   "header": null,
+   "html_attrs": {},
+   "sidebar": null
+  }
+ },
+ "sample": {
+  "admonition": null,
+  "article": null,
+  "body": {
+   "bg": "#FFFFFF",
+   "family": "Times",
+   "fg": "#000000",
+   "sel": "body",
+   "weight": "400"
+  },
+  "code": null,
+  "h1": null,
+  "h2": null,
+  "header": null,
+  "hl": {},
+  "link": null,
+  "loaded": [],
+  "logo": null,
+  "pre": null,
+  "rules": [],
+  "title": ""
+ }
+}

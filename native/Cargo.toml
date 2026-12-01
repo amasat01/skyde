@@ -1,0 +1,46 @@
+# The Rust host of SkyDE: one cargo workspace, one crate per part.
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/ssh", "crates/kernel", "crates/files", "crates/platform", "crates/web", "crates/fetch", "crates/service", "crates/app", "../plugins/graph/service", "../plugins/slides/service"]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+skyde-core = { path = "crates/core" }
+skyde-ssh = { path = "crates/ssh" }
+skyde-kernel = { path = "crates/kernel" }
+skyde-files = { path = "crates/files" }
+skyde-platform = { path = "crates/platform" }
+skyde-web = { path = "crates/web" }
+skyde-service = { path = "crates/service" }
+skyde-fetch = { path = "crates/fetch" }
+skyde-graph-service = { path = "../plugins/graph/service" }
+skyde-slides-service = { path = "../plugins/slides/service" }
+axum = { version = "0.8.9", features = ["ws"] }
+futures = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }  # a relayed object keeps its key order
+thiserror = "2"
+tokio = { version = "1.54", features = ["full"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+tower-http = { version = "0.6", features = ["fs", "set-header"] }
+subtle = "2"
+getrandom = "0.3"
+base64 = "0.22"
+
+[workspace.lints.rust]
+missing_docs = "deny"
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+too_many_lines = "deny"
+
+[profile.release]
+lto = "thin"

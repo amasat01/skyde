@@ -1,0 +1,840 @@
+{
+ "name": "tiny",
+ "source": {
+  "file": "tiny.pptx",
+  "sha256": "2b1b79d41e61e26da28f6050d9782f75c7ffe4cfc4673aa64a85e44e8c329197"
+ },
+ "stage": {
+  "w": 1920,
+  "h": 1440
+ },
+ "tokens": {
+  "--dk1": "#000000",
+  "--lt1": "#FFFFFF",
+  "--dk2": "#1F497D",
+  "--lt2": "#EEECE1",
+  "--accent1": "#4F81BD",
+  "--accent2": "#C0504D",
+  "--accent3": "#9BBB59",
+  "--accent4": "#8064A2",
+  "--accent5": "#4BACC6",
+  "--accent6": "#F79646",
+  "--hlink": "#0000FF",
+  "--font-head": "Calibri",
+  "--font-body": "Calibri",
+  "--bg": "#FFFFFF",
+  "--fg": "#000000"
+ },
+ "master": {
+  "background": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1920 1440\" preserveAspectRatio=\"none\"><defs></defs><g transform=\"scale(0.0002099737532808399)\"><rect width=\"9144000\" height=\"6858000\" fill=\"#FFFFFF\"/><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><rect width=\"914400\" height=\"457200\" fill=\"#808080\" stroke=\"none\"/></g><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><path d=\"M0 457200L457200 0L914400 457200Z\" fill=\"#4F81BD\" stroke=\"none\"/></g><g transform=\"translate(1500 2500) rotate(0) scale(1 1) translate(-1500 -2500) translate(1000 2000) scale(2 2) translate(0 0)\"><g data-s=\"1\" transform=\"translate(200 200) rotate(0) scale(1 1) translate(-200 -200) translate(100 100)\"><polygon points=\"0,100 50,0 150,0 200,100 150,200 50,200\" fill=\"#C0504D\" stroke=\"none\"/></g></g><g data-s=\"1\" transform=\"translate(150010 150010) rotate(0) scale(1 1) translate(-150010 -150010) translate(10 10)\"><image href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC\" width=\"300000\" height=\"300000\" preserveAspectRatio=\"none\"/></g></g></svg>",
+  "boxes": {
+   "title": {
+    "x": 5.0,
+    "y": 4.0,
+    "w": 90.0,
+    "h": 16.67,
+    "font": "head",
+    "size": 117.3,
+    "color": "#000000",
+    "align": "c",
+    "valign": "m",
+    "bold": false
+   },
+   "body": {
+    "x": 5.0,
+    "y": 23.33,
+    "w": 90.0,
+    "h": 66.0,
+    "font": "body",
+    "size": 85.3,
+    "color": "#000000",
+    "align": "l",
+    "valign": "t",
+    "bold": false
+   },
+   "date": {
+    "x": 5.0,
+    "y": 92.69,
+    "w": 23.33,
+    "h": 5.32,
+    "font": "body",
+    "size": 32.0,
+    "color": "#404040",
+    "align": "l",
+    "valign": "m",
+    "bold": false
+   },
+   "footer": {
+    "x": 34.17,
+    "y": 92.69,
+    "w": 31.67,
+    "h": 5.32,
+    "font": "body",
+    "size": 32.0,
+    "color": "#404040",
+    "align": "c",
+    "valign": "m",
+    "bold": false
+   },
+   "slide_number": {
+    "x": 71.67,
+    "y": 92.69,
+    "w": 23.33,
+    "h": 5.32,
+    "font": "body",
+    "size": 32.0,
+    "color": "#404040",
+    "align": "r",
+    "valign": "m",
+    "bold": false
+   }
+  }
+ },
+ "layouts": {
+  "Title Slide": {
+   "type": "title",
+   "background": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1920 1440\" preserveAspectRatio=\"none\"><defs></defs><g transform=\"scale(0.0002099737532808399)\"><rect width=\"9144000\" height=\"6858000\" fill=\"#FFFFFF\"/><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><rect width=\"914400\" height=\"457200\" fill=\"#808080\" stroke=\"none\"/></g><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><path d=\"M0 457200L457200 0L914400 457200Z\" fill=\"#4F81BD\" stroke=\"none\"/></g><g transform=\"translate(1500 2500) rotate(0) scale(1 1) translate(-1500 -2500) translate(1000 2000) scale(2 2) translate(0 0)\"><g data-s=\"1\" transform=\"translate(200 200) rotate(0) scale(1 1) translate(-200 -200) translate(100 100)\"><polygon points=\"0,100 50,0 150,0 200,100 150,200 50,200\" fill=\"#C0504D\" stroke=\"none\"/></g></g><g data-s=\"1\" transform=\"translate(150010 150010) rotate(0) scale(1 1) translate(-150010 -150010) translate(10 10)\"><image href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC\" width=\"300000\" height=\"300000\" preserveAspectRatio=\"none\"/></g></g></svg>",
+   "boxes": {
+    "title": {
+     "x": 7.5,
+     "y": 31.06,
+     "w": 85.0,
+     "h": 21.44,
+     "font": "head",
+     "size": 117.3,
+     "color": "#000000",
+     "align": "c",
+     "valign": "m",
+     "bold": false
+    },
+    "subtitle": {
+     "x": 15.0,
+     "y": 56.67,
+     "w": 70.0,
+     "h": 25.56,
+     "font": "body",
+     "size": 85.3,
+     "color": "#404040",
+     "align": "c",
+     "valign": "t",
+     "bold": false
+    },
+    "date": {
+     "x": 5.0,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "l",
+     "valign": "m",
+     "bold": false
+    },
+    "footer": {
+     "x": 34.17,
+     "y": 92.69,
+     "w": 31.67,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "c",
+     "valign": "m",
+     "bold": false
+    },
+    "slide_number": {
+     "x": 71.67,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "r",
+     "valign": "m",
+     "bold": false
+    }
+   }
+  },
+  "Title and Content": {
+   "type": "obj",
+   "background": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1920 1440\" preserveAspectRatio=\"none\"><defs></defs><g transform=\"scale(0.0002099737532808399)\"><rect width=\"9144000\" height=\"6858000\" fill=\"#FFFFFF\"/><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><rect width=\"914400\" height=\"457200\" fill=\"#808080\" stroke=\"none\"/></g><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><path d=\"M0 457200L457200 0L914400 457200Z\" fill=\"#4F81BD\" stroke=\"none\"/></g><g transform=\"translate(1500 2500) rotate(0) scale(1 1) translate(-1500 -2500) translate(1000 2000) scale(2 2) translate(0 0)\"><g data-s=\"1\" transform=\"translate(200 200) rotate(0) scale(1 1) translate(-200 -200) translate(100 100)\"><polygon points=\"0,100 50,0 150,0 200,100 150,200 50,200\" fill=\"#C0504D\" stroke=\"none\"/></g></g><g data-s=\"1\" transform=\"translate(150010 150010) rotate(0) scale(1 1) translate(-150010 -150010) translate(10 10)\"><image href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC\" width=\"300000\" height=\"300000\" preserveAspectRatio=\"none\"/></g></g></svg>",
+   "boxes": {
+    "title": {
+     "x": 5.0,
+     "y": 4.0,
+     "w": 90.0,
+     "h": 16.67,
+     "font": "head",
+     "size": 117.3,
+     "color": "#000000",
+     "align": "c",
+     "valign": "m",
+     "bold": false
+    },
+    "body": {
+     "x": 5.0,
+     "y": 23.33,
+     "w": 90.0,
+     "h": 66.0,
+     "font": "body",
+     "size": 85.3,
+     "color": "#000000",
+     "align": "l",
+     "valign": "t",
+     "bold": false
+    },
+    "date": {
+     "x": 5.0,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "l",
+     "valign": "m",
+     "bold": false
+    },
+    "footer": {
+     "x": 34.17,
+     "y": 92.69,
+     "w": 31.67,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "c",
+     "valign": "m",
+     "bold": false
+    },
+    "slide_number": {
+     "x": 71.67,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "r",
+     "valign": "m",
+     "bold": false
+    }
+   }
+  },
+  "Section Header": {
+   "type": "secHead",
+   "background": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1920 1440\" preserveAspectRatio=\"none\"><defs></defs><g transform=\"scale(0.0002099737532808399)\"><rect width=\"9144000\" height=\"6858000\" fill=\"#FFFFFF\"/><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><rect width=\"914400\" height=\"457200\" fill=\"#808080\" stroke=\"none\"/></g><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><path d=\"M0 457200L457200 0L914400 457200Z\" fill=\"#4F81BD\" stroke=\"none\"/></g><g transform=\"translate(1500 2500) rotate(0) scale(1 1) translate(-1500 -2500) translate(1000 2000) scale(2 2) translate(0 0)\"><g data-s=\"1\" transform=\"translate(200 200) rotate(0) scale(1 1) translate(-200 -200) translate(100 100)\"><polygon points=\"0,100 50,0 150,0 200,100 150,200 50,200\" fill=\"#C0504D\" stroke=\"none\"/></g></g><g data-s=\"1\" transform=\"translate(150010 150010) rotate(0) scale(1 1) translate(-150010 -150010) translate(10 10)\"><image href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC\" width=\"300000\" height=\"300000\" preserveAspectRatio=\"none\"/></g></g></svg>",
+   "boxes": {
+    "title": {
+     "x": 7.9,
+     "y": 64.26,
+     "w": 85.0,
+     "h": 19.86,
+     "font": "head",
+     "size": 106.7,
+     "color": "#000000",
+     "align": "l",
+     "valign": "t",
+     "bold": true
+    },
+    "body": {
+     "x": 7.9,
+     "y": 42.38,
+     "w": 85.0,
+     "h": 21.87,
+     "font": "body",
+     "size": 53.3,
+     "color": "#404040",
+     "align": "l",
+     "valign": "b",
+     "bold": false
+    },
+    "date": {
+     "x": 5.0,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "l",
+     "valign": "m",
+     "bold": false
+    },
+    "footer": {
+     "x": 34.17,
+     "y": 92.69,
+     "w": 31.67,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "c",
+     "valign": "m",
+     "bold": false
+    },
+    "slide_number": {
+     "x": 71.67,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "r",
+     "valign": "m",
+     "bold": false
+    }
+   }
+  },
+  "Two Content": {
+   "type": "twoObj",
+   "background": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1920 1440\" preserveAspectRatio=\"none\"><defs></defs><g transform=\"scale(0.0002099737532808399)\"><rect width=\"9144000\" height=\"6858000\" fill=\"#FFFFFF\"/><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><rect width=\"914400\" height=\"457200\" fill=\"#808080\" stroke=\"none\"/></g><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><path d=\"M0 457200L457200 0L914400 457200Z\" fill=\"#4F81BD\" stroke=\"none\"/></g><g transform=\"translate(1500 2500) rotate(0) scale(1 1) translate(-1500 -2500) translate(1000 2000) scale(2 2) translate(0 0)\"><g data-s=\"1\" transform=\"translate(200 200) rotate(0) scale(1 1) translate(-200 -200) translate(100 100)\"><polygon points=\"0,100 50,0 150,0 200,100 150,200 50,200\" fill=\"#C0504D\" stroke=\"none\"/></g></g><g data-s=\"1\" transform=\"translate(150010 150010) rotate(0) scale(1 1) translate(-150010 -150010) translate(10 10)\"><image href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC\" width=\"300000\" height=\"300000\" preserveAspectRatio=\"none\"/></g></g></svg>",
+   "boxes": {
+    "title": {
+     "x": 5.0,
+     "y": 4.0,
+     "w": 90.0,
+     "h": 16.67,
+     "font": "head",
+     "size": 117.3,
+     "color": "#000000",
+     "align": "c",
+     "valign": "m",
+     "bold": false
+    },
+    "body": {
+     "x": 5.0,
+     "y": 23.33,
+     "w": 44.17,
+     "h": 66.0,
+     "font": "body",
+     "size": 74.7,
+     "color": "#000000",
+     "align": "l",
+     "valign": "t",
+     "bold": false
+    },
+    "body2": {
+     "x": 50.83,
+     "y": 23.33,
+     "w": 44.17,
+     "h": 66.0,
+     "font": "body",
+     "size": 74.7,
+     "color": "#000000",
+     "align": "l",
+     "valign": "t",
+     "bold": false
+    },
+    "date": {
+     "x": 5.0,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "l",
+     "valign": "m",
+     "bold": false
+    },
+    "footer": {
+     "x": 34.17,
+     "y": 92.69,
+     "w": 31.67,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "c",
+     "valign": "m",
+     "bold": false
+    },
+    "slide_number": {
+     "x": 71.67,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "r",
+     "valign": "m",
+     "bold": false
+    }
+   }
+  },
+  "Comparison": {
+   "type": "twoTxTwoObj",
+   "background": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1920 1440\" preserveAspectRatio=\"none\"><defs></defs><g transform=\"scale(0.0002099737532808399)\"><rect width=\"9144000\" height=\"6858000\" fill=\"#FFFFFF\"/><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><rect width=\"914400\" height=\"457200\" fill=\"#808080\" stroke=\"none\"/></g><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><path d=\"M0 457200L457200 0L914400 457200Z\" fill=\"#4F81BD\" stroke=\"none\"/></g><g transform=\"translate(1500 2500) rotate(0) scale(1 1) translate(-1500 -2500) translate(1000 2000) scale(2 2) translate(0 0)\"><g data-s=\"1\" transform=\"translate(200 200) rotate(0) scale(1 1) translate(-200 -200) translate(100 100)\"><polygon points=\"0,100 50,0 150,0 200,100 150,200 50,200\" fill=\"#C0504D\" stroke=\"none\"/></g></g><g data-s=\"1\" transform=\"translate(150010 150010) rotate(0) scale(1 1) translate(-150010 -150010) translate(10 10)\"><image href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC\" width=\"300000\" height=\"300000\" preserveAspectRatio=\"none\"/></g></g></svg>",
+   "boxes": {
+    "title": {
+     "x": 5.0,
+     "y": 4.0,
+     "w": 90.0,
+     "h": 16.67,
+     "font": "head",
+     "size": 117.3,
+     "color": "#000000",
+     "align": "c",
+     "valign": "m",
+     "bold": false
+    },
+    "body": {
+     "x": 5.0,
+     "y": 22.38,
+     "w": 44.18,
+     "h": 9.33,
+     "font": "body",
+     "size": 64.0,
+     "color": "#000000",
+     "align": "l",
+     "valign": "b",
+     "bold": true
+    },
+    "body2": {
+     "x": 5.0,
+     "y": 31.71,
+     "w": 44.18,
+     "h": 57.62,
+     "font": "body",
+     "size": 64.0,
+     "color": "#000000",
+     "align": "l",
+     "valign": "t",
+     "bold": false
+    },
+    "date": {
+     "x": 5.0,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "l",
+     "valign": "m",
+     "bold": false
+    },
+    "footer": {
+     "x": 34.17,
+     "y": 92.69,
+     "w": 31.67,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "c",
+     "valign": "m",
+     "bold": false
+    },
+    "slide_number": {
+     "x": 71.67,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "r",
+     "valign": "m",
+     "bold": false
+    }
+   }
+  },
+  "Title Only": {
+   "type": "titleOnly",
+   "background": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1920 1440\" preserveAspectRatio=\"none\"><defs></defs><g transform=\"scale(0.0002099737532808399)\"><rect width=\"9144000\" height=\"6858000\" fill=\"#FFFFFF\"/><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><rect width=\"914400\" height=\"457200\" fill=\"#808080\" stroke=\"none\"/></g><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><path d=\"M0 457200L457200 0L914400 457200Z\" fill=\"#4F81BD\" stroke=\"none\"/></g><g transform=\"translate(1500 2500) rotate(0) scale(1 1) translate(-1500 -2500) translate(1000 2000) scale(2 2) translate(0 0)\"><g data-s=\"1\" transform=\"translate(200 200) rotate(0) scale(1 1) translate(-200 -200) translate(100 100)\"><polygon points=\"0,100 50,0 150,0 200,100 150,200 50,200\" fill=\"#C0504D\" stroke=\"none\"/></g></g><g data-s=\"1\" transform=\"translate(150010 150010) rotate(0) scale(1 1) translate(-150010 -150010) translate(10 10)\"><image href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC\" width=\"300000\" height=\"300000\" preserveAspectRatio=\"none\"/></g><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><rect width=\"914400\" height=\"457200\" rx=\"76201.52\" ry=\"76201.52\" fill=\"#404040\" stroke=\"none\"/></g><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><!-- unsupported prst: star5 --><rect width=\"914400\" height=\"457200\" fill=\"#9BBB59\" stroke=\"none\"/></g></g></svg>",
+   "boxes": {
+    "title": {
+     "x": 5.0,
+     "y": 4.0,
+     "w": 90.0,
+     "h": 16.67,
+     "font": "head",
+     "size": 117.3,
+     "color": "#000000",
+     "align": "c",
+     "valign": "m",
+     "bold": false
+    },
+    "date": {
+     "x": 5.0,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "l",
+     "valign": "m",
+     "bold": false
+    },
+    "footer": {
+     "x": 34.17,
+     "y": 92.69,
+     "w": 31.67,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "c",
+     "valign": "m",
+     "bold": false
+    },
+    "slide_number": {
+     "x": 71.67,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "r",
+     "valign": "m",
+     "bold": false
+    }
+   }
+  },
+  "Blank": {
+   "type": "blank",
+   "background": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1920 1440\" preserveAspectRatio=\"none\"><defs></defs><g transform=\"scale(0.0002099737532808399)\"><rect width=\"9144000\" height=\"6858000\" fill=\"#FFFFFF\"/></g></svg>",
+   "boxes": {
+    "date": {
+     "x": 5.0,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "l",
+     "valign": "m",
+     "bold": false
+    },
+    "footer": {
+     "x": 34.17,
+     "y": 92.69,
+     "w": 31.67,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "c",
+     "valign": "m",
+     "bold": false
+    },
+    "slide_number": {
+     "x": 71.67,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "r",
+     "valign": "m",
+     "bold": false
+    }
+   }
+  },
+  "Content with Caption": {
+   "type": "obj",
+   "background": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1920 1440\" preserveAspectRatio=\"none\"><defs></defs><g transform=\"scale(0.0002099737532808399)\"><rect width=\"9144000\" height=\"6858000\" fill=\"#FFFFFF\"/><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><rect width=\"914400\" height=\"457200\" fill=\"#808080\" stroke=\"none\"/></g><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><path d=\"M0 457200L457200 0L914400 457200Z\" fill=\"#4F81BD\" stroke=\"none\"/></g><g transform=\"translate(1500 2500) rotate(0) scale(1 1) translate(-1500 -2500) translate(1000 2000) scale(2 2) translate(0 0)\"><g data-s=\"1\" transform=\"translate(200 200) rotate(0) scale(1 1) translate(-200 -200) translate(100 100)\"><polygon points=\"0,100 50,0 150,0 200,100 150,200 50,200\" fill=\"#C0504D\" stroke=\"none\"/></g></g><g data-s=\"1\" transform=\"translate(150010 150010) rotate(0) scale(1 1) translate(-150010 -150010) translate(10 10)\"><image href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC\" width=\"300000\" height=\"300000\" preserveAspectRatio=\"none\"/></g></g></svg>",
+   "boxes": {
+    "title": {
+     "x": 5.0,
+     "y": 3.98,
+     "w": 32.9,
+     "h": 16.94,
+     "font": "head",
+     "size": 53.3,
+     "color": "#000000",
+     "align": "l",
+     "valign": "b",
+     "bold": true
+    },
+    "body": {
+     "x": 39.1,
+     "y": 3.98,
+     "w": 55.9,
+     "h": 85.35,
+     "font": "body",
+     "size": 85.3,
+     "color": "#000000",
+     "align": "l",
+     "valign": "t",
+     "bold": false
+    },
+    "body2": {
+     "x": 5.0,
+     "y": 20.93,
+     "w": 32.9,
+     "h": 68.4,
+     "font": "body",
+     "size": 37.3,
+     "color": "#000000",
+     "align": "l",
+     "valign": "t",
+     "bold": false
+    },
+    "date": {
+     "x": 5.0,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "l",
+     "valign": "m",
+     "bold": false
+    },
+    "footer": {
+     "x": 34.17,
+     "y": 92.69,
+     "w": 31.67,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "c",
+     "valign": "m",
+     "bold": false
+    },
+    "slide_number": {
+     "x": 71.67,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "r",
+     "valign": "m",
+     "bold": false
+    }
+   }
+  },
+  "Picture with Caption": {
+   "type": "picTx",
+   "background": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1920 1440\" preserveAspectRatio=\"none\"><defs></defs><g transform=\"scale(0.0002099737532808399)\"><rect width=\"9144000\" height=\"6858000\" fill=\"#FFFFFF\"/><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><rect width=\"914400\" height=\"457200\" fill=\"#808080\" stroke=\"none\"/></g><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><path d=\"M0 457200L457200 0L914400 457200Z\" fill=\"#4F81BD\" stroke=\"none\"/></g><g transform=\"translate(1500 2500) rotate(0) scale(1 1) translate(-1500 -2500) translate(1000 2000) scale(2 2) translate(0 0)\"><g data-s=\"1\" transform=\"translate(200 200) rotate(0) scale(1 1) translate(-200 -200) translate(100 100)\"><polygon points=\"0,100 50,0 150,0 200,100 150,200 50,200\" fill=\"#C0504D\" stroke=\"none\"/></g></g><g data-s=\"1\" transform=\"translate(150010 150010) rotate(0) scale(1 1) translate(-150010 -150010) translate(10 10)\"><image href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC\" width=\"300000\" height=\"300000\" preserveAspectRatio=\"none\"/></g></g></svg>",
+   "boxes": {
+    "title": {
+     "x": 19.6,
+     "y": 70.0,
+     "w": 60.0,
+     "h": 8.26,
+     "font": "head",
+     "size": 53.3,
+     "color": "#000000",
+     "align": "l",
+     "valign": "b",
+     "bold": true
+    },
+    "pic": {
+     "x": 19.6,
+     "y": 8.94,
+     "w": 60.0,
+     "h": 60.0,
+     "font": "body",
+     "size": 85.3,
+     "color": "#000000",
+     "align": "l",
+     "valign": "t",
+     "bold": false
+    },
+    "body": {
+     "x": 19.6,
+     "y": 78.26,
+     "w": 60.0,
+     "h": 11.74,
+     "font": "body",
+     "size": 37.3,
+     "color": "#000000",
+     "align": "l",
+     "valign": "t",
+     "bold": false
+    },
+    "date": {
+     "x": 5.0,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "l",
+     "valign": "m",
+     "bold": false
+    },
+    "footer": {
+     "x": 34.17,
+     "y": 92.69,
+     "w": 31.67,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "c",
+     "valign": "m",
+     "bold": false
+    },
+    "slide_number": {
+     "x": 71.67,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "r",
+     "valign": "m",
+     "bold": false
+    }
+   }
+  },
+  "Title and Vertical Text": {
+   "type": "vertTx",
+   "background": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1920 1440\" preserveAspectRatio=\"none\"><defs></defs><g transform=\"scale(0.0002099737532808399)\"><rect width=\"9144000\" height=\"6858000\" fill=\"#FFFFFF\"/><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><rect width=\"914400\" height=\"457200\" fill=\"#808080\" stroke=\"none\"/></g><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><path d=\"M0 457200L457200 0L914400 457200Z\" fill=\"#4F81BD\" stroke=\"none\"/></g><g transform=\"translate(1500 2500) rotate(0) scale(1 1) translate(-1500 -2500) translate(1000 2000) scale(2 2) translate(0 0)\"><g data-s=\"1\" transform=\"translate(200 200) rotate(0) scale(1 1) translate(-200 -200) translate(100 100)\"><polygon points=\"0,100 50,0 150,0 200,100 150,200 50,200\" fill=\"#C0504D\" stroke=\"none\"/></g></g><g data-s=\"1\" transform=\"translate(150010 150010) rotate(0) scale(1 1) translate(-150010 -150010) translate(10 10)\"><image href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC\" width=\"300000\" height=\"300000\" preserveAspectRatio=\"none\"/></g></g></svg>",
+   "boxes": {
+    "title": {
+     "x": 5.0,
+     "y": 4.0,
+     "w": 90.0,
+     "h": 16.67,
+     "font": "head",
+     "size": 117.3,
+     "color": "#000000",
+     "align": "c",
+     "valign": "m",
+     "bold": false
+    },
+    "body": {
+     "x": 5.0,
+     "y": 23.33,
+     "w": 90.0,
+     "h": 66.0,
+     "font": "body",
+     "size": 85.3,
+     "color": "#000000",
+     "align": "l",
+     "valign": "t",
+     "bold": false
+    },
+    "date": {
+     "x": 5.0,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "l",
+     "valign": "m",
+     "bold": false
+    },
+    "footer": {
+     "x": 34.17,
+     "y": 92.69,
+     "w": 31.67,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "c",
+     "valign": "m",
+     "bold": false
+    },
+    "slide_number": {
+     "x": 71.67,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "r",
+     "valign": "m",
+     "bold": false
+    }
+   }
+  },
+  "Vertical Title and Text": {
+   "type": "vertTitleAndTx",
+   "background": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1920 1440\" preserveAspectRatio=\"none\"><defs></defs><g transform=\"scale(0.0002099737532808399)\"><rect width=\"9144000\" height=\"6858000\" fill=\"#FFFFFF\"/><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><rect width=\"914400\" height=\"457200\" fill=\"#808080\" stroke=\"none\"/></g><g data-s=\"1\" transform=\"translate(457200 228600) rotate(0) scale(1 1) translate(-457200 -228600) translate(0 0)\"><path d=\"M0 457200L457200 0L914400 457200Z\" fill=\"#4F81BD\" stroke=\"none\"/></g><g transform=\"translate(1500 2500) rotate(0) scale(1 1) translate(-1500 -2500) translate(1000 2000) scale(2 2) translate(0 0)\"><g data-s=\"1\" transform=\"translate(200 200) rotate(0) scale(1 1) translate(-200 -200) translate(100 100)\"><polygon points=\"0,100 50,0 150,0 200,100 150,200 50,200\" fill=\"#C0504D\" stroke=\"none\"/></g></g><g data-s=\"1\" transform=\"translate(150010 150010) rotate(0) scale(1 1) translate(-150010 -150010) translate(10 10)\"><image href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC\" width=\"300000\" height=\"300000\" preserveAspectRatio=\"none\"/></g></g></svg>",
+   "boxes": {
+    "title": {
+     "x": 72.5,
+     "y": 4.0,
+     "w": 22.5,
+     "h": 85.32,
+     "font": "head",
+     "size": 117.3,
+     "color": "#000000",
+     "align": "c",
+     "valign": "m",
+     "bold": false
+    },
+    "body": {
+     "x": 5.0,
+     "y": 4.0,
+     "w": 65.83,
+     "h": 85.32,
+     "font": "body",
+     "size": 85.3,
+     "color": "#000000",
+     "align": "l",
+     "valign": "t",
+     "bold": false
+    },
+    "date": {
+     "x": 5.0,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "l",
+     "valign": "m",
+     "bold": false
+    },
+    "footer": {
+     "x": 34.17,
+     "y": 92.69,
+     "w": 31.67,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "c",
+     "valign": "m",
+     "bold": false
+    },
+    "slide_number": {
+     "x": 71.67,
+     "y": 92.69,
+     "w": 23.33,
+     "h": 5.32,
+     "font": "body",
+     "size": 32.0,
+     "color": "#404040",
+     "align": "r",
+     "valign": "m",
+     "bold": false
+    }
+   }
+  }
+ },
+ "aliases": {
+  "title": "Title Slide",
+  "default": "Title and Content",
+  "two-cols": "Two Content",
+  "code": "Title Only",
+  "section": "Section Header"
+ }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "fixture", "source": {"file": "fixture.pptx", "sha256": "0"},
+  "stage": {"w": 1920, "h": 1080},
+  "tokens": {"--dk1": "#FFFFFF", "--lt1": "#102030", "--fg": "#FFFFFF", "--accent1": "#E4572E", "--accent2": "#17BEBB",
+             "--font-head": "Georgia", "--font-body": "Verdana", "--bg": "#102030"},
+  "master": {"background": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1920 1080\"><rect width=\"1920\" height=\"1080\" fill=\"#102030\"/></svg>", "boxes": {}},
+  "layouts": {
+    "Title Slide": {"type": "title",
+      "background": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1920 1080\"><rect width=\"1920\" height=\"1080\" fill=\"#102030\"/><ellipse cx=\"960\" cy=\"900\" rx=\"600\" ry=\"80\" fill=\"#E4572E\"/></svg>",
+      "boxes": {"title": {"x": 10, "y": 30, "w": 80, "h": 20, "font": "head", "size": 96, "color": "#FFFFFF", "align": "c", "valign": "m", "bold": true},
+                "subtitle": {"x": 20, "y": 52, "w": 60, "h": 10, "font": "body", "size": 40, "color": "#17BEBB", "align": "c", "valign": "t", "bold": false}}},
+    "Title and Content": {"type": "obj",
+      "background": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1920 1080\"><rect width=\"1920\" height=\"1080\" fill=\"#102030\"/><rect width=\"1920\" height=\"30\" fill=\"#E4572E\"/><polygon points=\"0,1080 300,1080 0,900\" fill=\"#17BEBB\"/></svg>",
+      "boxes": {"title": {"x": 5, "y": 5, "w": 90, "h": 12, "font": "head", "size": 64, "color": "#FFFFFF", "align": "l", "valign": "m", "bold": true},
+               "body": {"x": 5, "y": 20, "w": 90, "h": 65, "font": "body", "size": 36, "color": "#F3F3F3", "align": "l", "valign": "t", "bold": false},
+               "footer": {"x": 30, "y": 93, "w": 40, "h": 5, "font": "body", "size": 22, "color": "#17BEBB", "align": "c", "valign": "m", "bold": false},
+               "date": {"x": 5, "y": 92, "w": 8, "h": 7, "font": "body", "size": 22, "color": "#FFFFFF", "align": "l", "valign": "m", "bold": false},
+               "slide_number": {"x": 90, "y": 93, "w": 6, "h": 5, "font": "body", "size": 22, "color": "#FFFFFF", "align": "r", "valign": "m", "bold": false}}},
+    "Two Content": {"type": "twoObj",
+      "background": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1920 1080\"><rect width=\"1920\" height=\"1080\" fill=\"#102030\"/></svg>",
+      "boxes": {"title": {"x": 5, "y": 5, "w": 90, "h": 12, "font": "head", "size": 64, "color": "#FFFFFF", "align": "l", "valign": "m", "bold": true},
+               "body": {"x": 5, "y": 20, "w": 43, "h": 65, "font": "body", "size": 32, "color": "#F3F3F3", "align": "l", "valign": "t", "bold": false},
+               "body2": {"x": 52, "y": 20, "w": 43, "h": 65, "font": "Nixie One", "size": 32, "color": "#F3F3F3", "align": "l", "valign": "t", "bold": false}}}
+  },
+  "aliases": {"title": "Title Slide", "default": "Title and Content", "two-cols": "Two Content", "code": "Title and Content"}
+}

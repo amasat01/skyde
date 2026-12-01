@@ -1,0 +1,8 @@
+def _skyde_env(p):
+    import os
+    for l in open(p, encoding="utf-8", errors="replace"):
+        l = l.strip().removeprefix("export ")
+        k, eq, v = l.partition("=")
+        if eq and k.strip() and not l.startswith("#"):
+            os.environ[k.strip()] = v.strip().strip("'\"")
+_skyde_env({path}); del _skyde_env

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged into the bundle's Info.plist by `cargo tauri build`. CFBundleIconName names the icon in
+     Resources/Assets.car (compiled from icons/AppIcon.icon by `make app-icon`): from macOS 26 it
+     follows the system's icon look (default, dark, clear, tinted); earlier systems show icon.icns,
+     made from icons/icon.png. -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
+</dict>
+</plist>

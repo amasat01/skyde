@@ -1,0 +1,14 @@
+{
+  "include": [
+    "plugins",
+    "tests/fixtures/plugins"
+  ],
+  "typeCheckingMode": "basic",
+  "extraPaths": [
+    "tests/host",
+    "tests/e2e",
+    "plugins/slides/service"
+  ],
+  "venvPath": ".",
+  "venv": ".venv"
+}

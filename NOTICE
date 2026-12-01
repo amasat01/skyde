@@ -1,0 +1,40 @@
+SkyDE
+Copyright 2026 Alessandro Masat
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party components shipped in this repository
+-------------------------------------------------
+
+Vendored JavaScript, built from npm packages by tools/vendor (the full text of each
+licence sits in the file named in the last column):
+
+  Component                       Licence                  Licence text
+  CodeMirror 6 and Lezer          MIT                      frontend/vendor/codemirror.LICENSE
+  xterm.js and its fit addon      MIT                      frontend/vendor/xterm.LICENSE
+  DOMPurify                       Apache-2.0 or MPL-2.0    frontend/vendor/dompurify.LICENSE
+  ansi_up                         MIT                      frontend/vendor/ansi_up.LICENSE
+  material-color-utilities        Apache-2.0               frontend/vendor/material-colors.LICENSE
+  Lucide icons                    ISC (some icons MIT)     frontend/vendor/icons.LICENSE
+  markdown-it and its parts       MIT                      plugins/slides/page/vendor/markdown-it.LICENSE
+  Mermaid                         MIT                      plugins/slides/page/vendor/mermaid.LICENSE
+  KaTeX (script, css, fonts)      MIT                      plugins/slides/page/vendor/katex/LICENSE
+
+The licence texts for CodeMirror, xterm.js, DOMPurify, ansi_up, markdown-it and Mermaid are copied
+from the LICENSE files of the npm packages installed under tools/vendor/node_modules. The bundles
+also contain small packages those libraries depend on, each under its own permissive licence; their
+notices travel inside the bundles as comments.
+
+Fonts (frontend/vendor/fonts): Inter, Roboto Flex, Roboto Mono, Mulish and Nixie One, from the
+@fontsource packages, under the SIL Open Font License 1.1. The text and the copyright lines are in
+frontend/vendor/fonts/LICENSES.txt.
+
+Not shipped
+-----------
+
+The "Hexagonal Tech" presentation template by SlidesCarnival (CC BY 4.0, credit to SlidesCarnival
+required) and the python-pptx default template (MIT) are not part of this repository: the user
+downloads them, and assets/templates/*/SOURCE.txt records where from.
+
+Dependencies of the Rust host (native/Cargo.lock) and of the Python parts (requirements files) are
+not copied here; each keeps its own licence.

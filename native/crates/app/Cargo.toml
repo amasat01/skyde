@@ -1,0 +1,40 @@
+[package]
+name = "skyde-app"
+description = "SkyDE: the host executable, headless or inside a Tauri window."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "skyde-host"
+path = "src/main.rs"
+
+[dependencies]
+skyde-core.workspace = true
+skyde-ssh.workspace = true
+skyde-kernel.workspace = true
+skyde-files.workspace = true
+skyde-platform.workspace = true
+skyde-graph-service.workspace = true
+skyde-slides-service.workspace = true
+skyde-web.workspace = true
+axum.workspace = true
+serde_json.workspace = true
+tauri = { version = "2", features = [] }
+tokio.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", features = ["NSPrintOperation", "NSPrintInfo", "NSView", "NSWindow", "NSResponder", "NSSavePanel", "NSOpenPanel", "NSPanel", "NSApplication", "NSWorkspace", "NSImage", "NSFontManager"] }
+objc2-foundation = { version = "0.3", features = ["NSURL", "NSString", "NSDictionary", "NSGeometry", "NSUserDefaults", "NSArray", "NSData"] }
+objc2-web-kit = { version = "0.3", features = ["WKPreferences", "WKWebView", "WKWebViewConfiguration"] }
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+tempfile = "3"

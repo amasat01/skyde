@@ -1,0 +1,23 @@
+# The Homebrew cask for the SkyDE app built on this Mac; `make brew-install` fills the three @...@
+# marks and places the result in a local tap. Nothing here is published.
+cask "skyde" do
+  version "@VERSION@"
+  sha256 "@SHA256@"
+
+  url "file://@ZIP@"
+  name "SkyDE"
+  desc "Live code presentations from Markdown decks"
+
+  # The icon is compiled for macOS 11 (make app-icon), the oldest release Homebrew still accepts.
+  depends_on macos: :big_sur
+  depends_on formula: "tmux"
+
+  app "SkyDE.app"
+
+  # Homebrew quarantines what it installs. The app was built from source on this Mac and is only
+  # ad-hoc signed, so Gatekeeper would refuse a quarantined copy; the flag is cleared on the
+  # installed app alone.
+  postflight_steps do
+    run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{appdir}}/SkyDE.app"]
+  end
+end

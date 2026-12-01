@@ -1,0 +1,8 @@
+File: default.pptx (python-pptx default template; plain Office theme, 4:3, standard 11 layouts)
+URL: https://raw.githubusercontent.com/scanny/python-pptx/v1.0.2/src/pptx/templates/default.pptx
+Repo: https://github.com/scanny/python-pptx (tag v1.0.2)
+License: MIT, https://github.com/scanny/python-pptx/blob/v1.0.2/LICENSE
+Author: Steve Canny (c) 2013. Attribution: keep the MIT copyright notice if redistributed.
+sha256: e10cc9e120961f6bd4074a373c9c80d2a06c497157e8f4972977b7bea83a8f34
+Note: not a designed template; chosen for unambiguous license and as a structural test input.
+Better-looking CC0 candidate not downloaded (not .pptx, design/branding unverified): https://github.com/unvt/potx (unvt-ud.potx, CC0-1.0)

@@ -1,0 +1,168 @@
+{
+  "id": "echo",
+  "version": "1",
+  "contract": 1,
+  "name": "Echo",
+  "styles": ["echo.css"],
+  "files": [
+    {
+      "kind": "echo",
+      "glob": "*.echo",
+      "label": "Echo",
+      "sidecars": ["*.echo.notes"]
+    },
+    {
+      "kind": "memo",
+      "glob": "*.memo",
+      "label": "Echo memo",
+      "claim": "explicit"
+    }
+  ],
+  "views": [
+    {
+      "id": "side",
+      "label": "Side",
+      "files": ["echo", "memo"]
+    },
+    {
+      "id": "probe",
+      "label": "Probe",
+      "files": [],
+      "embeddable": {
+        "interactions": []
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "echo.say",
+      "label": "Say",
+      "title": "Say hi in a toast"
+    }
+  ],
+  "tools": [
+    {
+      "name": "say",
+      "description": "Answer the text back and count the call on the topic echo/count.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "times": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": ["text"]
+      },
+      "half": "service"
+    },
+    {
+      "name": "peek",
+      "description": "Ask the page half of the plugin for a value.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        }
+      },
+      "half": "page"
+    }
+  ],
+  "service": {
+    "placement": "local",
+    "command": ["python", "service.py"]
+  },
+  "quickAccess": [
+    {
+      "command": "echo.say",
+      "when": "view == 'code'"
+    },
+    {
+      "slot": "badge"
+    }
+  ],
+  "panels": [
+    {
+      "id": "log",
+      "label": "Echo log",
+      "icon": "message-square"
+    }
+  ],
+  "backstage": [
+    {
+      "id": "about",
+      "label": "About echo",
+      "default": true
+    }
+  ],
+  "ribbon": [
+    {
+      "tab": "Echo",
+      "groups": [
+        {
+          "label": "Say",
+          "controls": [
+            {
+              "command": "echo.say",
+              "kind": "button"
+            },
+            {
+              "kind": "slot",
+              "slot": "swatch"
+            }
+          ]
+        },
+        {
+          "label": "Flagged",
+          "when": "echo.flag",
+          "controls": [
+            {
+              "command": "echo.say",
+              "kind": "button"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tab": "Flag",
+      "when": "view == 'echo.side' && echo.flag",
+      "groups": [
+        {
+          "label": "Flag",
+          "controls": [
+            {
+              "command": "echo.say",
+              "kind": "button"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "into": "code",
+      "groups": [
+        {
+          "label": "Echo",
+          "controls": [
+            {
+              "command": "echo.say",
+              "kind": "button"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "windows": [
+    {
+      "id": "mirror",
+      "view": "side"
+    }
+  ]
+}

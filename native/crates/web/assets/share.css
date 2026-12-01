@@ -1,0 +1,10 @@
+/* Pages of the sharing listener (appended to the slides' own stylesheet, deck.css): the phone remote and the audience viewer. Touch-first, portrait and landscape. */
+body.remote, body.viewer { margin: 0; height: 100dvh; background: var(--chrome-canvas); color: var(--chrome-text); font: 16px/1.4 var(--font-ui); overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+body.viewer { display: flex; } body.viewer #viewport { flex: 1; min-width: 0; }
+#msg { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 10px 16px; text-align: center; background: var(--err-fill); color: var(--on-err-fill); } #msg:empty { display: none; }
+#rm { height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); touch-action: pan-y; }
+#bar { display: flex; justify-content: space-between; font-size: 22px; font-variant-numeric: tabular-nums; }
+#notes { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 12px 14px; white-space: pre-wrap; font: 19px/1.5 var(--font-ui); background: var(--chrome-surface); border-radius: var(--radius-float); }
+#btns { display: flex; gap: 12px; } #btns button { flex: 1; min-height: 96px; border: 0; border-radius: var(--radius-float); font: 600 28px var(--font-ui); color: var(--chrome-on-accent); background: var(--chrome-accent); touch-action: manipulation; } #btns #prev { flex: .7; background: var(--chrome-button); color: var(--chrome-button-text); }
+@media (orientation: landscape) and (max-height: 500px) { #btns button { min-height: 64px; font-size: 22px; } #bar { font-size: 18px; } }
+#go { display: flex; gap: 8px; } #go input { flex: 1; min-width: 0; min-height: 48px; padding: 0 12px; font-size: 20px; border-radius: var(--radius); border: 0; background: var(--chrome-surface); color: inherit; } #go button { min-height: 48px; padding: 0 20px; font-size: 18px; border: 0; border-radius: var(--radius); background: var(--chrome-button); color: var(--chrome-button-text); }

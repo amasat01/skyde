@@ -1,0 +1,944 @@
+{
+  "id": "slides",
+  "version": "1",
+  "contract": 1,
+  "name": "Slides",
+  "styles": ["deck.css", "deck-modes.css", "vendor/katex/katex.css"],
+  "files": [
+    {
+      "kind": "deck",
+      "glob": "*.md",
+      "label": "Slides deck",
+      "claim": "explicit",
+      "sidecars": ["{name}.outputs.json", "{name}.comments.json"]
+    }
+  ],
+  "views": [
+    {
+      "id": "edit",
+      "label": "Deck",
+      "files": ["deck"],
+      "home": true
+    },
+    { "id": "presenter", "label": "Presenter", "files": [] }
+  ],
+  "windows": [{ "id": "presenter", "view": "presenter" }],
+  "commands": [
+    {
+      "id": "slides.cut",
+      "label": "Cut",
+      "icon": "scissors",
+      "title": "Cut the selection"
+    },
+    {
+      "id": "slides.copy",
+      "label": "Copy",
+      "icon": "copy",
+      "title": "Copy the selection"
+    },
+    {
+      "id": "slides.paste",
+      "label": "Paste",
+      "icon": "clipboard-paste",
+      "title": "Paste the copied items"
+    },
+    {
+      "id": "slides.duplicate-slide",
+      "label": "Duplicate",
+      "icon": "copy-plus",
+      "title": "Duplicate this slide"
+    },
+    {
+      "id": "slides.delete-slide",
+      "label": "Delete",
+      "icon": "trash",
+      "title": "Delete this slide"
+    },
+    {
+      "id": "slides.section",
+      "haspopup": "menu",
+      "label": "Section ▾",
+      "title": "Sections of the deck"
+    },
+    {
+      "id": "slides.insert-text",
+      "label": "Text",
+      "icon": "type"
+    },
+    {
+      "id": "slides.insert-image",
+      "label": "Image",
+      "icon": "image"
+    },
+    {
+      "id": "slides.insert-cell",
+      "label": "Code",
+      "icon": "code"
+    },
+    {
+      "id": "slides.insert-table",
+      "haspopup": "menu",
+      "label": "Table ▾",
+      "icon": "table",
+      "title": "Insert a table of the size you pick"
+    },
+    {
+      "id": "slides.insert-qr",
+      "haspopup": "menu",
+      "label": "QR ▾",
+      "icon": "qr-code",
+      "title": "Insert a QR code of the phone remote, the audience link or any link"
+    },
+    {
+      "id": "slides.shape",
+      "haspopup": "menu",
+      "label": "Shape ▾",
+      "icon": "shapes",
+      "title": "Shapes, connectors and icons"
+    },
+    {
+      "id": "slides.insert-gauges",
+      "label": "Gauges",
+      "icon": "gauge"
+    },
+    {
+      "id": "slides.insert-media",
+      "label": "Media",
+      "icon": "film"
+    },
+    {
+      "id": "slides.web",
+      "label": "Web item…",
+      "icon": "globe"
+    },
+    {
+      "id": "slides.background",
+      "label": "Background…",
+      "icon": "palette",
+      "title": "Background and text colour of this slide"
+    },
+    {
+      "id": "slides.template",
+      "haspopup": "menu",
+      "label": "Template ▾",
+      "icon": "layout-template",
+      "title": "Template of the deck: its masters, layouts and look"
+    },
+    {
+      "id": "slides.customize-theme",
+      "label": "Customize",
+      "icon": "sliders-horizontal",
+      "title": "Brand and accent colours, background, text, fonts and logo size of the deck's template"
+    },
+    {
+      "id": "slides.edit-template",
+      "label": "Edit template",
+      "icon": "pencil-ruler",
+      "title": "Move, resize, hide or set the title slot of the template's pieces for every slide of a layout"
+    },
+    {
+      "id": "slides.rebuild-template",
+      "label": "Rebuild template",
+      "icon": "refresh-cw",
+      "title": "Build the web template again from its site, instead of the copy kept from the last build"
+    },
+    {
+      "id": "slides.appear",
+      "haspopup": "menu",
+      "label": "Appear ▾",
+      "icon": "sparkles",
+      "title": "When the selected item appears while presenting"
+    },
+    {
+      "id": "slides.transition-morph",
+      "label": "Morph",
+      "icon": "blend",
+      "title": "Enter this slide with the morph transition (the default)"
+    },
+    {
+      "id": "slides.transition-fade",
+      "label": "Fade",
+      "icon": "sun-dim",
+      "title": "Enter this slide with a fade"
+    },
+    {
+      "id": "slides.transition-push",
+      "label": "Push",
+      "icon": "arrow-left-right",
+      "title": "Enter this slide by pushing the previous one away"
+    },
+    {
+      "id": "slides.transition-none",
+      "label": "None",
+      "icon": "ban",
+      "title": "Enter this slide with no transition"
+    },
+    {
+      "id": "slides.transition-all",
+      "label": "Apply to all",
+      "icon": "copy-check",
+      "title": "Give every slide this slide's transition"
+    },
+    {
+      "id": "slides.morph-from",
+      "haspopup": "menu",
+      "label": "Morph code ▾",
+      "icon": "code",
+      "title": "Animate the selected code cell from a code cell of the previous slide"
+    },
+    {
+      "id": "slides.prepare",
+      "label": "Prepare",
+      "icon": "list-checks",
+      "title": "Check everything before presenting"
+    },
+    {
+      "id": "slides.presenter",
+      "label": "Presenter view",
+      "icon": "monitor-play",
+      "title": "Presenter view (p)"
+    },
+    {
+      "id": "slides.share",
+      "haspopup": "menu",
+      "label": "Share ▾",
+      "icon": "share-2",
+      "title": "Share the deck with a phone remote or an audience link, with or without a show"
+    },
+    {
+      "id": "slides.record",
+      "label": "Record",
+      "icon": "circle-dot",
+      "title": "Record this tab and the microphone into a video, with or without a show"
+    },
+    {
+      "id": "slides.magnify",
+      "label": "Magnify",
+      "icon": "zoom-in",
+      "title": "Drag a region of the slide, or click for 2x; Z or Esc returns (editing waits meanwhile)"
+    },
+    {
+      "id": "slides.export",
+      "haspopup": "menu",
+      "label": "Export",
+      "icon": "file-down",
+      "title": "Export the deck"
+    },
+    {
+      "id": "slides.run-all",
+      "label": "Run all",
+      "icon": "fast-forward",
+      "title": "Run every code cell of the deck"
+    },
+    {
+      "id": "slides.find",
+      "label": "Find",
+      "icon": "search",
+      "title": "Find (Cmd+F)"
+    },
+    {
+      "id": "slides.replace",
+      "label": "Replace",
+      "icon": "replace",
+      "title": "Find and replace (Cmd+Alt+F)"
+    },
+    {
+      "id": "slides.comments",
+      "label": "Comments",
+      "icon": "message-square"
+    },
+    {
+      "id": "slides.a11y",
+      "label": "Accessibility",
+      "icon": "person-standing"
+    },
+    {
+      "id": "slides.notes",
+      "label": "Notes",
+      "icon": "sticky-note",
+      "title": "Speaker notes of this slide"
+    },
+    {
+      "id": "slides.pasteboard",
+      "label": "Pasteboard",
+      "icon": "maximize"
+    },
+    {
+      "id": "slides.format-pane",
+      "label": "Format pane",
+      "icon": "panel-right",
+      "title": "Show or hide the format pane (Esc closes it)"
+    },
+    {
+      "id": "slides.rulers",
+      "label": "Rulers",
+      "icon": "ruler",
+      "title": "Rulers in points, zero at the slide centre"
+    },
+    {
+      "id": "slides.rays",
+      "label": "Rays",
+      "icon": "crosshair",
+      "title": "Lines from the selection to the rulers"
+    },
+    {
+      "id": "slides.grid",
+      "label": "Grid",
+      "icon": "grid-3x3",
+      "title": "Show the grid"
+    },
+    {
+      "id": "slides.snap",
+      "label": "Snap",
+      "icon": "magnet",
+      "title": "Snap to the grid, guides, other items and recorded positions"
+    },
+    {
+      "id": "slides.duplicate-item",
+      "label": "Duplicate",
+      "icon": "copy-plus",
+      "title": "Duplicate the selected item"
+    },
+    {
+      "id": "slides.delete-item",
+      "label": "Delete",
+      "icon": "trash",
+      "title": "Delete the selected item"
+    },
+    {
+      "id": "slides.run-cell",
+      "label": "Run",
+      "icon": "play",
+      "title": "Run this code cell"
+    },
+    {
+      "id": "slides.clear-cell",
+      "label": "Clear output",
+      "icon": "eraser"
+    },
+    {
+      "id": "slides.qr-style",
+      "label": "Style…",
+      "icon": "qr-code",
+      "title": "Colours and look of the QR code"
+    }
+  ],
+  "ribbon": [
+    {
+      "tab": "Home",
+      "when": "view == 'slides.edit'",
+      "groups": [
+        {
+          "label": "Clipboard",
+          "controls": [
+            {
+              "command": "slides.cut",
+              "kind": "button"
+            },
+            {
+              "command": "slides.copy",
+              "kind": "button"
+            },
+            {
+              "command": "slides.paste",
+              "kind": "button"
+            }
+          ]
+        },
+        {
+          "label": "Slides",
+          "controls": [
+            {
+              "kind": "slot",
+              "slot": "new-slide"
+            },
+            {
+              "command": "slides.duplicate-slide",
+              "kind": "button"
+            },
+            {
+              "command": "slides.delete-slide",
+              "kind": "button"
+            },
+            {
+              "command": "slides.section",
+              "kind": "button"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tab": "Insert",
+      "when": "view == 'slides.edit'",
+      "groups": [
+        {
+          "label": "Items",
+          "controls": [
+            {
+              "command": "slides.insert-text",
+              "kind": "button"
+            },
+            {
+              "command": "slides.insert-image",
+              "kind": "button"
+            },
+            {
+              "command": "slides.insert-cell",
+              "kind": "button"
+            },
+            {
+              "command": "slides.insert-table",
+              "kind": "button"
+            },
+            {
+              "command": "slides.insert-qr",
+              "kind": "button"
+            },
+            {
+              "kind": "slot",
+              "slot": "output"
+            },
+            {
+              "command": "slides.shape",
+              "kind": "button"
+            },
+            {
+              "command": "slides.insert-gauges",
+              "kind": "button"
+            },
+            {
+              "command": "slides.insert-media",
+              "kind": "button"
+            },
+            {
+              "command": "slides.web",
+              "kind": "button"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tab": "Design",
+      "when": "view == 'slides.edit'",
+      "groups": [
+        {
+          "label": "Template",
+          "controls": [
+            {
+              "command": "slides.template",
+              "kind": "button"
+            },
+            {
+              "command": "slides.customize-theme",
+              "kind": "button"
+            },
+            {
+              "command": "slides.edit-template",
+              "kind": "button"
+            },
+            {
+              "command": "slides.rebuild-template",
+              "kind": "button"
+            }
+          ]
+        },
+        {
+          "label": "Background",
+          "controls": [
+            {
+              "command": "slides.background",
+              "kind": "button"
+            }
+          ]
+        },
+        {
+          "label": "Layout",
+          "controls": [
+            {
+              "kind": "slot",
+              "slot": "layout"
+            }
+          ]
+        },
+        {
+          "label": "Slide size",
+          "controls": [
+            {
+              "kind": "slot",
+              "slot": "size"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tab": "Animations",
+      "when": "view == 'slides.edit'",
+      "groups": [
+        {
+          "label": "Appear",
+          "controls": [
+            {
+              "command": "slides.appear",
+              "kind": "button"
+            }
+          ]
+        },
+        {
+          "label": "Transition",
+          "controls": [
+            {
+              "command": "slides.transition-morph",
+              "kind": "toggle",
+              "value": "slides.transition == 'morph'"
+            },
+            {
+              "command": "slides.transition-fade",
+              "kind": "toggle",
+              "value": "slides.transition == 'fade'"
+            },
+            {
+              "command": "slides.transition-push",
+              "kind": "toggle",
+              "value": "slides.transition == 'push'"
+            },
+            {
+              "command": "slides.transition-none",
+              "kind": "toggle",
+              "value": "slides.transition == 'none'"
+            },
+            {
+              "command": "slides.transition-all",
+              "kind": "button"
+            }
+          ]
+        },
+        {
+          "label": "Code",
+          "controls": [
+            {
+              "command": "slides.morph-from",
+              "kind": "button",
+              "enable": "slides.morphable"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tab": "Slide Show",
+      "when": "view == 'slides.edit'",
+      "groups": [
+        {
+          "label": "Start",
+          "controls": [
+            {
+              "command": "slides.prepare",
+              "kind": "button"
+            },
+            {
+              "command": "slides.presenter",
+              "kind": "button"
+            }
+          ]
+        },
+        {
+          "label": "Share",
+          "controls": [
+            {
+              "command": "slides.share",
+              "kind": "button"
+            },
+            {
+              "command": "slides.record",
+              "kind": "toggle",
+              "value": "slides.recording"
+            }
+          ]
+        },
+        {
+          "label": "Export",
+          "controls": [
+            {
+              "command": "slides.export",
+              "kind": "button"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tab": "Review",
+      "before": "view",
+      "when": "view == 'slides.edit'",
+      "groups": [
+        {
+          "label": "Find",
+          "controls": [
+            {
+              "command": "slides.find",
+              "kind": "button"
+            },
+            {
+              "command": "slides.replace",
+              "kind": "button"
+            }
+          ]
+        },
+        {
+          "label": "Check",
+          "controls": [
+            {
+              "command": "slides.comments",
+              "kind": "button"
+            },
+            {
+              "command": "slides.a11y",
+              "kind": "button"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "into": "code",
+      "when": "view == 'slides.edit'",
+      "groups": [
+        {
+          "label": "Cells",
+          "controls": [
+            {
+              "command": "slides.run-all",
+              "kind": "button"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "into": "view",
+      "when": "view == 'slides.edit'",
+      "groups": [
+        {
+          "label": "Deck",
+          "controls": [
+            {
+              "command": "slides.notes",
+              "kind": "toggle",
+              "value": "slides.notes"
+            },
+            {
+              "command": "slides.pasteboard",
+              "kind": "toggle",
+              "value": "slides.pasteboard"
+            },
+            {
+              "command": "slides.format-pane",
+              "kind": "toggle",
+              "value": "slides.formatPane"
+            }
+          ]
+        },
+        {
+          "label": "Zoom",
+          "controls": [
+            {
+              "kind": "slot",
+              "slot": "zoom"
+            },
+            {
+              "command": "slides.magnify",
+              "kind": "button"
+            }
+          ]
+        },
+        {
+          "label": "Canvas",
+          "controls": [
+            {
+              "command": "slides.rulers",
+              "kind": "toggle",
+              "value": "slides.rulers"
+            },
+            {
+              "command": "slides.rays",
+              "kind": "toggle",
+              "value": "slides.rays"
+            },
+            {
+              "command": "slides.grid",
+              "kind": "toggle",
+              "value": "slides.grid"
+            },
+            {
+              "kind": "slot",
+              "slot": "grid-spacing"
+            },
+            {
+              "command": "slides.snap",
+              "kind": "toggle",
+              "value": "slides.snap"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tab": "Shape",
+      "when": "view == 'slides.edit' && selection.kind == 'slides.shape'",
+      "groups": [
+        {
+          "label": "Item",
+          "controls": [
+            {
+              "command": "slides.duplicate-item",
+              "kind": "button"
+            },
+            {
+              "command": "slides.delete-item",
+              "kind": "button"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tab": "Picture",
+      "when": "view == 'slides.edit' && selection.kind == 'slides.picture'",
+      "groups": [
+        {
+          "label": "Item",
+          "controls": [
+            {
+              "command": "slides.duplicate-item",
+              "kind": "button"
+            },
+            {
+              "command": "slides.delete-item",
+              "kind": "button"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tab": "Table",
+      "when": "view == 'slides.edit' && selection.kind == 'slides.table'",
+      "groups": [
+        {
+          "label": "Item",
+          "controls": [
+            {
+              "command": "slides.duplicate-item",
+              "kind": "button"
+            },
+            {
+              "command": "slides.delete-item",
+              "kind": "button"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tab": "Code cell",
+      "when": "view == 'slides.edit' && selection.kind == 'slides.cell'",
+      "groups": [
+        {
+          "label": "Item",
+          "controls": [
+            {
+              "command": "slides.duplicate-item",
+              "kind": "button"
+            },
+            {
+              "command": "slides.delete-item",
+              "kind": "button"
+            }
+          ]
+        },
+        {
+          "label": "Code cell",
+          "controls": [
+            {
+              "command": "slides.run-cell",
+              "kind": "button"
+            },
+            {
+              "command": "slides.clear-cell",
+              "kind": "button"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tab": "QR",
+      "when": "view == 'slides.edit' && selection.kind == 'slides.qr'",
+      "groups": [
+        {
+          "label": "Item",
+          "controls": [
+            {
+              "command": "slides.duplicate-item",
+              "kind": "button"
+            },
+            {
+              "command": "slides.delete-item",
+              "kind": "button"
+            }
+          ]
+        },
+        {
+          "label": "QR code",
+          "controls": [
+            {
+              "command": "slides.qr-style",
+              "kind": "button"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "quickAccess": [
+    {
+      "slot": "present",
+      "when": "view == 'slides.edit'"
+    },
+    {
+      "slot": "file",
+      "when": "view == 'slides.edit'"
+    }
+  ],
+  "panels": [
+    { "id": "slides", "label": "Slides", "icon": "layout-grid", "default": true },
+    { "id": "outline", "label": "Outline", "icon": "list-tree" },
+    { "id": "comments", "label": "Comments", "icon": "message-square" },
+    { "id": "a11y", "label": "Accessibility", "icon": "person-standing" }
+  ],
+  "backstage": [
+    { "id": "new", "label": "New" },
+    { "id": "open", "label": "Open", "default": true },
+    { "id": "export", "label": "Export" },
+    { "id": "share", "label": "Share" }
+  ],
+  "service": {
+    "placement": "local",
+    "linked": "slides",
+    "timeouts": {
+      "slides/theme": 300,
+      "slides/render": 300,
+      "page/sample": 90
+    }
+  },
+  "tools": [
+    {
+      "name": "list",
+      "description": "List the slides: index (from 0), title and the items on each slide.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "half": "page"
+    },
+    {
+      "name": "read",
+      "description": "Read one slide: its markdown source and its items with their attributes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "slide index, counting from 0"
+          }
+        },
+        "required": ["index"]
+      },
+      "half": "page"
+    },
+    {
+      "name": "edit",
+      "description": "Apply one edit function to the deck as a single undo step, then save it. Arguments follow tools/deck.mjs; slide indexes count from 0. Answers the new slide count.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fn": {
+            "type": "string",
+            "description": "an edit function of tools/deck.mjs"
+          },
+          "args": {
+            "type": "array",
+            "description": "its arguments after the deck text"
+          }
+        },
+        "required": ["fn"]
+      },
+      "half": "page"
+    },
+    {
+      "name": "check",
+      "description": "Findings of tools/deck.mjs check: unknown keys and attributes, bad values and accessibility, slides from 0; with `order` also the reading order.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "boolean"
+          }
+        }
+      },
+      "half": "page"
+    },
+    {
+      "name": "render",
+      "description": "Draw one slide and answer its PNG picture.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "slide index, counting from 0"
+          }
+        },
+        "required": ["index"]
+      },
+      "half": "service"
+    },
+    {
+      "name": "run",
+      "description": "Run a code cell of the deck as its Run button does (code execution on the connected kernel) and answer its status and outputs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "the cell id, as the deck text writes it" },
+          "timeout": {
+            "type": "number",
+            "minimum": 1,
+            "description": "seconds to wait for the run, default 120"
+          }
+        },
+        "required": ["id"]
+      },
+      "half": "page",
+      "timeout": 120,
+      "result": "outputs"
+    },
+    {
+      "name": "outputs",
+      "description": "Read a deck cell's last outputs as the page holds them.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "the cell id, as the deck text writes it" }
+        },
+        "required": ["id"]
+      },
+      "half": "page",
+      "result": "outputs"
+    }
+  ]
+}

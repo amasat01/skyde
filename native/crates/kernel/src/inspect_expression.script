@@ -1,0 +1,18 @@
+(lambda json, os, sys, types, reprlib, ns, hidden: json.dumps((lambda names, short: {
+    "python": sys.version.split()[0],
+    "executable": sys.executable,
+    "cwd": os.getcwd(),
+    "workspace": os.environ.get("SKYDE_WORKSPACE"),
+    "target": os.environ.get("SKYDE_TARGET"),
+    "path": sys.path[:12],
+    "count": len(names),
+    "variables": [
+        {"name": n, "type": type(ns[n]).__name__, "repr": short(ns[n])}
+        for n in names[:100]
+    ],
+})(sorted(
+    n for n, v in ns.items()
+    if not n.startswith("_")
+    and n not in hidden
+    and not isinstance(v, (types.ModuleType, types.FunctionType, type))
+), (lambda r: (vars(r).update({'maxlevel': 2, 'maxstring': 60, 'maxlong': 60, 'maxother': 60, 'maxlist': 4, 'maxtuple': 4, 'maxdict': 4, 'maxset': 4, 'maxfrozenset': 4, 'maxdeque': 4, 'maxarray': 4}), r.repr)[1])(reprlib.Repr()))))(__import__("json"), __import__("os"), __import__("sys"), __import__("types"), __import__("reprlib"), globals(), get_ipython().user_ns_hidden)

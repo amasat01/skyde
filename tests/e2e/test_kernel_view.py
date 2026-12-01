@@ -1,0 +1,175 @@
+"""The Kernel view: state and buttons, environment, live variables and the bus topics."""
+
+import platform
+import sys
+
+from helpers import LOCAL, connect, open_edit, ops, put, refuse_sockets_until, until
+from test_plugin_views import mcp
+
+DECK = '# T\n```{code-cell} python\nprint("stream")\n```\n'
+VIEW_ICON = "#ibar [data-view=kernel]"
+PYTHON = platform.python_version()  # what the world's kernel runs: this interpreter
+
+
+def field(key):
+    """The selector of a value of the view, by its stable `data-field`."""
+    return f"#kernel-view [data-field={key}]"
+
+
+def rows(p, section):
+    """The body rows of a section's table, as lists of cell texts."""
+    return [
+        r.split("\t")
+        for r in p.locator(f"#kernel-view [data-section={section}] tbody tr").evaluate_all(
+            "(trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent).join('\\t'))"
+        )
+    ]
+
+
+def asked(rig):
+    """How many `kernel_inspect` ops the page has sent."""
+    return sum(op["op"] == "kernel_inspect" for op in rig.ops)
+
+
+def test_the_state_section_shows_the_kernel_and_its_buttons_act(workspace_page):
+    page, folder, rig = workspace_page
+    put(f"{folder}/helper.py", "a = 1\n")
+    page.on("dialog", lambda d: d.accept())  # Restart asks first
+    page.click(VIEW_ICON)
+    assert page.is_visible("#kernel-view")
+    assert page.inner_text(field("state")) == "disconnected"
+    assert page.inner_text(field("language")) == "python"
+    assert all(page.is_disabled(f"#kv-{b}") for b in ("interrupt", "run-all"))
+    connect(page)
+    until(lambda: page.inner_text(field("state")) == "idle")
+    assert page.inner_text(field("connection")) == "connected"
+    assert page.inner_text(field("host")) == "local"
+    assert page.is_enabled("#kv-interrupt") and page.is_enabled("#kv-restart")
+    page.wait_for_selector("#kv-run-all:enabled")  # the deck is in front
+    page.click("#ibar [data-view=explorer]")
+    page.click("#ftree .kids[data-root=workspace] .ff:text-is('helper.py')")
+    page.click(VIEW_ICON)
+    page.wait_for_selector("#kv-run-all:enabled")  # the deck is the one that was last in front
+    page.click("#kv-interrupt")
+    until(lambda: {"op": "interrupt"} in rig.ops)
+    page.click("#kv-restart")
+    until(lambda: {"op": "restart"} in rig.ops)
+
+
+def test_run_all_with_a_deck_open_is_the_decks_own_command(open_deck, rig):
+    page = open_edit(open_deck, DECK)
+    page.click(VIEW_ICON)
+    assert page.is_disabled("#kv-run-all")  # not connected
+    connect(page)
+    page.wait_for_selector("#kv-run-all:enabled")
+    page.click("#kv-run-all")
+    until(lambda: any(op["op"] == "execute" for op in rig.ops))
+
+
+def test_the_environment_lists_the_kernel_and_the_folder_switch_changes_it(workspace_page):
+    page, folder, rig = workspace_page
+    home = str(rig.world.home.resolve())
+    rig.connect({**LOCAL, "cwd": home})  # the target folder differs from the workspace
+    page.click(VIEW_ICON)
+    page.wait_for_selector(f"{field('python')}:text-is('{PYTHON}')")
+    assert page.inner_text(field("executable")) == sys.executable
+    assert page.inner_text(field("workspace")) == folder
+    assert page.inner_text(field("target")) == home
+    assert page.locator(f"{field('path')} li").all_inner_texts()[0] == folder  # workspace first
+    assert page.input_value("#kv-cwd") == "target"
+    assert page.inner_text("#kernel-view .kv-path") == home
+    page.select_option("#kv-cwd", "workspace")
+    until(lambda: {"op": "set_kernel_cwd", "cwd": "workspace"} in rig.ops)
+    page.wait_for_selector(f"#kernel-view .kv-path:text-is('{folder}')")  # asked again
+    assert page.input_value("#kcwd") == "workspace"  # the connection sheet's choice agrees
+
+
+def test_the_working_folder_choice_is_absent_without_a_workspace(page):
+    page.click(VIEW_ICON)
+    connect(page)
+    page.wait_for_selector(f"{field('python')}:text-is('{PYTHON}')")
+    assert page.is_hidden("#kv-cwd")
+
+
+def test_variables_are_listed_and_refreshed_after_each_run(open_deck, rig):
+    page = open_edit(open_deck, DECK)
+    page.click(VIEW_ICON)
+    connect(page)
+    rig.op(op="set_var", name="answer", value=42)
+    rig.op(op="kernel_inspect")
+    page.wait_for_selector("#kernel-view [data-section=variables] td:text-is('answer')")
+    assert rows(page, "variables") == [["answer", "int", "42"]]
+    rig.op(op="set_var", name="total", value=3.5)
+    before = asked(rig)
+    page.click("#kv-run-all")
+    page.wait_for_selector("#kernel-view [data-section=variables] td:text-is('total')")
+    assert rows(page, "variables") == [["answer", "int", "42"], ["total", "float", "3.5"]]
+    assert asked(rig) > before
+
+
+def test_a_long_listing_says_how_many_variables_it_leaves_out(workspace_page):
+    page, _, rig = workspace_page
+    page.click(VIEW_ICON)
+    connect(page)
+    rig.op(op="setup", code="for i in range(130): globals()[f'v{i}'] = i\ndel i")
+    rig.op(op="kernel_inspect")
+    page.wait_for_selector("#kernel-view [data-section=variables] .kv-note:has-text('more')")
+    assert len(rows(page, "variables")) == 100
+    assert page.inner_text("#kernel-view [data-section=variables] .kv-note") == "30 more not shown"
+
+
+def test_the_view_asks_the_kernel_only_while_it_shows(page, rig):
+    ended = {"ev": "done", "cell": "c", "status": "ok", "count": 1, "ms": 1}
+    page.click("#ibar [data-view=explorer]")
+    connect(page)
+    page.host_event(ended)
+    page.wait_for_selector("#status:has-text('idle')")
+    assert asked(rig) == 0  # a hidden view costs the kernel nothing
+    page.click(VIEW_ICON)
+    until(lambda: asked(rig) == 1)
+    page.host_event(ended)  # an execution ended while the view shows
+    until(lambda: asked(rig) == 2)
+
+
+def test_the_topics_follow_the_bus_live_with_writer_value_and_age(page, rig):
+    page.click(VIEW_ICON)
+    page.wait_for_selector("#kernel-view [data-section=topics] .kv-note:text-is('No topics yet.')")
+    mcp(rig, "bus_write", {"topic": "agent/level", "type": "scalar", "value": 0.25})
+    page.wait_for_selector("#kernel-view [data-section=topics] td:text-is('agent/level')")
+    first = rows(page, "topics")[0]
+    assert first[:3] == ["agent/level", "agent", "0.25"] and first[3].endswith(" s")
+    page.wait_for_function(  # the age ticks on the page's own timer
+        "(was) => document.querySelector('#kernel-view [data-section=topics] td:last-child')"
+        ".textContent !== was",
+        arg=first[3],
+    )
+    mcp(rig, "bus_write", {"topic": "agent/level", "type": "scalar", "value": 0.75})
+    page.wait_for_selector("#kernel-view [data-section=topics] td:text-is('0.75')")
+    mcp(
+        rig,
+        "bus_write",
+        {"topic": "agent/grid", "type": "table", "value": {"columns": ["a"], "rows": [[1], [2]]}},
+    )
+    page.wait_for_selector("#kernel-view [data-section=topics] td:text-is('2 rows: a')")
+    assert [r[0] for r in rows(page, "topics")] == ["agent/grid", "agent/level"]
+    assert len(page.sent("bus_overview")) == 1  # the bus pushed the rest: no request repeated
+
+
+def test_the_topics_stop_being_followed_when_another_view_opens(page):
+    page.click(VIEW_ICON)
+    until(lambda: page.sent("bus_overview"))
+    assert page.sent("bus_overview")[-1]["follow"] is True
+    page.click("#ibar [data-view=explorer]")
+    until(lambda: page.sent("bus_overview")[-1]["follow"] is False)
+
+
+def test_the_topics_are_followed_once_a_socket_opens_after_the_view(page, rig):
+    page.click(VIEW_ICON)
+    until(lambda: len(ops(rig, "bus_overview")) == 1)
+    let_through = refuse_sockets_until(page)
+    page.reload()  # the remembered view opens at once, before the page has a socket
+    page.wait_for_selector("#kernel-view:visible")
+    let_through()
+    page.wait_for_selector("#banner", state="hidden")  # the page's backoff reaches 10 s
+    until(lambda: len(ops(rig, "bus_overview")) == 2)
+    assert ops(rig, "bus_overview")[-1]["follow"] is True

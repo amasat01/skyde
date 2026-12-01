@@ -1,0 +1,10 @@
+.venv/
+.worktrees/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+assets/templates/**/*.pptx
+native/target/
+.ruff_cache/
+.DS_Store

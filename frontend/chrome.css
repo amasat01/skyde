@@ -1,0 +1,2037 @@
+/*
+ * App chrome. The first block is the token layer: every colour, face, radius, size, shadow and
+ * material of the chrome and of the default slide look is a custom property here; no rule below
+ * names a colour. Glass is the baseline (values by hand); Expressive replaces the colour roles at
+ * run time (look.js) and its shapes and sizes under html[data-theme="expressive"]. Colours are
+ * light-dark() pairs, so the mode is only `color-scheme` (appearance.js sets it from the mode
+ * choice; "system" leaves both, and the browser follows the device). The theme's tokens are
+ * scoped to #stage (theme.js).
+ */
+:root {
+  color-scheme: light dark;
+
+  /* chrome colour roles */
+  --chrome-canvas: light-dark(#e6e9ee, #0d0f13); /* the page behind the panes */
+  --chrome-bg: light-dark(rgb(250 251 253 / 0.7), rgb(34 37 44 / 0.66)); /* pane fill */
+  --chrome-surface: light-dark(rgb(250 251 253 / 0.94), rgb(38 41 48 / 0.94)); /* menus, sheets */
+  --chrome-edge: light-dark(rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.1)); /* pane outline */
+  --chrome-line: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.16)); /* dividers, fields */
+  --chrome-text: light-dark(#1d1d1f, #f5f5f7);
+  --chrome-muted: light-dark(#5c5c61, #a1a1a6);
+  --chrome-accent: #0066d6;
+  --chrome-on-accent: #fff;
+  --chrome-accent-text: light-dark(#0058c0, #5aa9ff); /* the accent where it is text */
+  --chrome-button: light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.08));
+  --chrome-button-line: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1));
+  --chrome-button-text: var(--chrome-text);
+  --chrome-selected: var(--chrome-accent);
+  --chrome-on-selected: var(--chrome-on-accent);
+  --chrome-track: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.06)); /* segmented tabs */
+  --chrome-tab-on: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.16));
+  --chrome-tab-on-text: var(--chrome-text);
+  --chrome-scrim: light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.6)); /* behind modal dialogs */
+  --chrome-highlight: light-dark(#ffd54a99, #ffd54a66); /* find matches */
+  --chrome-highlight-current: light-dark(#ff9800cc, #ff9800aa);
+  --chrome-glow: var(--chrome-accent); /* the ambient colour under Glass panes */
+  --ok: light-dark(#1d8a57, #4cc38a);
+  --busy: light-dark(#a86a00, #f2b544);
+  --err: light-dark(#c8282d, #e5484d);
+  --err-fill: #b3282d; /* a solid error band */
+  --on-err-fill: #fff;
+  --rec: #e5222a; /* the recording dot */
+
+  /* type */
+  --font-ui: -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, "Roboto Mono", monospace;
+  --font: var(--font-ui);
+  --fs-code: 13px;
+  --fs-tiny: 11px;
+  --fs-small: 12px;
+  --fs-large: 15px;
+  --title-weight: 700;
+  --title-stretch: 100%;
+  --letter-spacing: -0.01em;
+
+  /* shape, size and placement */
+  --control-h: 28px;
+  --control-h-strip: 32px; /* the quick-access strip: one step above the controls */
+  --control-pad: 10px;
+  --radius: 10px; /* fields and small panels */
+  --radius-control: 999px; /* buttons */
+  --radius-press: 999px; /* a pressed button */
+  --radius-chip: 999px;
+  --radius-pane: 20px;
+  --radius-float: 20px; /* menus, sheets, dialogs: round even where panes attach */
+  --radius-bar: 24px;
+  --radius-thumb: 8px;
+  --pane-w: 248px; /* the format pane */
+  --pane-gap: 10px; /* 0 = panes attach to each other and to the window edge */
+  --gap: 12px;
+  --pad: 10px;
+  --exhibit-pad: 28px;
+  --exhibit-radius: 14px;
+
+  /* elevation and material */
+  --shade: light-dark(rgb(30 40 60 / 0.14), rgb(0 0 0 / 0.45));
+  --shade-strong: light-dark(rgb(30 40 60 / 0.26), rgb(0 0 0 / 0.55));
+  --specular: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.14));
+  --chrome-shadow: 0 10px 30px var(--shade), inset 0 1px 0 var(--specular); /* panes at rest */
+  --chrome-lift: 0 12px 32px var(--shade-strong); /* menus, sheets, toasts above the content */
+  --chrome-filter: blur(26px) saturate(180%);
+  --ambient-opacity: 0.6;
+
+  /* motion */
+  --motion: 160ms;
+  --morph-ms: 600ms;
+
+  /* the default slide look (a template's own tokens replace these on #stage) */
+  --bg: light-dark(#ffffff, #16191f);
+  --surface: light-dark(#f3f4f7, #1f2228);
+  --surface-2: light-dark(#e8eaee, #292c33);
+  --border: light-dark(#d5d8de, #373b43);
+  --text: light-dark(#1d1d1f, #f5f5f7);
+  --text-2: light-dark(#3a3a3c, #e5e5ea);
+  --muted: light-dark(#5c5c61, #a1a1a6);
+  --accent: var(--chrome-accent-text);
+  --on-accent: var(--chrome-on-accent);
+  --accent-2: light-dark(#0f766e, #64d2ff);
+  --marker: #f5a623;
+  --on-marker: #000;
+  --alert: #ff4d4d;
+  --hl-keyword: light-dark(#ad3da4, #ff7ab2);
+  --hl-string: light-dark(#c1291a, #ff8170);
+  --hl-number: light-dark(#272ad8, #d9c97c);
+  --hl-comment: light-dark(#6c6c70, #8e8e93);
+  --hl-func: light-dark(#0b5c99, #6cc4ff);
+  --hl-type: light-dark(#0a6b78, #24cbe5);
+  --slide-fs: 44px;
+  --slide-h1: 84px;
+  --slide-pad: 90px;
+  --stage-w: 1920px;
+  --stage-h: 1080px;
+  --stage-ar: 16 / 9;
+  --gauge-size: 64px;
+  --gauge-track: var(--surface-2);
+}
+html[data-mode="light"] {
+  color-scheme: light;
+}
+html[data-mode="dark"] {
+  color-scheme: dark;
+}
+/* Glass, Clear: the panes are mostly see-through */
+html[data-material="clear"] {
+  --chrome-bg: light-dark(rgb(255 255 255 / 0.22), rgb(28 30 36 / 0.22));
+  --chrome-filter: blur(6px) saturate(170%) brightness(1.05);
+  --ambient-opacity: 0.85;
+}
+/* lensing: appearance.js sets data-lens where the browser accepts an SVG backdrop filter */
+html[data-lens] {
+  --chrome-filter: blur(26px) saturate(180%) url(#skyde-lens);
+}
+html[data-lens][data-material="clear"] {
+  --chrome-filter: blur(6px) saturate(170%) brightness(1.05) url(#skyde-lens);
+}
+/* reduced transparency: solid surfaces, no filter and no ambient colour */
+html[data-material="opaque"] {
+  --chrome-bg: light-dark(#f3f4f7, #23262d);
+  --chrome-surface: light-dark(#fafbfd, #272a31);
+  --chrome-button: light-dark(#ffffff, #30343c);
+  --chrome-filter: none;
+  --ambient-opacity: 0;
+}
+/* Expressive: attached panes with square edges, 36 px controls, pill buttons that press to 12 px;
+   its colours are computed from the seed (look.js) */
+html[data-theme="expressive"] {
+  --font-ui: "Roboto Flex", Roboto, system-ui, sans-serif;
+  --font-code: "Roboto Mono", ui-monospace, monospace;
+  --title-weight: 720;
+  --title-stretch: 118%;
+  --letter-spacing: 0;
+  --control-h: 36px;
+  --control-h-strip: 40px;
+  --control-pad: 14px;
+  --radius: 12px;
+  --radius-press: 12px;
+  --radius-chip: 8px;
+  --radius-pane: 0;
+  --radius-float: 16px;
+  --radius-bar: 0;
+  --radius-thumb: 12px;
+  --pane-gap: 0px;
+  --exhibit-radius: 20px;
+  --chrome-shadow: 0 0 0 0 transparent;
+  --chrome-lift: 0 6px 16px rgb(0 0 0 / 0.28);
+  --chrome-filter: none;
+  --ambient-opacity: 0;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pane-gap);
+  padding: var(--pane-gap);
+  overflow: hidden;
+  background: var(--chrome-canvas);
+  color: var(--chrome-text);
+  font: 13px/1.4 var(--font-ui);
+  letter-spacing: var(--letter-spacing);
+}
+/* Glass: the accent colour glows under the panes, as the slide's colours do in macOS 26; it is
+   plain gradients, so it costs nothing; off while a view fills the window and in a plugin window */
+html[data-theme="glass"] body:not(.view-fullscreen, .plugin-window)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--ambient-opacity);
+  background:
+    radial-gradient(40% 50% at 12% 18%, var(--chrome-glow), transparent),
+    radial-gradient(36% 46% at 86% 6%, var(--chrome-glow), transparent),
+    radial-gradient(46% 50% at 55% 100%, var(--chrome-glow), transparent);
+}
+body.view-fullscreen,
+body.plugin-window {
+  --chrome-filter: none;
+  padding: 0;
+  gap: 0;
+}
+/* a view filling the window (views.fullscreen): no ribbon, not even on hover */
+body.view-fullscreen :is(#top, #hot) {
+  display: none !important;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: var(--chrome-button-text);
+  background: var(--chrome-button);
+  border: 1px solid var(--chrome-button-line);
+  border-radius: var(--radius);
+  min-height: var(--control-h);
+  padding: 0 var(--control-pad);
+}
+button {
+  cursor: pointer;
+  font-weight: 500;
+  border-radius: var(--radius-control);
+  transition:
+    border-radius var(--motion),
+    background var(--motion);
+}
+button:active {
+  border-radius: var(--radius-press);
+}
+button:hover {
+  border-color: var(--chrome-muted);
+}
+/* the panes: the bar, the left panel, the notes and the find bar float on the canvas (Glass) or
+   attach to each other (Expressive); the filter is what makes the glass */
+:is(#top, #panel, #notes-pane, #find, #fmt, #pane-dock) {
+  background: var(--chrome-bg);
+  backdrop-filter: var(--chrome-filter);
+  border: 1px solid var(--chrome-edge);
+  box-shadow: var(--chrome-shadow);
+  border-radius: var(--radius-pane);
+}
+/* what opens above the content: always legible, lifted by a shadow */
+:is(#sheet, #backstage, #toast, dialog, #fmt-panel, #menu, #tblgrid, #mmstyle) {
+  background: var(--chrome-surface);
+  backdrop-filter: var(--chrome-filter);
+  box-shadow: var(--chrome-lift);
+}
+:is(button, input, select, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--chrome-accent);
+  outline-offset: 2px;
+}
+/* the ribbon: the quick-access strip, the tab row and the row of groups (ribbon.js) */
+#top {
+  flex: none;
+  z-index: 5;
+  border-radius: var(--radius-bar);
+  padding: 6px 10px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+}
+#qat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+/* the app window's overlay title bar (apptitle.js): the top card runs to the window's top and side
+   edges, so the traffic lights sit on it; the quick-access row is centred on the lights' line
+   (--lights-y) and starts after them (--lights-right; 10px is the card's own left padding); the
+   row's empty part moves the window, so its text cannot be selected */
+html.app-title body:not(.chrome-off) #top {
+  margin: calc(-1 * var(--pane-gap)) calc(-1 * var(--pane-gap)) 0;
+}
+html.app-title #top {
+  border-radius: 0;
+  border-width: 0 0 1px;
+  padding-top: calc(var(--lights-y) - var(--control-h-strip) / 2);
+}
+html.app-title:not(.app-fullscreen) #qat {
+  padding-left: calc(var(--lights-right) + 14px - 10px);
+}
+html.app-title #qat {
+  user-select: none;
+}
+#left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-left: 8px;
+}
+#file {
+  font-size: var(--fs-large);
+  font-weight: 600;
+}
+#pos {
+  color: var(--chrome-muted);
+  font-variant-numeric: tabular-nums;
+}
+#dirty {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--busy);
+  align-self: center;
+  flex: none;
+}
+#rtabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--chrome-line);
+  padding-bottom: 3px;
+}
+#rtabs [role="tablist"] {
+  display: flex;
+  gap: 2px;
+}
+#rtabs button {
+  background: none;
+  border-color: transparent;
+}
+#rtabs [role="tab"][aria-selected="true"] {
+  background: var(--chrome-tab-on);
+  color: var(--chrome-tab-on-text);
+  font-weight: 700;
+  border-color: var(--chrome-button-line);
+}
+#rb-collapse {
+  margin-left: auto;
+}
+/* the arrow points the way the click moves the ribbon: up to collapse it, down to expand it */
+#top.rb-collapsed #rb-collapse {
+  transform: rotate(180deg);
+}
+#top.rb-collapsed #rgroups {
+  display: none;
+}
+#top.rb-collapsed #rtabs {
+  border-bottom: 0;
+}
+#rgroups {
+  overflow-x: auto;
+}
+#rgroups [role="tabpanel"] {
+  display: flex;
+  align-items: stretch;
+}
+/* a group of controls with its name under them, from its aria-label */
+.rb-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px calc(var(--fs-tiny) + 10px);
+  position: relative;
+  border-right: 1px solid var(--chrome-line);
+}
+/* the divider goes after the last group shown, even when hidden groups follow it */
+.rb-group:not(:has(~ .rb-group:not([hidden]))) {
+  border-right: 0;
+}
+.rb-group::after {
+  content: attr(aria-label);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3px;
+  text-align: center;
+  font-size: var(--fs-tiny);
+  color: var(--chrome-muted);
+}
+/* every ribbon and strip button with an icon: the icon before its label, sized by the font */
+#top button[data-icon] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* a compact group (ribbon.js) keeps its icons and drops the words */
+.rb-compact .rb-word {
+  display: none;
+}
+#top button[data-icon] > svg {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
+}
+/* Save, Undo and Redo are square and icon only; Present and the text switch keep their word */
+#qat > button:is(#save-btn, #undo-btn, #redo-btn) {
+  width: var(--control-h-strip);
+  padding: 0;
+  justify-content: center;
+}
+#qat button:is(#save-btn, #undo-btn, #redo-btn, #ed-switch, #present) {
+  min-height: var(--control-h-strip);
+}
+#qat > button:is(#save-btn, #undo-btn, #redo-btn) > svg {
+  width: 1.45em;
+  height: 1.45em;
+}
+#present {
+  background: var(--chrome-accent);
+  color: var(--chrome-on-accent);
+  border-color: transparent;
+}
+/* connection pill (kernel state dot and host) */
+#pill {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--radius-control);
+}
+#pill #status {
+  color: var(--chrome-muted);
+}
+#pill .caret {
+  color: var(--chrome-muted);
+  font-size: var(--fs-tiny);
+}
+.light,
+.pstate {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--chrome-muted);
+  display: inline-block;
+  flex: none;
+}
+:is(.light, .pstate)[data-s="idle"] {
+  background: var(--ok);
+}
+:is(.light, .pstate)[data-s="busy"],
+:is(.light, .pstate)[data-s="starting"],
+:is(.light, .pstate)[data-s="connecting"] {
+  background: var(--busy);
+}
+:is(.light, .pstate)[data-s="dead"],
+:is(.light, .pstate)[data-s="reconnecting"] {
+  background: var(--err);
+}
+/* connection sheet: host, Python, session and folder, opened from the pill */
+#sheet {
+  position: absolute;
+  z-index: 8;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 340px;
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--radius);
+}
+#sheet label {
+  display: grid;
+  gap: 4px;
+  color: var(--chrome-muted);
+  font-size: var(--fs-small);
+}
+#sheet :is(input, select) {
+  background: var(--chrome-bg);
+  color: var(--chrome-text);
+  width: 100%;
+}
+#hint {
+  margin: 0;
+  color: var(--busy);
+  font-size: var(--fs-small);
+}
+#sheet .row {
+  justify-content: space-between;
+}
+#sheet hr {
+  border: 0;
+  border-top: 1px solid var(--chrome-line);
+  width: 100%;
+  margin: 2px 0;
+}
+#shutdown[data-armed] {
+  border-color: var(--err);
+  color: var(--err);
+}
+/* external-change banner (the deck file changed on disk), autosave toggle, reconnect banner */
+#chg {
+  background: var(--chrome-accent);
+  color: var(--chrome-on-accent);
+  padding: 5px var(--gap);
+  text-align: center;
+  font-size: 13px;
+}
+#chg[hidden] {
+  display: none;
+}
+#chg button {
+  margin-left: 8px;
+  min-height: 0;
+  padding: 1px 8px;
+}
+#autosave {
+  min-height: 0;
+  padding: 1px 8px;
+  border-radius: var(--radius-chip);
+  font-size: var(--fs-tiny);
+  margin-left: 6px;
+}
+#autosave[aria-pressed="false"] {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+#banner {
+  background: var(--err-fill);
+  color: var(--on-err-fill);
+  padding: 6px var(--gap);
+  text-align: center;
+}
+/* toast */
+#toast {
+  position: fixed;
+  right: 16px;
+  top: 52px;
+  z-index: 9;
+  color: var(--chrome-text);
+  border: 1px solid var(--chrome-line);
+  border-left: 3px solid var(--chrome-accent);
+  border-radius: var(--radius);
+  padding: 8px 14px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+#toast.on {
+  opacity: 1;
+}
+/* a shown message with a button takes the pointer */
+#toast.on.act {
+  pointer-events: auto;
+}
+/* a failure or refusal stays until closed: error colour, and a close button */
+#toast.err {
+  border-left-color: var(--err);
+}
+#toast .toast-close {
+  margin-left: 6px;
+  padding: 0 6px;
+  line-height: 1.3;
+}
+/* modal dialogs (confirmations, SSH prompts) */
+dialog {
+  color: var(--chrome-text);
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--radius-float);
+}
+dialog::backdrop {
+  background: var(--chrome-scrim);
+}
+#auth-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: var(--gap) 0;
+}
+.row {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+body.chrome-off #top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  transform: translateY(-100%);
+  transition: transform 0.2s;
+}
+#hot {
+  display: none;
+}
+body.chrome-off #hot {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  z-index: 6;
+}
+body.chrome-off #hot:hover + #top,
+body.chrome-off #top:hover,
+body.chrome-off #top:focus-within {
+  transform: none;
+}
+/* gauges overlay over the stage */
+#overlay {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 4;
+  background: var(--chrome-surface);
+  border-radius: var(--radius);
+  padding: 10px;
+}
+#overlay:empty {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #toast,
+  body.chrome-off #top {
+    transition: none;
+  }
+  button {
+    transition: none;
+  }
+  button:active {
+    border-radius: var(--radius-control);
+  }
+}
+/* the slide panel */
+#work {
+  --panel-w: 180px;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+}
+/* the view area: the home view's box with a document's view or the code editor over it; it does
+   not clip, so the shadows of the panes inside it fall outside it */
+#views {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+#center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+/* the icon bar, the side panel with its open view, and the grip that sets the panel's width */
+#ibar {
+  order: -3;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  background: var(--chrome-bg);
+  backdrop-filter: var(--chrome-filter);
+  border: 1px solid var(--chrome-edge);
+  box-shadow: var(--chrome-shadow);
+  border-radius: var(--radius-pane);
+}
+#ibar [role="tablist"] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#ibar button {
+  width: var(--control-h-strip);
+  height: var(--control-h-strip);
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--chrome-muted);
+  border-radius: var(--radius-control);
+}
+#ibar button:hover {
+  color: var(--chrome-text);
+}
+#ibar button[aria-selected="true"] {
+  background: var(--chrome-selected);
+  color: var(--chrome-on-selected);
+}
+#ibar svg {
+  width: 1.5em;
+  height: 1.5em;
+}
+#panel {
+  order: -2;
+  position: relative;
+  width: var(--panel-w);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+#pview-title {
+  flex: none;
+  margin: 0;
+  padding: 10px 12px 6px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--chrome-muted);
+}
+.pview {
+  flex: 1;
+  min-height: 0;
+}
+#pgrip {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+}
+#pgrip:hover,
+#pgrip:focus-visible {
+  background: var(--chrome-accent);
+}
+#outline {
+  overflow: auto;
+  padding: 4px 8px;
+}
+#outline ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#outline ul ul {
+  margin-left: 12px;
+}
+#outline .ol-sec > b {
+  display: block;
+  padding: 4px;
+  font-size: var(--fs-small);
+  color: var(--chrome-muted);
+}
+#outline button {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 3px 6px;
+  text-align: left;
+  border: 0;
+  background: none;
+  font-size: var(--fs-small);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#outline button[aria-current="true"] {
+  background: var(--chrome-selected);
+  color: var(--chrome-on-selected);
+}
+#thumbs {
+  flex: 1;
+  overflow: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.th.dim {
+  opacity: 0.45;
+}
+.th[hidden] {
+  display: none;
+}
+.sec {
+  flex: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: var(--fs-small);
+  padding: 2px 4px;
+  color: var(--chrome-muted);
+}
+.sec:hover {
+  color: var(--chrome-text);
+}
+/* find and replace bar */
+#find {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--chrome-line);
+}
+#find input {
+  width: 180px;
+}
+#find-n {
+  min-width: 56px;
+  color: var(--chrome-muted);
+  font-size: var(--fs-small);
+}
+#find-x {
+  margin-left: auto;
+}
+::highlight(find) {
+  background: var(--chrome-highlight);
+}
+::highlight(find-cur) {
+  background: var(--chrome-highlight-current);
+}
+/* accessibility view */
+#a11y {
+  padding: 4px 12px;
+  overflow: auto;
+}
+#a11y ul,
+#a11y ol {
+  margin: 6px 0 10px;
+  padding-left: 18px;
+}
+#a11y li button {
+  display: block; /* a block child keeps the marker on the item's first line */
+  text-align: left;
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 2px 0;
+  cursor: pointer;
+}
+#a11y li button:hover {
+  text-decoration: underline;
+}
+#a11y .ok {
+  color: var(--ok);
+}
+/* comments view and item pins */
+#comments {
+  padding: 4px 12px;
+  overflow: auto;
+}
+#comments input {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 6px 0;
+}
+.cmt {
+  border-top: 1px solid var(--chrome-line);
+  padding: 6px 0;
+}
+.cm-item {
+  font-weight: 600;
+  border: 0;
+  background: none;
+  color: var(--chrome-accent);
+  cursor: pointer;
+  padding: 0;
+}
+.cm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
+  margin: 4px 0;
+}
+.cm span {
+  flex: 1 1 100%; /* the text takes the row; Resolve and Delete wrap under it */
+}
+.cm.done span {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.cm button {
+  font-size: var(--fs-tiny);
+  padding: 0 4px;
+}
+/* ask dialog (one-line question) and trust dialog */
+#ask,
+.ptrust {
+  min-width: 360px;
+  max-width: 520px;
+}
+.ptrust code {
+  word-break: break-all;
+}
+.ptrust .row,
+#ask .row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  justify-content: flex-end;
+}
+#ask {
+  min-width: 360px;
+}
+#ask label {
+  display: grid;
+  gap: 6px;
+}
+.th {
+  position: relative;
+  cursor: pointer;
+  flex: none;
+}
+.th .n {
+  position: absolute;
+  left: 4px;
+  bottom: 2px;
+  font-size: var(--fs-tiny);
+  color: var(--chrome-text);
+  text-shadow: 0 0 3px var(--chrome-canvas);
+}
+.tb {
+  width: 100%;
+  aspect-ratio: var(--stage-ar);
+  overflow: hidden;
+  background: var(--bg);
+  border: 2px solid var(--chrome-line);
+  border-radius: var(--radius-thumb);
+}
+.th.cur .tb {
+  border-color: var(--chrome-accent);
+}
+.thumb {
+  border: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.thumb .slide {
+  width: var(--stage-w);
+  height: var(--stage-h);
+  inset: auto;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+/* the Explorer view: tree, upload progress */
+#files {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--fs-small);
+}
+.fbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--chrome-line);
+}
+#froot {
+  flex: 1;
+  color: var(--chrome-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+}
+.fbar button {
+  padding: 1px 6px;
+}
+#ftree {
+  flex: 1;
+  overflow: auto;
+  padding: 4px 4px 4px 8px;
+  min-height: 60px;
+}
+#ftree .kids {
+  margin-left: 12px;
+}
+#ftree button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 1px 4px;
+  font-size: var(--fs-small);
+  color: var(--chrome-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#ftree .fd {
+  color: var(--chrome-text);
+}
+#ftree .ff.py {
+  color: var(--chrome-text);
+  font-weight: 600;
+}
+#ftree .more {
+  color: var(--chrome-muted);
+  padding: 2px 4px;
+}
+#ftree .drop {
+  outline: 2px dashed var(--chrome-accent);
+  outline-offset: -2px;
+  background: color-mix(in srgb, var(--chrome-accent) 15%, transparent);
+}
+#fup:empty {
+  display: none;
+}
+.up {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--chrome-line);
+}
+.up progress {
+  flex: 1;
+  min-width: 40px;
+  height: 6px;
+}
+.up.ask {
+  flex-wrap: wrap;
+}
+.up button {
+  padding: 1px 6px;
+  font-size: var(--fs-tiny);
+}
+/* the Restore previous version page: a row shows the time, the size and the first line */
+#rs-list .ver-row small:last-of-type {
+  min-width: 5em;
+  text-align: right;
+}
+/* the Versions page */
+#versions[hidden],
+#ver-view[hidden] {
+  display: none;
+}
+#ver-name {
+  flex: 1;
+  min-width: 0;
+}
+#ver-list {
+  flex: 1;
+  overflow: auto;
+}
+.ver-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--chrome-line);
+}
+.ver-row span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ver-row small {
+  color: var(--chrome-muted);
+}
+.ver-row button {
+  padding: 0 6px;
+  font-size: var(--fs-tiny);
+}
+/* the same Versions element inside the side panel: the view's title replaces its heading */
+#v-versions {
+  overflow: auto;
+}
+/* the panel is narrow: a version's name takes its own line, its date and actions go under it */
+#v-versions .ver-row {
+  flex-wrap: wrap;
+}
+#v-versions .ver-row span {
+  flex-basis: 100%;
+}
+#v-versions .ver-row small {
+  margin-right: auto;
+}
+#v-versions h2 {
+  display: none;
+}
+#v-versions .row {
+  display: flex;
+  gap: 4px;
+  padding: 6px 8px;
+}
+#v-versions #ver-text {
+  margin: 0;
+  padding: 4px 8px;
+  overflow: auto;
+  font-size: var(--fs-tiny);
+}
+/* the Open page */
+#open-list {
+  display: grid;
+  gap: 2px;
+  max-height: 50vh;
+  overflow: auto;
+  margin-bottom: 10px;
+}
+#open-list button {
+  text-align: left;
+}
+#open-list button[aria-current] {
+  font-weight: 700;
+}
+#new-name,
+#ws-path,
+#bundle-path {
+  flex: 1;
+}
+/* read-only version preview */
+#ver-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--chrome-line);
+}
+#ver-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 8px;
+  font-weight: 600;
+}
+.fhead button {
+  padding: 0 6px;
+}
+#ver-text {
+  flex: 1;
+  margin: 0;
+  overflow: auto;
+  padding: 4px 8px;
+  font:
+    11px/1.4 ui-monospace,
+    Menlo,
+    monospace;
+  background: var(--chrome-surface);
+  white-space: pre;
+}
+.fact {
+  display: flex;
+  gap: 6px;
+  padding: 6px 8px;
+}
+.fact button {
+  flex: 1;
+  font-size: var(--fs-small);
+}
+body.panel-off #panel,
+body.view-fullscreen :is(#ibar, #panel, #ed-tabs, #pane-dock),
+body.chrome-off :is(#ibar, #panel) {
+  display: none;
+}
+/* terminal dock, Python picker, Prepare dialog */
+#dock {
+  flex: none;
+  height: 260px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border-top: 1px solid var(--chrome-line);
+}
+#dock-grip {
+  height: 6px;
+  flex: none;
+  cursor: ns-resize;
+  background: var(--chrome-surface);
+}
+#dock-body {
+  flex: 1;
+  min-height: 0;
+}
+body.view-fullscreen #dock {
+  display: none;
+}
+#term-btn[aria-pressed="true"] {
+  border-color: var(--chrome-accent);
+}
+#pys {
+  display: grid;
+  gap: 4px;
+  max-height: 160px;
+  overflow: auto;
+}
+#pys .py {
+  text-align: left;
+  font-size: var(--fs-small);
+  padding: 3px 8px;
+}
+#sheet .inl,
+#appearance .inl {
+  display: flex;
+  gap: 6px;
+}
+#sheet .inl button {
+  white-space: nowrap;
+}
+/* the Settings page's form */
+#appearance {
+  display: grid;
+  gap: 10px;
+  max-width: 340px;
+}
+#appearance label,
+#appearance .ap-row {
+  display: grid;
+  gap: 4px;
+  color: var(--chrome-muted);
+  font-size: var(--fs-small);
+}
+#appearance label.ap-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#appearance input[type="color"] {
+  padding: 2px;
+  width: 100%;
+}
+#appearance p {
+  margin: 0;
+  color: var(--chrome-muted);
+  font-size: var(--fs-small);
+}
+#dirs {
+  display: grid;
+  gap: 2px;
+  max-height: 200px;
+  overflow: auto;
+  font-size: var(--fs-small);
+}
+#dirs .dpath {
+  color: var(--chrome-muted);
+  word-break: break-all;
+  padding: 2px 0;
+}
+#dirs button {
+  text-align: left;
+  font-size: var(--fs-small);
+  padding: 2px 8px;
+}
+#dirs .f {
+  padding: 1px 8px;
+  color: var(--chrome-muted);
+  opacity: 0.6;
+}
+#dirs .f.py {
+  opacity: 1;
+  color: var(--chrome-text);
+  font-weight: 600;
+}
+#pys .py.no-ik {
+  opacity: 0.55;
+}
+#pys small {
+  display: block;
+  color: var(--busy);
+}
+#prep {
+  min-width: 440px;
+}
+#prep-rows {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+#prep li {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  gap: 8px;
+}
+#prep .nt {
+  color: var(--chrome-muted);
+  font-style: normal;
+  font-size: var(--fs-small);
+}
+#prep li[data-s="ok"] .mk {
+  color: var(--ok);
+}
+#prep li[data-s="warn"] .mk {
+  color: var(--busy);
+}
+#prep li[data-s="err"] .mk {
+  color: var(--err);
+}
+.cell[data-status="timeout"] .status {
+  display: inline !important;
+  color: var(--err);
+}
+#top :is(button, select) {
+  white-space: nowrap;
+}
+
+/* the File backstage: a floating sheet over the editor (Glass) or an attached page (Expressive) */
+#backstage {
+  position: fixed;
+  inset: var(--pane-gap);
+  z-index: 40;
+  display: flex;
+  border-radius: var(--radius-pane);
+  overflow: hidden;
+}
+#bs-nav {
+  flex: none;
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 12px;
+  border-right: 1px solid var(--chrome-line);
+}
+#bs-nav button {
+  text-align: left;
+  background: none;
+  border-color: transparent;
+}
+#bs-nav #bs-back {
+  align-self: flex-start;
+  margin-bottom: 8px;
+}
+#bs-nav [role="tab"][aria-selected="true"] {
+  background: var(--chrome-tab-on);
+  color: var(--chrome-tab-on-text);
+  font-weight: 700;
+}
+#bs-body {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: var(--exhibit-pad);
+}
+#bs-body > section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 900px;
+}
+#bs-body h2 {
+  margin: 0;
+  font-size: var(--fs-large);
+  font-weight: var(--title-weight);
+}
+#bs-body h3 {
+  margin: 8px 0 0;
+  font-size: var(--fs-small);
+  color: var(--chrome-muted);
+}
+#bs-body p {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--chrome-muted);
+}
+#bs-body .row {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  max-width: 560px;
+}
+#bs-body :is(#open-list, #ver-list, #rs-list) {
+  width: 100%;
+  max-width: 560px;
+}
+.bs-split {
+  display: flex;
+  gap: var(--exhibit-pad);
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+#bs-formats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1 1 380px;
+  display: grid;
+  gap: 2px;
+}
+#bs-formats li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--chrome-line);
+}
+#bs-formats span {
+  display: grid;
+}
+#bs-formats small {
+  color: var(--chrome-muted);
+}
+#bs-preview {
+  flex: 0 1 360px;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+#bs-preview img {
+  width: 100%;
+  border-radius: var(--exhibit-radius);
+  border: 1px solid var(--chrome-line);
+}
+#bs-preview figcaption {
+  color: var(--chrome-muted);
+  font-size: var(--fs-small);
+}
+body.view-fullscreen #backstage {
+  display: none;
+}
+
+/* the code editor: tabs over the stage, the editor area on top of it */
+#ed-tabs {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  padding: 4px 8px 0;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--chrome-line);
+}
+#ed-tabs .ed-item {
+  display: flex;
+}
+#ed-tabs :is(.ed-tab, .ed-x) {
+  min-height: 0;
+  border: 0;
+  background: none;
+  padding: 4px 8px;
+  font-size: var(--fs-small);
+  color: var(--chrome-muted);
+  border-radius: var(--radius-control);
+}
+#ed-tabs .ed-tab[aria-selected="true"] {
+  background: var(--chrome-tab-on);
+  color: var(--chrome-tab-on-text);
+}
+#ed-tabs .ed-tab.dirty::after {
+  content: " \25cf";
+}
+#editor-area {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+#ed-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  font-size: var(--fs-small);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+#ed-bar span {
+  flex: 1;
+}
+#editor-area .fact {
+  flex: none;
+  justify-content: flex-end;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--chrome-line);
+}
+#editor-area .fact button {
+  flex: none;
+}
+#ed-host {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.ed-pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ed-pane .cm-editor {
+  flex: 1;
+  min-width: 0;
+  font: var(--fs-code) / 1.5 var(--font-code);
+  background: var(--bg);
+  color: var(--text);
+}
+.ed-pane .cm-scroller {
+  overflow: auto;
+}
+/* lint markers: a dot in the gutter and a tint on the line, in the chrome's error colour */
+.ed-pane .cm-lint-gutter {
+  width: 14px;
+}
+.ed-pane .cm-lint-dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: 8px auto 0;
+  border-radius: 50%;
+  background: var(--err);
+}
+.ed-pane .cm-lint-line {
+  background: color-mix(in srgb, var(--err) 12%, transparent);
+}
+/* the output strip of a run, under the editor */
+.ed-out {
+  flex: none;
+  max-height: 30%;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  font-size: var(--fs-small);
+}
+.ed-out[hidden] {
+  display: none;
+}
+.ed-out-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+.ed-out-status {
+  flex: 1;
+}
+.ed-out-body {
+  overflow: auto;
+  padding: 4px 10px;
+  font: var(--fs-code) / 1.4 var(--font-code);
+}
+.ed-out-body pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.ed-out-body .err,
+.ed-out-body .error {
+  color: var(--err);
+}
+.ed-pane .cm-gutters {
+  background: var(--surface);
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+}
+.ed-pane .cm-activeLine,
+.ed-pane .cm-activeLineGutter {
+  background: var(--surface-2);
+}
+/* the search panel: CodeMirror's base theme paints light fields and gradient buttons; here they
+   take the chrome's tokens and UI font. Opaque fills, so the text contrast is the token pair's. */
+.ed-pane .cm-panels {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+  font-family: var(--font-ui);
+}
+/* CodeMirror lays the panel out as inline text with <br> row breaks, so fields, chips and labels
+   align on baselines; a grid puts each row on one centre line: find, next, previous, all and the
+   three checkboxes on the first row, replace and replace all below */
+.ed-pane .cm-panel.cm-search {
+  display: grid;
+  grid-template-columns: repeat(7, auto);
+  justify-content: start;
+  align-items: center;
+  gap: 4px;
+}
+.ed-pane .cm-panel.cm-search :is([name="replace"], [name="replaceAll"]) {
+  grid-row: 2;
+}
+/* a narrow editor (wide side panels, the format pane open): four columns, the checkboxes below */
+.ed-pane {
+  container-type: inline-size;
+}
+@container (max-width: 640px) {
+  .cm-panel.cm-search {
+    grid-template-columns: repeat(4, auto);
+  }
+  .cm-panel.cm-search label {
+    grid-row: 3;
+  }
+}
+.ed-pane .cm-panel.cm-search :is(input, button) {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  background-image: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-height: 0;
+  padding: 2px calc(var(--control-pad) * 0.6);
+}
+.ed-pane .cm-panel.cm-search input[type="checkbox"] {
+  min-height: 0;
+  padding: 0;
+  accent-color: var(--chrome-accent);
+}
+.ed-pane .cm-panel.cm-search label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: inherit; /* CodeMirror shrinks it to 80% */
+  color: var(--text);
+}
+.ed-pane .cm-panel.cm-search button[name="close"] {
+  background: none;
+  border: 0;
+  color: var(--muted);
+}
+/* selections that stay legible on the dark fills (CodeMirror's light-theme grey is not) */
+body
+  :is(.ed-pane, .cell)
+  .cm-editor.cm-focused
+  > .cm-scroller
+  > .cm-selectionLayer
+  .cm-selectionBackground,
+body :is(.ed-pane, .cell) .cm-editor .cm-selectionBackground {
+  background: color-mix(in srgb, var(--chrome-accent) 40%, transparent);
+}
+/* while text is selected the current line is not highlighted: its fill would cover the
+   selection, which is drawn behind the text */
+body :is(.ed-pane, .cell) .cm-editor:has(.cm-selectionBackground) .cm-activeLine {
+  background: transparent;
+}
+/* search matches: a faint accent tint and an outline, so any token colour stays readable on them */
+body .cm-editor .cm-searchMatch {
+  background: color-mix(in srgb, var(--chrome-accent) 12%, var(--bg));
+  outline: 1px solid color-mix(in srgb, var(--chrome-accent) 55%, transparent);
+}
+body .cm-editor .cm-searchMatch.cm-searchMatch-selected {
+  outline: 2px solid var(--chrome-accent);
+}
+.cm-deck-break {
+  border-top: 1px dashed var(--hl-comment);
+  color: var(--hl-keyword);
+}
+.cm-deck-attrs {
+  color: var(--hl-func);
+}
+body.chrome-off :is(#ed-tabs, #editor-area, #view-area, #pane-dock) {
+  display: none;
+}
+
+/* plugin views: a document's view over the stage, the panes plugins declare docked right, and the
+   card that replaces a box whose plugin threw. Plugins style their own content (@scope). */
+#view-area {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--bg);
+}
+/* the home view's box lies under the other views, its own layout unchanged while they cover it */
+.home-view {
+  position: absolute;
+  inset: 0;
+}
+.plugin-tab {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.plugin-tab .plugin-view {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.plugin-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  font-size: var(--fs-small);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+.plugin-bar span {
+  flex: 1;
+}
+#pane-dock {
+  order: 1;
+  flex: none;
+  width: var(--pane-w);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px 12px;
+  overflow-y: auto;
+  min-height: 0;
+}
+#pane-dock h2 {
+  margin: 0 0 6px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--chrome-muted);
+}
+.plugin-error {
+  margin: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--err);
+  border-radius: var(--radius);
+  color: var(--chrome-text);
+  background: var(--chrome-surface);
+}
+.plugin-error strong {
+  color: var(--err);
+}
+.plugin-error p {
+  margin: 4px 0 0;
+  font-size: var(--fs-small);
+}
+
+/* the Search view: the query row and the results grouped by root, slide and file */
+#search {
+  display: flex;
+  flex-direction: column;
+}
+#sr-form {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  padding: 4px 8px;
+}
+#sr-q {
+  flex: 1;
+  min-width: 0;
+}
+#sr-case[aria-pressed="true"] {
+  background: var(--chrome-selected);
+  color: var(--chrome-on-selected);
+}
+#sr-results {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 8px 8px;
+  font-size: var(--fs-small);
+}
+#sr-results h2 {
+  margin: 8px 0 2px;
+  font-size: var(--fs-small);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--chrome-muted);
+}
+#sr-results h3 {
+  margin: 6px 0 2px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sr-hit {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  min-height: 0;
+  padding: 2px 4px;
+  text-align: left;
+  border: 0;
+  background: none;
+  font-size: var(--fs-small);
+}
+.sr-hit:hover {
+  background: var(--chrome-track);
+}
+.sr-n {
+  flex: none;
+  color: var(--chrome-muted);
+}
+.sr-t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sr-none,
+.sr-more {
+  margin: 2px 0;
+  color: var(--chrome-muted);
+}
+
+/* a plugin's second window shows its one view and nothing of the editor */
+body.plugin-window > :not(main.plugin-view, #toast, script) {
+  display: none;
+}
+body.plugin-window > main.plugin-view {
+  height: 100vh;
+  overflow: auto;
+}
+
+/* the page-level print root (host.print): while it is there, printing shows it alone */
+#print-root {
+  display: none;
+}
+@media print {
+  body:has(> #print-root) {
+    display: block;
+    padding: 0;
+    height: auto;
+    overflow: visible;
+    background: #fff;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body:has(> #print-root) > :not(#print-root) {
+    display: none !important;
+  }
+  #print-root {
+    display: block;
+  }
+}
+
+/* the Kernel view: sections of label/value rows and small tables (kernelview.js) */
+#kernel-view {
+  overflow: auto;
+  padding: 0 8px 8px;
+  font-size: var(--fs-small);
+}
+.kv-section h3 {
+  margin: 10px 0 4px;
+  font-size: var(--fs-small);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--chrome-muted);
+}
+.kv-section h4 {
+  margin: 6px 0 2px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.kv-section dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 8px;
+  margin: 0;
+}
+.kv-section dt {
+  color: var(--chrome-muted);
+}
+.kv-section dd,
+.kv-section li {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kv-section dd select {
+  width: 100%;
+}
+.kv-path {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--chrome-muted);
+}
+.kv-section ol {
+  margin: 0;
+  padding-left: 18px;
+}
+.kv-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.kv-section table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.kv-section th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--chrome-muted);
+}
+.kv-section td,
+.kv-section th {
+  padding: 1px 4px 1px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kv-note {
+  margin: 2px 0;
+  color: var(--chrome-muted);
+}
+[data-section="variables"] th:nth-child(1) {
+  width: 28%;
+}
+[data-section="variables"] th:nth-child(2) {
+  width: 22%;
+}
+[data-section="topics"] th:nth-child(1) {
+  width: 36%;
+}
+[data-section="topics"] th:nth-child(2) {
+  width: 20%;
+}
+[data-section="topics"] th:nth-child(4) {
+  width: 17%;
+}
+
+/* the Source control view and its diff dialog (scmview.js) */
+#scm-view {
+  overflow: auto;
+  padding: 0 8px 8px;
+  font-size: var(--fs-small);
+}
+.scm-repo h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 4px;
+  font-size: var(--fs-small);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--chrome-muted);
+}
+.scm-branch {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.scm-note {
+  margin: 2px 0;
+  color: var(--chrome-muted);
+  overflow-wrap: anywhere;
+}
+.scm-files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scm-files li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.scm-letter {
+  width: 1.2em;
+  text-align: center;
+  font-weight: 600;
+  color: var(--chrome-muted);
+}
+.scm-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.scm-icon {
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: var(--chrome-muted);
+}
+.scm-icon svg {
+  width: 14px;
+  height: 14px;
+}
+.scm-commit {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+.scm-commit input {
+  flex: 1;
+  min-width: 0;
+}
+#scm-diff {
+  width: min(1200px, 92vw);
+  max-height: 86vh;
+}
+#scm-diff header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#scm-diff h3 {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scm-diff-scroll {
+  max-height: 70vh;
+  overflow: auto;
+}
+#scm-diff-body {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-family: var(--font-code);
+  font-size: var(--fs-small);
+}
+#scm-diff-body td {
+  width: 50%;
+  padding: 0 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+#scm-diff-body td:first-child {
+  border-right: 1px solid var(--chrome-line);
+}
+#scm-diff-body .del {
+  background: light-dark(rgb(255 0 0 / 0.12), rgb(255 80 80 / 0.22));
+}
+#scm-diff-body .add {
+  background: light-dark(rgb(0 160 0 / 0.14), rgb(60 200 80 / 0.22));
+}
+#scm-diff-body .none {
+  background: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.05));
+}

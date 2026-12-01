@@ -1,0 +1,498 @@
+<!doctype html>
+<!--
+  The page shell: panel and dialog markup that main.js wires up; styles are in chrome.css and
+  renderers.css (a plugin's own stylesheets come with it, as its manifest `styles` say).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SkyDE</title>
+    <link rel="stylesheet" href="vendor/fonts/fonts.css" />
+    <link rel="stylesheet" href="vendor/xterm.css" />
+    <link rel="stylesheet" href="chrome.css" />
+    <link rel="stylesheet" href="renderers.css" />
+  </head>
+  <body>
+    <div id="hot"></div>
+    <!--
+      the ribbon (ribbon.js): a quick-access strip, one row of tabs and one row of groups; the
+      connection sheet and the appearance panel open from it
+    -->
+    <header id="top">
+      <div id="qat">
+        <button
+          id="save-btn"
+          type="button"
+          title="Save (Cmd+S)"
+          data-icon="save"
+          aria-label="Save"
+        ></button
+        ><button
+          id="undo-btn"
+          type="button"
+          title="Undo (Cmd+Z)"
+          data-icon="undo-2"
+          aria-label="Undo"
+        ></button
+        ><button
+          id="redo-btn"
+          type="button"
+          title="Redo (Cmd+Shift+Z)"
+          data-icon="redo-2"
+          aria-label="Redo"
+        ></button
+        ><button
+          id="present"
+          type="button"
+          title="Present (F5, Cmd+Return or f; from the first slide: Shift+F5 or Cmd+Shift+Return)"
+          data-icon="play"
+        >
+          Present</button
+        ><button
+          id="ed-switch"
+          type="button"
+          title="Show as text (Option+Cmd+U)"
+          aria-label="Show as text"
+          hidden
+        ></button>
+        <div id="left">
+          <button id="file" type="button" title="Open or create a deck in this folder"></button
+          ><i id="dirty" title="Unsaved changes" hidden></i
+          ><button
+            id="autosave"
+            type="button"
+            aria-pressed="true"
+            title="Save 2 s after the last edit"
+          >
+            Autosave</button
+          ><span id="pos"></span>
+        </div>
+        <button
+          id="pill"
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          aria-controls="sheet"
+        >
+          <span id="light" class="light" data-s="none"></span><span id="pill-host">local</span
+          ><span id="status">disconnected</span
+          ><span class="caret" aria-hidden="true">&#9662;</span>
+        </button>
+      </div>
+      <div id="rtabs">
+        <button id="tab-file" type="button" title="Open, create or manage decks">File</button>
+        <div role="tablist" aria-label="Ribbon">
+          <button id="tab-code" type="button" role="tab" data-tab="code">Code</button
+          ><button id="tab-view" type="button" role="tab" data-tab="view">View</button>
+        </div>
+        <button
+          id="rb-collapse"
+          type="button"
+          title="Collapse the ribbon"
+          aria-label="Collapse the ribbon"
+          aria-expanded="true"
+        >
+          &#8963;
+        </button>
+      </div>
+      <div id="rgroups">
+        <div role="tabpanel" aria-labelledby="tab-code" data-panel="code" hidden>
+          <div class="rb-group" role="group" aria-label="Kernel">
+            <button id="interrupt" data-icon="circle-stop">Interrupt</button
+            ><button id="restart" data-icon="rotate-ccw">Restart</button>
+          </div>
+          <div class="rb-group" role="group" aria-label="Terminal">
+            <button
+              id="term-btn"
+              type="button"
+              title="Terminal (t)"
+              aria-pressed="false"
+              data-icon="square-terminal"
+            >
+              Terminal
+            </button>
+          </div>
+        </div>
+        <div role="tabpanel" aria-labelledby="tab-view" data-panel="view" hidden>
+          <div class="rb-group" role="group" aria-label="Panels">
+            <button
+              id="ptoggle"
+              type="button"
+              title="Show or hide the slide panel"
+              aria-label="Slide panel"
+              data-icon="panel-left"
+            >
+              Slide panel</button
+            ><button id="vw-switch" type="button" hidden></button>
+          </div>
+        </div>
+      </div>
+      <!-- connection sheet: host, Python, session, working folder (opened from the pill) -->
+      <form id="sheet" role="dialog" aria-label="Connection" autocomplete="off" hidden>
+        <label
+          >Host<select id="host">
+            <option value="">local</option>
+          </select></label
+        >
+        <label
+          >Python<input
+            id="python"
+            placeholder="Python with ipykernel, or its environment folder (venv, conda)"
+        /></label>
+        <div id="pys" hidden></div>
+        <p id="hint" hidden>Enter the Python path on the host.</p>
+        <label
+          >Folder<span class="inl"
+            ><input
+              id="cwd"
+              placeholder="Folder on the host (default: deck folder, or home)"
+            /><button id="browse" type="button">Browse&hellip;</button></span
+          ></label
+        >
+        <div id="dirs" hidden></div>
+        <label id="kcwd-row" hidden
+          >Kernel works in<select id="kcwd" aria-label="Kernel working folder">
+            <option value="target">the target folder</option>
+            <option value="workspace">the workspace</option>
+          </select></label
+        >
+        <label>Session<input id="session" value="default" /></label>
+        <div class="row">
+          <button id="connect" type="submit">Connect</button
+          ><button id="disconnect" type="button">Disconnect</button>
+        </div>
+        <hr />
+        <button id="shutdown" type="button">Shut down kernel</button>
+      </form>
+    </header>
+    <!-- banners: the deck changed on disk; the host connection was lost -->
+    <div id="chg" role="status" hidden>
+      The deck changed on disk <button id="chg-take" type="button">Reload theirs</button
+      ><button id="chg-keep" type="button">Keep mine</button>
+    </div>
+    <div id="banner" hidden>Connection lost, reconnecting...</div>
+    <!-- working area: the view column (find bar, open views, view area) and the left panel -->
+    <div id="work">
+      <div id="center">
+        <!-- find and replace bar (Edit mode) -->
+        <div id="find" role="search" hidden>
+          <input id="find-q" placeholder="Find" aria-label="Find" autocomplete="off" /><input
+            id="find-r"
+            placeholder="Replace with"
+            aria-label="Replace with"
+            autocomplete="off"
+            hidden
+          /><span id="find-n"></span
+          ><button
+            type="button"
+            id="find-prev"
+            title="Previous (Shift+Enter)"
+            aria-label="Previous match"
+          >
+            &uarr;</button
+          ><button type="button" id="find-next" title="Next (Enter)" aria-label="Next match">
+            &darr;</button
+          ><button type="button" id="find-one" hidden>Replace</button
+          ><button type="button" id="find-all" hidden>Replace all</button
+          ><button type="button" id="find-x" aria-label="Close find">&times;</button>
+        </div>
+        <!-- open views: the Deck tab and one tab per open file or plugin document (views.js) -->
+        <div id="ed-tabs" role="tablist" aria-label="Open views" hidden></div>
+        <!-- the view area: the home view's box, under a plugin document's view (plugins.js) or the
+             code editor while a file's tab is shown -->
+        <div id="views">
+          <div id="view-area" hidden></div>
+          <div id="editor-area" hidden>
+            <div id="ed-bar" role="status" hidden></div>
+            <div class="fact">
+              <button id="frun-selection" type="button" title="Shift+Enter" hidden>
+                Run selection</button
+              ><button id="frun-file" type="button" title="Cmd/Ctrl+Shift+Enter" hidden>
+                Run file</button
+              ><button id="fins" type="button">Insert as code cell</button
+              ><button id="fcopy" type="button">Copy path</button>
+            </div>
+            <div id="ed-host"></div>
+          </div>
+        </div>
+      </div>
+      <!-- the panes plugins declare, docked right while their condition holds (plugins.js) -->
+      <aside id="pane-dock" aria-label="Plugin panes" hidden></aside>
+      <!-- left side: the icon bar (one tab per view, the gear at its foot), the side panel with the
+           open view and the grip that sets its width (sidebar.js) -->
+      <nav id="ibar" aria-label="Views">
+        <div role="tablist" aria-orientation="vertical" aria-label="Side panel">
+          <button
+            type="button"
+            role="tab"
+            data-view="explorer"
+            data-default
+            data-icon="folder"
+            title="Explorer"
+            aria-label="Explorer"
+          ></button
+          ><button
+            type="button"
+            role="tab"
+            data-view="search"
+            data-icon="search"
+            title="Search"
+            aria-label="Search"
+          ></button
+          ><button
+            type="button"
+            role="tab"
+            data-view="versions"
+            hidden
+            data-icon="gallery-vertical"
+            title="Versions"
+            aria-label="Versions"
+          ></button
+          ><button
+            type="button"
+            role="tab"
+            data-view="kernel"
+            data-icon="cpu"
+            title="Kernel"
+            aria-label="Kernel"
+          ></button
+          ><button
+            type="button"
+            role="tab"
+            data-view="scm"
+            data-icon="git-branch"
+            title="Source control"
+            aria-label="Source control"
+          ></button>
+        </div>
+        <button
+          id="appearance-btn"
+          type="button"
+          data-icon="settings"
+          title="Settings"
+          aria-label="Settings"
+          aria-haspopup="dialog"
+        ></button>
+      </nav>
+      <aside id="panel">
+        <h2 id="pview-title"></h2>
+        <div
+          id="files"
+          class="pview"
+          data-view="explorer"
+          role="tabpanel"
+          aria-label="Explorer"
+          hidden
+        >
+          <div class="fbar">
+            <span id="froot"></span
+            ><button id="frefresh" type="button" title="Refresh">&#8635;</button>
+          </div>
+          <div id="fup"></div>
+          <div id="ftree"></div>
+        </div>
+        <section
+          id="search"
+          class="pview"
+          data-view="search"
+          role="tabpanel"
+          aria-label="Search"
+          hidden
+        >
+          <form id="sr-form" role="search">
+            <input
+              id="sr-q"
+              type="search"
+              placeholder="Search"
+              aria-label="Search the deck and the folders"
+              autocomplete="off"
+            /><button id="sr-case" type="button" aria-pressed="false" title="Match case">Aa</button>
+          </form>
+          <div id="sr-results" aria-live="polite"></div>
+        </section>
+        <div
+          id="v-versions"
+          class="pview"
+          data-view="versions"
+          role="tabpanel"
+          aria-label="Versions"
+          hidden
+        ></div>
+        <div
+          id="kernel-view"
+          class="pview"
+          data-view="kernel"
+          role="tabpanel"
+          aria-label="Kernel"
+          hidden
+        ></div>
+        <div
+          id="scm-view"
+          class="pview"
+          data-view="scm"
+          role="tabpanel"
+          aria-label="Source control"
+          hidden
+        ></div>
+        <div
+          id="pgrip"
+          role="separator"
+          tabindex="0"
+          aria-orientation="vertical"
+          aria-label="Panel width"
+          title="Drag to resize"
+        ></div>
+      </aside>
+    </div>
+    <!-- terminal dock (Edit mode); the terminal can also sit in a slide -->
+    <section id="dock" hidden>
+      <div id="dock-grip" title="Drag to resize"></div>
+      <div id="dock-body"></div>
+    </section>
+    <!-- the File backstage: a full-page overlay over the editor (backstage.js) -->
+    <div id="backstage" role="dialog" aria-label="File" hidden>
+      <nav id="bs-nav" role="tablist" aria-orientation="vertical" aria-label="File">
+        <button id="bs-back" type="button" aria-label="Back to the deck" title="Back (Esc)">
+          &larr;
+        </button>
+        <button type="button" role="tab" data-page="workspace">Workspace</button
+        ><button type="button" role="tab" data-page="save-version" hidden>Save version</button
+        ><button type="button" role="tab" data-page="versions" hidden>Versions</button
+        ><button type="button" role="tab" data-page="restore">Restore previous version</button
+        ><button type="button" role="tab" data-page="settings">Settings</button>
+      </nav>
+      <div id="bs-body">
+        <section role="tabpanel" data-page="workspace" aria-label="Workspace" hidden>
+          <h2>Workspace</h2>
+          <p>Create or open a workspace folder on this Mac, or open a bundle into that folder.</p>
+          <div class="row">
+            <input
+              id="ws-path"
+              placeholder="~/SkyDE/my-talk"
+              aria-label="Workspace folder on this Mac"
+            /><button id="ws-new" type="button">Create</button
+            ><button id="ws-open" type="button">Open</button>
+          </div>
+          <div class="row">
+            <input
+              id="bundle-path"
+              placeholder="Bundle file (.skydebundle), opened into the folder above"
+              aria-label="Workspace bundle file on this Mac"
+            /><button id="bundle-open" type="button">Open bundle</button>
+          </div>
+          <h3>Make a workspace</h3>
+          <p>
+            Copy this deck, what it references and its old snapshots into a new folder with
+            versions. The original deck stays where it is.
+          </p>
+          <button id="bs-make-workspace" type="button">Make a workspace&hellip;</button>
+        </section>
+        <section role="tabpanel" data-page="save-version" aria-label="Save version" hidden>
+          <h2>Save version</h2>
+          <p>Keep the deck as it is now; Cmd+Shift+S does the same.</p>
+          <div id="ver-save-row" class="row">
+            <input id="ver-name" placeholder="Version name" aria-label="Version name" /><button
+              id="ver-save"
+              type="button"
+              title="Save version (Cmd+Shift+S)"
+            >
+              Save version
+            </button>
+          </div>
+        </section>
+        <section id="versions" role="tabpanel" data-page="versions" aria-label="Versions" hidden>
+          <h2>Versions</h2>
+          <div id="ver-list"></div>
+          <div id="ver-view" hidden>
+            <div class="fhead">
+              <span id="ver-title"></span
+              ><span
+                ><button id="ver-restore" type="button">Restore</button
+                ><button id="ver-close" type="button" title="Close">&times;</button></span
+              >
+            </div>
+            <pre id="ver-text"></pre>
+          </div>
+        </section>
+        <section
+          id="restore"
+          role="tabpanel"
+          data-page="restore"
+          aria-label="Restore previous version"
+          hidden
+        >
+          <h2>Restore previous version</h2>
+          <p id="rs-note"></p>
+          <div id="rs-list"></div>
+        </section>
+        <section role="tabpanel" data-page="settings" aria-label="Settings" hidden>
+          <h2>Settings</h2>
+          <form id="appearance" aria-label="Appearance" autocomplete="off">
+            <label
+              >Theme<select id="ap-theme">
+                <option value="device">Device default</option>
+                <option value="glass">Glass</option>
+                <option value="expressive">Expressive</option>
+              </select></label
+            >
+            <label
+              >Mode<select id="ap-mode">
+                <option value="system">System</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select></label
+            >
+            <label>Code font<select id="ap-code-font"></select></label>
+            <div class="ap-row" role="group" aria-label="Accent colour">
+              Accent colour<span class="inl"
+                ><select id="ap-glass-accent" aria-label="Glass accent">
+                  <option value="mac">Follow the Mac</option>
+                  <option value="colour">A colour</option></select
+                ><input id="ap-glass-colour" type="color" aria-label="Glass accent colour" /><input
+                  id="ap-seed"
+                  type="color"
+                  aria-label="Expressive accent colour"
+              /></span>
+            </div>
+            <p id="ap-deck" hidden>This deck's template sets the accent.</p>
+            <label class="ap-check"
+              ><input id="ap-format" type="checkbox" />Format Python files on save</label
+            >
+            <p id="ap-format-note"></p>
+          </form>
+        </section>
+      </div>
+    </div>
+    <!-- dialogs: ask, toast, SSH prompt -->
+    <dialog id="ask">
+      <form method="dialog">
+        <label id="ask-l"><span></span><input id="ask-in" autocomplete="off" /></label>
+        <div class="row">
+          <button value="ok">OK</button><button type="button" id="ask-x">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="scm-diff" aria-labelledby="scm-diff-title">
+      <header>
+        <h3 id="scm-diff-title"></h3>
+        <button type="button" id="scm-diff-close" aria-label="Close the diff">Close</button>
+      </header>
+      <p id="scm-diff-note"></p>
+      <div class="scm-diff-scroll"><table id="scm-diff-body"></table></div>
+    </dialog>
+    <div id="toast"></div>
+    <dialog id="auth">
+      <form method="dialog" id="auth-form">
+        <h3 id="auth-title"></h3>
+        <div id="auth-fields"></div>
+        <div class="row">
+          <button type="submit" id="auth-ok">OK</button
+          ><button type="button" id="auth-cancel">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

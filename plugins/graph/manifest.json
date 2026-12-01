@@ -1,0 +1,139 @@
+{
+  "id": "graph",
+  "version": "1",
+  "contract": 1,
+  "name": "Graph",
+  "files": [
+    {
+      "kind": "graph",
+      "glob": "*.graph.json",
+      "label": "Signal graph"
+    }
+  ],
+  "views": [
+    {
+      "id": "edit",
+      "label": "Graph",
+      "files": [
+        "graph"
+      ]
+    },
+    {
+      "id": "present",
+      "label": "Graph (presented)",
+      "files": [],
+      "embeddable": {
+        "interactions": [
+          "select"
+        ]
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "graph.addnode",
+      "label": "Add node",
+      "icon": "plus"
+    },
+    {
+      "id": "graph.delete",
+      "label": "Delete",
+      "icon": "trash"
+    },
+    {
+      "id": "graph.snap",
+      "label": "Snap to grid",
+      "icon": "magnet"
+    }
+  ],
+  "ribbon": [
+    {
+      "tab": "Graph",
+      "when": "view == 'graph.edit'",
+      "groups": [
+        {
+          "label": "Nodes",
+          "controls": [
+            {
+              "command": "graph.addnode",
+              "kind": "button"
+            },
+            {
+              "command": "graph.delete",
+              "kind": "button",
+              "enable": "selection.kind == 'graph.node'"
+            }
+          ]
+        },
+        {
+          "label": "Placement",
+          "controls": [
+            {
+              "command": "graph.snap",
+              "kind": "toggle",
+              "value": "graph.snap"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "panes": [
+    {
+      "id": "inspector",
+      "label": "Inspector",
+      "when": "selection.kind == 'graph.node'"
+    }
+  ],
+  "tools": [
+    {
+      "name": "read_graph",
+      "description": "Read a graph file: its nodes and edges as the open document holds them.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "the *.graph.json path"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "half": "page"
+    },
+    {
+      "name": "add_node",
+      "description": "Add a node to a graph file as one undo step, then save it. Answers its id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "the *.graph.json path"
+          },
+          "kind": {
+            "type": "string",
+            "description": "sine, gain, add or scope"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "path",
+          "kind"
+        ]
+      },
+      "half": "page"
+    }
+  ],
+  "service": {
+    "placement": "local",
+    "linked": "graph"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "skyde-format",
+  "private": true,
+  "description": "pinned Prettier, TypeScript and Pyright for the frontend, the Python plugins and the node tools (make format, make type-check)",
+  "devDependencies": {
+    "prettier": "3.10.1",
+    "pyright": "1.1.414",
+    "typescript": "7.0.2"
+  }
+}

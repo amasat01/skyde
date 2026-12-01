@@ -1,0 +1,51 @@
+/* The graph view and its Inspector, in the app's theme tokens; wrapped in @scope by the host. */
+.graph-canvas {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: var(--fs-small);
+}
+.edge {
+  stroke: var(--chrome-muted);
+  stroke-width: 2;
+}
+.node {
+  cursor: pointer;
+}
+.node rect {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+.node text {
+  fill: var(--text);
+}
+.node text.id {
+  fill: var(--chrome-muted);
+}
+.node.selected rect {
+  stroke: var(--chrome-accent);
+  stroke-width: 3;
+}
+.node:focus-visible rect {
+  stroke: var(--chrome-accent-text);
+}
+p {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+input {
+  width: 80px;
+}
+.spark {
+  pointer-events: none;
+}
+text.error {
+  fill: var(--chrome-accent-text);
+}

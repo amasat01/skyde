@@ -1,0 +1,1994 @@
+/*
+ * The deck's stylesheet, loaded by the host before the deck starts (the slides manifest's
+ * `styles`): its work area (speaker notes, format pane and its panels, canvas tools, zoom) and the
+ * stage: slides, themed boxes and the slots that hold the host's renderers (renderers.css), scaled
+ * from a fixed 1920x1080. The deck's state is read from its root's classes
+ * (`.deck-root.presenting`, ...).
+ */
+/* speaker notes under the stage (Edit mode) */
+#notes-pane {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 4px 8px;
+}
+:is(
+  [data-command="slides.notes"],
+  [data-command="slides.format-pane"],
+  [data-command="slides.record"]
+)[aria-pressed="true"] {
+  background: var(--chrome-selected);
+  color: var(--chrome-on-selected);
+  border-color: transparent;
+}
+#notes-ed {
+  width: 100%;
+  box-sizing: border-box;
+  resize: none;
+  overflow: auto;
+  min-height: 2.4em;
+  font: 14px/1.4 var(--font-ui);
+  color: var(--chrome-text);
+  background: var(--chrome-button);
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--radius);
+  padding: 4px 8px;
+}
+.deck-root.notes-off #notes-ed,
+.deck-root.presenting #notes-pane,
+body.chrome-off #notes-pane {
+  display: none;
+}
+.deck-root.presenting.cockpit .deck-main {
+  flex: 62 1 0;
+} /* the cockpit (deck-modes.css) lays out its side beside the stage */
+
+/* deck loading indicator: a panel of its own, so it reads over a slide that is already shown
+   (a template applied to an open deck) as well as over the empty stage */
+#loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 10px 20px;
+  border: 1px solid var(--chrome-line);
+  border-radius: 8px;
+  background: var(--chrome-surface);
+  box-shadow: var(--chrome-shadow);
+  color: var(--chrome-text);
+  font-size: 18px;
+  pointer-events: none;
+}
+
+/* the format pane: docked on the right while an item is selected; the stage narrows by its width.
+   The colour panel is its popup (#fmt-panel), outside it so no filter of the pane holds it. */
+#fmt {
+  order: 1;
+  flex: none;
+  width: var(--pane-w);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px 12px;
+  overflow-y: auto;
+  min-height: 0;
+}
+#fmt .fhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#fmt .grp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+/* a group's name, from its aria-label, above its controls */
+#fmt .grp::before {
+  content: attr(aria-label);
+  flex-basis: 100%;
+  font-size: var(--fs-tiny);
+  color: var(--chrome-muted);
+}
+#fmt-custom[hidden] {
+  display: none;
+}
+#fmt-custom :is(.cu-body, .cu-note, .cu-row) {
+  min-width: 0;
+}
+#fmt-custom .cu-body,
+#fmt-custom .cu-note {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+#fmt-custom .cu-note {
+  font-size: var(--fs-tiny);
+  color: var(--chrome-muted);
+}
+#fmt-custom [hidden] {
+  display: none;
+}
+#fmt-custom .cu-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#fmt-custom .cu-row > span {
+  flex: 0 0 6.5em;
+}
+#fmt-custom .cu-swatch {
+  width: 40px;
+  height: 20px;
+  border: 1px solid var(--chrome-line);
+}
+#fmt-custom .cu-row :is(input[type="range"], select) {
+  flex: 1;
+  min-width: 0;
+}
+#fmt-custom .cu-row output {
+  flex: none;
+  width: 3.5em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#fmt-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+:is(#fmt, #fmt-panel) button {
+  min-width: 26px;
+  padding: 2px 6px;
+}
+:is(#fmt, #fmt-panel) button[aria-pressed="true"] {
+  background: var(--chrome-accent);
+  border-color: var(--chrome-accent);
+}
+:is(#fmt, #fmt-panel) button:disabled {
+  opacity: 0.35;
+}
+#fmt select {
+  max-width: 100%;
+  padding: 2px 4px;
+}
+#fmt #fmt-size {
+  width: 44px;
+  padding: 2px 4px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#fmt-text[hidden] {
+  display: none;
+}
+:is(#fmt, #fmt-panel) h3 {
+  margin: 6px 0 4px;
+  font-size: var(--fs-tiny);
+  font-weight: 500;
+  color: var(--chrome-muted);
+}
+#fmt-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+#fmt-color i {
+  display: block;
+  width: 14px;
+  height: 4px;
+  background: var(--c, currentColor);
+  border: 1px solid var(--chrome-line);
+  margin: 0 -17px 0 -14px;
+  transform: translate(0, 9px);
+}
+#fmt-panel {
+  position: fixed;
+  z-index: 70; /* above the QR panel when that opens it */
+  width: max-content;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: 8px 10px 10px;
+  background: var(--chrome-surface);
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--radius);
+}
+#fmt-theme {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(6, 20px);
+  grid-auto-columns: 20px;
+  gap: 2px;
+  justify-content: start;
+}
+#fmt-std {
+  display: flex;
+  gap: 2px;
+}
+#fmt-panel .sw {
+  width: 20px;
+  height: 20px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 2px;
+}
+#fmt-panel .row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+}
+#fmt-pick {
+  width: 220px;
+}
+#pk-sv {
+  position: relative;
+  height: 150px;
+  border-radius: 3px;
+  cursor: crosshair;
+  touch-action: none;
+}
+#pk-hue {
+  position: relative;
+  height: 14px;
+  margin-top: 8px;
+  border-radius: 3px;
+  touch-action: none;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+#pk-sv i,
+#pk-hue i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #000;
+  pointer-events: none;
+}
+#pk-hue i {
+  top: 50%;
+}
+#pk-prev {
+  width: 28px;
+  height: 24px;
+  border: 1px solid var(--chrome-line);
+  border-radius: 3px;
+}
+#pk-hex {
+  width: 84px;
+  font-variant-numeric: tabular-nums;
+}
+#fmt svg,
+#fmt-panel svg {
+  display: block;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+/* the deck's panes while another view is active (deckview.js) */
+:is(#fmt, #fmt-grip, #notes-pane).off-view,
+.deck-root.presenting #fmt {
+  display: none;
+}
+/* the floating menu (Arrange, Appear, the slide panel's right-click) */
+#menu {
+  position: fixed;
+  z-index: 9;
+  min-width: 190px;
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--chrome-surface);
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--radius);
+}
+#menu button {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  padding: 4px 10px;
+  border: 0;
+  background: none;
+}
+#menu .k {
+  opacity: 0.55;
+  margin-left: auto;
+  padding-left: 24px;
+}
+#menu button:hover:not(:disabled) {
+  background: var(--chrome-accent);
+}
+#menu button:disabled {
+  opacity: 0.35;
+}
+#menu button.on::before {
+  content: "\2713 ";
+}
+#menu hr {
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--chrome-line);
+}
+#menu .sub {
+  padding-left: 12px;
+}
+.deck-root.presenting #menu {
+  display: none;
+}
+#fmt-tabs[hidden],
+#fmt-grad[hidden] {
+  display: none;
+}
+#fmt-tabs {
+  margin: 0 0 6px;
+}
+#fmt-grad {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+#gr-prev {
+  flex: 1;
+  min-width: 60px;
+  height: 20px;
+  border: 1px solid var(--chrome-line);
+  border-radius: 3px;
+}
+#gr-a,
+#gr-b {
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0;
+}
+#fmt #fmt-op {
+  width: 52px;
+  padding: 2px 4px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#fmt #fmt-op-range {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--chrome-accent);
+}
+/* the background panel (the colour panel with an Image tab and the slide extras) */
+#fmt-panel [hidden] {
+  display: none !important;
+}
+#fmt-main[data-tab="img"] > :not(#fmt-tabs, #fmt-img, #fmt-bgx) {
+  display: none;
+}
+#fmt-img {
+  display: grid;
+  gap: 6px;
+  width: 220px;
+  margin-bottom: 6px;
+}
+#fmt-img input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+}
+#fmt-img .drop {
+  padding: 8px;
+  border: 1px dashed var(--chrome-line);
+  border-radius: 4px;
+  color: var(--chrome-muted);
+  font-size: var(--fs-small);
+  text-align: center;
+}
+#fmt-bgx {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--chrome-line);
+}
+#fmt-bgx > span {
+  color: var(--chrome-muted);
+  font-size: var(--fs-small);
+}
+/* icon picker and table grid editor */
+#icon-picker,
+#tblgrid,
+#tblsize {
+  position: fixed;
+  z-index: 30;
+  background: var(--chrome-surface);
+  color: var(--chrome-text);
+  border: 1px solid var(--chrome-line);
+  border-radius: 8px;
+  padding: 8px;
+}
+#icon-picker {
+  width: 384px;
+}
+#icon-picker input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 6px;
+}
+#icon-picker > div {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  max-height: 288px;
+  overflow: auto;
+}
+#icon-picker button {
+  all: unset;
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+#icon-picker button:hover,
+#icon-picker button:focus-visible {
+  background: var(--chrome-line);
+}
+#icon-picker svg {
+  width: 22px;
+  height: 22px;
+}
+#tblgrid table {
+  border-collapse: collapse;
+}
+#tblgrid td input {
+  width: 9em;
+  box-sizing: border-box;
+}
+#tblgrid :is(th) button {
+  padding: 0 6px;
+  min-width: 24px;
+}
+#tblgrid .tg-bar,
+#mmstyle .ms-bar {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+#tblgrid .tg-sp {
+  flex: 1;
+}
+#tblsize .ts-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 24px);
+  gap: 3px;
+}
+#tblsize .ts-cell {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--chrome-line);
+  border-radius: 3px;
+  background: none;
+}
+#tblsize .ts-cell.on {
+  background: var(--chrome-accent);
+}
+#tblsize .ts-label {
+  margin-top: 6px;
+  color: var(--chrome-muted);
+  font-size: var(--fs-small);
+}
+#file {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font-family: inherit;
+}
+#file:focus-visible {
+  outline: 2px solid var(--chrome-accent);
+  outline-offset: 2px;
+}
+/* diagram style panel */
+#mmstyle {
+  position: fixed;
+  z-index: 30;
+  right: 16px;
+  bottom: 16px;
+  width: 380px;
+  background: var(--chrome-surface);
+  color: var(--chrome-text);
+  border: 1px solid var(--chrome-line);
+  border-radius: 8px;
+  padding: 10px;
+}
+#mmstyle .mmd-pv {
+  height: 150px;
+  margin: 8px 0;
+  overflow: hidden;
+  background: var(--bg);
+  border-radius: var(--radius);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+#mmstyle .ms-grid {
+  display: grid;
+  grid-template-columns: 8em 1fr;
+  gap: 4px 8px;
+  align-items: center;
+}
+#mmstyle .tg-sp {
+  flex: 1;
+}
+
+/*
+ * canvas tools (canvas.js): rulers in points on the top and left of the viewport, and a layer that
+ * follows the stage for the grid, rays and guides. Edit mode only.
+ */
+.ruler {
+  position: absolute;
+  z-index: 5;
+  overflow: hidden;
+  color: var(--chrome-text);
+  font-size: 10px;
+  cursor: copy;
+}
+#ruler-top {
+  top: 0;
+  left: 20px;
+  right: 0;
+  height: 20px;
+}
+#ruler-left {
+  top: 20px;
+  left: 0;
+  bottom: 0;
+  width: 20px;
+}
+.deck-root:not(.cv-rulers) .ruler,
+.deck-root.presenting .ruler,
+.deck-root.presenting #tools {
+  display: none;
+}
+.ruler .tick {
+  position: absolute;
+  background: color-mix(in srgb, currentColor 55%, transparent);
+}
+#ruler-top .tick {
+  bottom: 0;
+  width: 1px;
+  height: 5px;
+}
+#ruler-left .tick {
+  right: 0;
+  height: 1px;
+  width: 5px;
+}
+.ruler .tick.major {
+  height: 10px;
+  width: 10px;
+}
+#ruler-top .tick.major {
+  width: 1px;
+}
+#ruler-left .tick.major {
+  height: 1px;
+}
+.ruler .tick b {
+  position: absolute;
+  font-weight: 400;
+}
+#ruler-top .tick b {
+  left: 3px;
+  top: -12px;
+}
+#ruler-left .tick b {
+  top: 3px;
+  right: 10px;
+  font-size: 9px;
+  line-height: 1;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.ruler .ext {
+  position: absolute;
+  background: color-mix(in srgb, var(--chrome-accent) 16%, transparent);
+}
+#ruler-top .ext {
+  top: 0;
+  bottom: 0;
+}
+#ruler-left .ext {
+  left: 0;
+  right: 0;
+}
+.ruler .mark {
+  position: absolute;
+  background: var(--chrome-accent);
+}
+#ruler-top .mark {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+#ruler-left .mark {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+/* the layer has the stage's box and transform, so its children use the stage's percent */
+#tools {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  transform-origin: center;
+  pointer-events: none;
+}
+#tools.grid {
+  --grid-line: color-mix(in srgb, var(--chrome-text) 5%, transparent);
+  --half: calc(0.5px / var(--s, 1));
+  /* a line through the middle of each tile, the tiles centred on the stage: the lines fall on the
+     points the rulers count from the centre */
+  background:
+    linear-gradient(
+      to right,
+      transparent calc(50% - var(--half)),
+      var(--grid-line) calc(50% - var(--half)),
+      var(--grid-line) calc(50% + var(--half)),
+      transparent calc(50% + var(--half))
+    ),
+    linear-gradient(
+      to bottom,
+      transparent calc(50% - var(--half)),
+      var(--grid-line) calc(50% - var(--half)),
+      var(--grid-line) calc(50% + var(--half)),
+      transparent calc(50% + var(--half))
+    );
+  background-size: var(--grid) var(--grid);
+  background-position: center;
+}
+#tools i {
+  position: absolute;
+  background: var(--chrome-accent);
+}
+#tools .ray {
+  opacity: 0.45;
+}
+#tools [data-axis="x"] {
+  width: calc(1px / var(--s, 1));
+  top: -5000px;
+  height: 12000px;
+}
+#tools [data-axis="y"] {
+  height: calc(1px / var(--s, 1));
+  left: -5000px;
+  width: 12000px;
+}
+/* a guide has a wider hit area than its line */
+#tools .uguide {
+  pointer-events: auto;
+  cursor: grab;
+  background: color-mix(in srgb, var(--chrome-accent) 70%, transparent);
+}
+#tools .uguide::before {
+  content: "";
+  position: absolute;
+  inset: calc(-4px / var(--s, 1));
+}
+#tools .uguide.ghost {
+  pointer-events: none;
+}
+#tools .uguide.ghost.off {
+  opacity: 0.3;
+}
+.guide-edit {
+  position: absolute;
+  z-index: 6;
+  width: 80px;
+}
+/* the Position and size fields of the format pane */
+#fmt-pos {
+  display: grid;
+  gap: 4px;
+}
+/* one label column, so every field starts at the same x */
+#fmt-pos .pos {
+  display: grid;
+  grid-template-columns: 1.6em 1fr;
+  align-items: center;
+}
+#fmt-pos input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* the format pane's grip: a thin strip before the pane, wider to grab than it looks */
+#fmt-grip {
+  order: 1;
+  flex: none;
+  width: 6px;
+  margin: 0 -3px;
+  z-index: 2;
+  cursor: ew-resize;
+  border-radius: 3px;
+}
+#fmt-grip:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--chrome-accent) 45%, transparent);
+}
+#fmt-grip[hidden] {
+  display: none;
+}
+/* the zoom control and the scrollbars that pan a zoomed slide (editzoom.js) */
+/* the deck's Zoom slot: its buttons and value in a row, like a group's controls */
+#rb-zoom:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+#rb-zoom-val {
+  min-width: 3.5em;
+  text-align: center;
+}
+.deck-root.pan-ready #viewport {
+  cursor: grab;
+}
+.zoom-bar {
+  position: absolute;
+  z-index: 5;
+  overflow: scroll;
+}
+.zoom-bar[hidden] {
+  display: none;
+}
+.zoom-bar > div {
+  width: 1px;
+  height: 1px;
+}
+#zoom-h {
+  left: 20px;
+  right: 14px;
+  bottom: 0;
+  height: 14px;
+  overflow-y: hidden;
+}
+#zoom-v {
+  top: 20px;
+  bottom: 14px;
+  right: 0;
+  width: 14px;
+  overflow-x: hidden;
+}
+/* classic, always visible scrollbars: the macOS overlay ones would hide the pan range */
+.zoom-bar::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+.zoom-bar::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--chrome-accent) 50%, transparent);
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: 7px;
+}
+#stage,
+.pv-frame {
+  font-family: var(--font);
+}
+/*
+ * Cell tools keep the app's look on every theme: `all: unset` stops a native docs theme's button
+ * rules.
+ */
+.slide .cell .tools button {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 24px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 10%, transparent);
+}
+.slide .cell .tools button:hover {
+  background: color-mix(in srgb, var(--fg) 18%, transparent);
+}
+.slide .cell .tools button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.slide .cell .tools button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.deck-root:not(.presenting) .slot[data-web] iframe {
+  pointer-events: none;
+}
+/* {embed}: the plugin's presented view fills the slot; edit mode leaves clicks to the editor */
+.slot[data-embed] .embed,
+.slot[data-embed] .embed-still {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.deck-root:not(.presenting) .slot[data-embed] .embed {
+  pointer-events: none;
+}
+.embed-offscreen {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+}
+
+/*
+ * pasteboard: items wholly outside the slide show dimmed in Edit mode (the stage clips nothing
+ * there), never anywhere else
+ */
+.slot[data-pb] {
+  display: none;
+}
+.deck-root.pb:not(.presenting) #stage {
+  overflow: visible;
+  outline: calc(1px / var(--s, 1)) dashed var(--chrome-line);
+}
+.deck-root.pb:not(.presenting) #stage .slot[data-pb] {
+  display: block;
+  opacity: 0.4;
+}
+/* summary slide: one tile per section */
+.summary {
+  position: absolute;
+  inset: 22% 6% 6%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 28px;
+  align-content: start;
+}
+.tile .pv-frame {
+  pointer-events: none;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  padding: 24px 28px;
+  background: var(--surface, transparent);
+  border: 2px solid var(--accent1, var(--border));
+  border-radius: 12px;
+  cursor: pointer;
+}
+.tile b {
+  font-size: 1.1em;
+}
+.tile span {
+  opacity: 0.75;
+}
+.deck-root:not(.presenting) .tile {
+  pointer-events: none;
+}
+/* stage: fixed 1920x1080, scaled to fit #viewport */
+/* the deck's work area fills its home-view box: the stage over the notes, the format pane right */
+#deck-root {
+  display: flex;
+  height: 100%;
+}
+.deck-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+#viewport {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+/* a magnified editing stage (View > Magnify) takes no pointer input, so nothing selects or drags,
+   and its container clips it so the slide does not spill under the panes beside the work area */
+.deck-root.magnified:not(.presenting) #viewport {
+  pointer-events: none;
+}
+.deck-root.magnified:not(.presenting) .deck-main {
+  overflow: hidden;
+}
+/* the slide's clip box: the viewport inside the ruler strips (canvas.js), so nothing of a zoomed
+   slide draws under them */
+#canvas {
+  position: absolute;
+  inset: var(--ruler, 0px) 0 0 var(--ruler, 0px);
+  overflow: hidden;
+}
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  transform-origin: center;
+  background: var(--bg);
+  overflow: hidden;
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  padding: var(--slide-pad);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 40px;
+  font-size: var(--slide-fs);
+  color: var(--text-2);
+}
+.slide h1 {
+  font-size: var(--slide-h1);
+  font-weight: var(--title-weight);
+  font-stretch: var(--title-stretch);
+  margin: 0 0 0.3em;
+  color: var(--title-color, var(--text));
+}
+.slide h2 {
+  font-size: calc(var(--slide-h1) * 0.7);
+  font-weight: var(--title-weight);
+  font-stretch: var(--title-stretch);
+  color: var(--title-color, var(--text));
+}
+.slide img,
+.slide video {
+  max-width: 100%;
+  max-height: 640px;
+}
+.slide .md > *:first-child {
+  margin-top: 0;
+}
+.region {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.slot {
+  position: relative;
+  min-height: 0;
+}
+.slot:empty {
+  display: none;
+}
+.slot .gauges {
+  --gauge-size: 240px;
+  --fs-small: 26px;
+  justify-content: center;
+}
+.slide[data-layout="title"] {
+  place-content: center;
+  text-align: center;
+  grid-template-rows: none;
+}
+.slide[data-layout="title"] h1 {
+  font-size: calc(var(--slide-h1) * 1.5);
+  color: var(--accent);
+}
+.slide[data-layout="two-cols"] {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr;
+}
+.slide[data-layout="two-cols"] .region[data-region="default"] {
+  grid-column: 1 / 3;
+}
+.slide[data-layout="code"] .slot {
+  flex: 1;
+  display: flex;
+}
+.slide[data-layout="code"] .cell,
+.nat-body[data-layout="code"] .cell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+/* the static copy of the code (previews, exports) takes the box the live cell takes */
+.slide[data-layout="code"] pre.static,
+.nat-body[data-layout="code"] pre.static {
+  flex: 1;
+  overflow: auto;
+}
+::view-transition-group(*) {
+  animation-duration: var(--morph-ms);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--morph-ms);
+}
+
+/* theme: layout background, boxes, placed blocks, masters */
+.slide[data-themed] {
+  display: block;
+  padding: 0;
+}
+.slide .bg,
+.slide .bg svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.box {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.box :is(h1, h2, h3) {
+  font: inherit;
+  margin: 0;
+}
+/* the built-in title layout's large accent headline is its own look: on a template's slide the
+   headline takes its box's colour and size (or the slide's, when the layout has no title box) */
+.slide[data-themed][data-layout="title"] h1 {
+  font-size: inherit;
+  color: inherit;
+}
+.box p {
+  margin: 0.3em 0;
+}
+.box .region {
+  gap: 12px;
+}
+.slot.placed {
+  position: absolute;
+  z-index: 1;
+}
+/*
+ * layout boxes: the part of a slide a `boxes:` entry moved sits at its own place; the body, when
+ * moved, is a box of its own
+ */
+.slide [data-box].placed {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+}
+.slide .body-box {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.slide[data-layout="two-cols"] .region[data-region="left"] {
+  grid-column: 1;
+}
+.slide[data-layout="two-cols"] .region[data-region="right"] {
+  grid-column: 2;
+}
+.slot.has-h > :is(.cell, .out, .block) {
+  height: 100%;
+  overflow: auto;
+}
+.slot.placed .block img {
+  max-width: 100%;
+}
+.block[data-valign] {
+  display: flex;
+  flex-direction: column;
+}
+.block[data-valign="middle"] > .md {
+  margin-block: auto;
+}
+.block[data-valign="bottom"] > .md {
+  margin-top: auto;
+}
+.logo {
+  max-height: 100%;
+  max-width: 100%;
+}
+/* a placed logo fills its box, whose proportions the editor keeps at the picture's */
+.slide .placed[data-box="logo"],
+.slide .placed[data-box="logo"] > img {
+  max-width: none;
+  max-height: none;
+}
+.slide .placed[data-box="logo"] > img {
+  width: 100%;
+  height: 100%;
+}
+/* a web theme's logo box: the picture fills it */
+.box[data-role="logo"] > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.m-footer,
+.m-header,
+.m-number,
+.m-logo {
+  position: absolute;
+  font-size: 24px;
+  color: var(--muted);
+  z-index: 1;
+}
+.m-footer {
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+}
+.m-header {
+  left: 48px;
+  top: 24px;
+}
+.m-number {
+  right: 48px;
+  bottom: 24px;
+}
+.m-logo {
+  right: 48px;
+  top: 24px;
+  height: 64px;
+}
+/* a corner piece the template edit places has its own left and top */
+:is(.m-footer, .m-number, .m-logo).placed {
+  right: auto;
+  bottom: auto;
+  transform: none;
+}
+
+.slot.placed .gauges {
+  --gauge-size: 140px;
+  --fs-small: 20px;
+}
+.slot.has-h > .cell {
+  display: flex;
+  flex-direction: column;
+}
+.slot.has-h .editor {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.slide :is(.cell, .out) {
+  --fs-small: 22px;
+  --pad: 16px;
+}
+.slide .cell {
+  --fs-code: max(22px, calc(var(--body-size, 44px) * 0.6));
+}
+.slide .out {
+  --fs-code: max(22px, calc(var(--body-size, 44px) * 0.7));
+  padding: 0;
+}
+.slide .cell .out {
+  padding: 0 var(--exhibit-pad) calc(var(--exhibit-pad) * 0.6);
+}
+.slot.placed > .out,
+.slot > .out {
+  height: 100%;
+  justify-content: center;
+}
+/* all code on a slide, written or live, wears the code font chosen in Settings, else the theme's */
+.slide :is(pre, code) {
+  font-family: var(--font-code-user, var(--font-code, ui-monospace, Menlo, monospace));
+}
+.slide pre.static {
+  margin: 0;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--exhibit-radius);
+  font: 28px/1.5 var(--font-code-user, var(--font-code));
+  white-space: pre-wrap;
+}
+/* static code in a slot with a height fills it, as the live cell does */
+.slot.has-h > pre.static {
+  box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
+  background: var(--code-bg, var(--surface));
+}
+/* a live cell's editor wears the same code font as the static code of previews and exports */
+.slide .cell .cm-scroller {
+  font-family: var(--font-code-user, var(--font-code));
+}
+
+/*
+ * edit mode: chrome-coloured frames over the stage; --s is the stage scale, so lines stay 1px on
+ * screen
+ */
+.slot > :is(.h, .grip),
+.multi > .h {
+  display: none;
+  position: absolute;
+  z-index: 6;
+  background: var(--chrome-accent);
+}
+.slot > .h {
+  z-index: 7; /* over the grip, which stands above the nw handle's corner */
+}
+.h {
+  width: calc(8px / var(--s, 1));
+  height: calc(8px / var(--s, 1));
+}
+.h[data-c="nw"] {
+  left: calc(-4px / var(--s, 1));
+  top: calc(-4px / var(--s, 1));
+  cursor: nwse-resize;
+}
+.h[data-c="ne"] {
+  right: calc(-4px / var(--s, 1));
+  top: calc(-4px / var(--s, 1));
+  cursor: nesw-resize;
+}
+.h[data-c="sw"] {
+  left: calc(-4px / var(--s, 1));
+  bottom: calc(-4px / var(--s, 1));
+  cursor: nesw-resize;
+}
+.h[data-c="se"] {
+  right: calc(-4px / var(--s, 1));
+  bottom: calc(-4px / var(--s, 1));
+  cursor: nwse-resize;
+}
+.grip {
+  left: 0;
+  top: calc(-20px / var(--s, 1));
+  width: calc(28px / var(--s, 1));
+  height: calc(20px / var(--s, 1));
+  cursor: move;
+  border-radius: 4px 4px 0 0;
+} /* a tab above the corner, never over the content */
+/*
+ * an item at opacity 20 or less that shows nothing else keeps a dashed outline so it can be found
+ * (Edit mode only: the previews, thumbnails, renders and exports never match #stage)
+ */
+.deck-root.editing:not(.presenting) #stage .slot[data-op][data-faint]:not([data-output]),
+.deck-root.editing:not(.presenting)
+  #stage
+  .slot[data-op][data-faint][data-output]:has(> .out:empty),
+.deck-root.editing:not(.presenting)
+  #stage
+  .slot[data-sop][data-faint][data-for]:has(> .cell[data-show="output"] .out:empty) {
+  outline: calc(1px / var(--s, 1)) dashed var(--chrome-accent);
+}
+/*
+ * the Edit-mode slot over a layout box: drawn in the stage only, below the placed items (they come
+ * later in the slide at the same level)
+ */
+.slot.lbox {
+  display: none;
+}
+.deck-root.editing:not(.presenting) #stage .slot.lbox {
+  position: absolute;
+  display: block;
+  z-index: 1;
+  /*
+   * only the border (four strips), the handles and the grip answer the pointer; the box's
+   * content, inside, is hit as itself and the editor finds its box from it
+   */
+  pointer-events: none;
+}
+.deck-root.editing:not(.presenting) #stage .slot.lbox.sel {
+  z-index: 2; /* the handles of the selected box stay reachable where boxes overlap */
+}
+.slot.lbox > :is(.edge, .h, .grip) {
+  pointer-events: auto;
+}
+/*
+ * a slot in the flow (a cell, an output, a picture) lies over the box slots, which come first in
+ * the slide at the same level: the box's border strips never cover what the box holds
+ */
+.deck-root.editing:not(.presenting) #stage .slot:not(.lbox, .placed) {
+  z-index: 1;
+}
+.lbox > .edge {
+  position: absolute;
+  --e: calc(8px / var(--s, 1));
+}
+.lbox > .edge[data-side="n"],
+.lbox > .edge[data-side="s"] {
+  left: calc(var(--e) * -1);
+  right: calc(var(--e) * -1);
+  height: calc(var(--e) * 2);
+}
+.lbox > .edge[data-side="n"] {
+  top: calc(var(--e) * -1);
+}
+.lbox > .edge[data-side="s"] {
+  bottom: calc(var(--e) * -1);
+}
+.lbox > .edge[data-side="w"],
+.lbox > .edge[data-side="e"] {
+  top: calc(var(--e) * -1);
+  bottom: calc(var(--e) * -1);
+  width: calc(var(--e) * 2);
+}
+.lbox > .edge[data-side="w"] {
+  left: calc(var(--e) * -1);
+}
+.lbox > .edge[data-side="e"] {
+  right: calc(var(--e) * -1);
+}
+.deck-root.editing:not(.presenting) #stage [data-box] {
+  cursor: move;
+}
+#stage .pic-ghost {
+  position: absolute;
+  z-index: 7;
+  opacity: 0.7;
+  pointer-events: none;
+}
+.deck-root.editing:not(.presenting) #stage .slot:hover {
+  outline: calc(1px / var(--s, 1)) solid color-mix(in srgb, var(--chrome-accent) 60%, transparent);
+}
+.deck-root.editing:not(.presenting) #stage .slot:is(:hover, .sel) > .grip,
+.deck-root.editing:not(.presenting) #stage:not(.msel) .slot.sel > .h,
+.multi > .h {
+  display: block;
+}
+.deck-root.editing:not(.presenting) #stage .slot.sel {
+  outline: calc(2px / var(--s, 1)) solid var(--chrome-accent);
+}
+#stage.msel .slot.sel {
+  outline-width: calc(1px / var(--s, 1));
+}
+.multi,
+.marquee {
+  position: absolute;
+  z-index: 7;
+  pointer-events: none;
+  border: calc(1.5px / var(--s, 1)) dashed var(--chrome-accent);
+}
+.multi > .h {
+  pointer-events: auto;
+}
+.marquee {
+  background: color-mix(in srgb, var(--chrome-accent) 15%, transparent);
+}
+.deck-root.editing:not(.presenting) #stage .slot:not([data-for], [data-terminal]) {
+  cursor: move;
+  min-height: 24px;
+}
+.guide,
+.dist {
+  position: absolute;
+  z-index: 7;
+  background: var(--chrome-accent);
+  pointer-events: none;
+}
+/* a matched alignment spans the aligned items (editcore.js sets its extent); a recorded position
+   names the slide it comes from */
+.guide[data-axis="x"],
+.dist[data-axis="x"] {
+  width: calc(1px / var(--s, 1));
+}
+.guide[data-axis="y"],
+.dist[data-axis="y"] {
+  height: calc(1px / var(--s, 1));
+}
+.guide[data-label]::after,
+.dist::after {
+  position: absolute;
+  padding: 0 calc(4px / var(--s, 1));
+  border-radius: calc(3px / var(--s, 1));
+  font-size: calc(12px / var(--s, 1));
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--chrome-on-accent, #fff);
+  background: var(--chrome-accent);
+}
+.guide[data-label]::after {
+  content: attr(data-label);
+  left: calc(4px / var(--s, 1));
+  top: 0;
+}
+/* the distance in points to a neighbour; a gap equal to another one is drawn in full */
+.dist {
+  opacity: 0.7;
+}
+.dist[data-eq] {
+  opacity: 1;
+}
+.dist::after {
+  content: attr(data-pt);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -120%);
+}
+.dist[data-axis="x"]::after {
+  transform: translate(4px, -50%);
+}
+#readout {
+  position: fixed;
+  z-index: 9;
+  pointer-events: none;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--chrome-surface);
+  border: 1px solid var(--chrome-line);
+  color: var(--chrome-text);
+  font: var(--fs-small) var(--font-ui);
+  white-space: pre;
+}
+#stage textarea.inline {
+  position: absolute;
+  z-index: 8;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: calc(2px / var(--s, 1)) solid var(--chrome-accent);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  resize: none;
+  overflow: hidden;
+}
+
+/*
+ * native web themes: the docs' CSS applies inside .docs-native; the slide only supplies the
+ * frame (zoom: the docs are laid out at ~1440 px)
+ */
+.slide.nat {
+  display: block;
+  padding: 0;
+  gap: 0;
+  font-size: 16px;
+  zoom: 1.3333;
+}
+/* The root is the slide's box, and nothing else: the site's own stylesheet sizes it against the
+   browser window (`min-height: 100vh`), which would make a percent of it differ from a percent of
+   the stage. */
+.slide.nat > .docs-native {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.slide.nat .region {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.slide.nat :is(.cell, .out) {
+  --fs-code: 15px;
+  --fs-small: 13px;
+  --pad: 10px;
+  --exhibit-pad: 20px;
+}
+.slide.nat .out {
+  padding: 0;
+}
+.slide.nat .cell .out {
+  padding: 0 var(--exhibit-pad) 12px;
+}
+.nat-nav {
+  flex: 0 0 272px;
+  box-sizing: border-box;
+  padding: 24px 16px 0 24px;
+  overflow: hidden;
+}
+.nat-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nat-nav a {
+  display: block;
+  padding: 4px 8px;
+}
+.nat-nav a.active {
+  font-weight: 600;
+}
+.nat-body[data-layout="title"] {
+  text-align: center;
+  padding-top: 12%;
+}
+.nat-body[data-layout="title"] h1 {
+  font-size: 3.4rem;
+}
+.nat-body[data-layout="two-cols"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 32px;
+}
+.nat-body[data-layout="two-cols"] .region[data-region="default"] {
+  grid-column: 1 / 3;
+}
+.nat-body[data-layout="code"] .region {
+  flex: 1;
+}
+.nat-body[data-layout="code"] .slot {
+  flex: 1;
+  display: flex;
+}
+.slide.nat :is(.m-footer, .m-header, .m-number) {
+  font-size: 14px;
+}
+
+/*
+ * canvas: in Edit mode the viewport is clear, so the app's background shows around the slide,
+ * which a thin line edges; presenting letterboxes in the slide's own colour (theme.js sets
+ * --canvas-slide)
+ */
+.deck-root:not(.presenting) #stage {
+  box-shadow: 0 0 0 1px var(--chrome-line);
+}
+/* Expressive's panes attach to each other, so the slide sits on their colour, not the page's */
+html[data-theme="expressive"] .deck-root:not(.presenting) #viewport {
+  background: var(--chrome-bg);
+}
+.deck-root.presenting #viewport {
+  background: var(--canvas-slide, var(--bg));
+}
+.slot[data-terminal] {
+  min-height: 160px;
+}
+.slot[data-terminal] .term-host {
+  border-radius: var(--exhibit-radius);
+  border: 1px solid var(--border);
+}
+.slot[data-media] {
+  min-height: 60px;
+}
+/*
+ * native title hero: the docs' heading at hero scale, a muted subtitle, the first link as the
+ * primary button (an accent pill when the docs have none)
+ */
+.nat-body[data-layout="title"] h1 {
+  font-size: 4.6rem;
+  line-height: 1.05;
+  margin: 0 0 0.3em;
+}
+.nat-body[data-layout="title"] .md > p {
+  color: var(--pst-color-text-muted, var(--muted));
+  font-size: 1.5rem;
+  margin: 0.4em auto;
+  max-width: 40ch;
+}
+.nat-body[data-layout="title"] .nat-cta {
+  display: inline-block;
+  margin-top: 1.2rem;
+  text-decoration: none;
+}
+:root:not([data-nbtn]) .nat-cta {
+  padding: 0.6em 1.6em;
+  border-radius: 999px;
+  background: var(--pst-color-primary, var(--accent));
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+/*
+ * steps (presenting only): items hidden until their click, dimmed code lines, the edit-mode step
+ * badge
+ */
+[data-step] {
+  transition: opacity 200ms;
+}
+.unrevealed {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 200ms,
+    visibility 0s 200ms;
+}
+.deck-root.editing:not(.presenting) .slot[data-step]::before,
+.deck-root.editing:not(.presenting) li[data-step]::after,
+.deck-root.editing:not(.presenting) p[data-step]::after {
+  content: attr(data-step);
+  font: 600 14px/1 var(--font-ui, sans-serif);
+  color: var(--on-accent);
+  background: var(--chrome-accent);
+  border-radius: 9px;
+  padding: 3px 7px;
+  pointer-events: none;
+}
+.deck-root.editing:not(.presenting) .slot[data-step]::before {
+  position: absolute;
+  left: -10px;
+  top: -10px;
+  z-index: 6;
+}
+.deck-root.editing:not(.presenting) li[data-step]::after,
+.deck-root.editing:not(.presenting) p[data-step]::after {
+  margin-left: 10px;
+  vertical-align: middle;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-step],
+  .unrevealed,
+  .cell .cm-line {
+    transition: none;
+  }
+}
+/*
+ * shapes (one SVG under the text), the line / callout handles, and a cell grip with no room
+ * above it
+ */
+.slot > .block.shape {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: visible;
+}
+.block.shape > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.block.shape > .md {
+  position: relative;
+}
+/* comment pins */
+.pin {
+  display: none;
+}
+.deck-root.editing:not(.presenting) #stage .pin {
+  display: block;
+  position: absolute;
+  right: calc(-9px / var(--s, 1));
+  top: calc(-9px / var(--s, 1));
+  z-index: 7;
+  min-width: calc(18px / var(--s, 1));
+  height: calc(18px / var(--s, 1));
+  border-radius: 999px;
+  background: var(--marker);
+  color: var(--on-marker);
+  font: 700 calc(12px / var(--s, 1)) / calc(18px / var(--s, 1)) var(--font-ui, sans-serif);
+  text-align: center;
+  cursor: pointer;
+}
+.pin.done {
+  background: var(--ok);
+}
+.slot[data-conn] > .h {
+  display: none !important;
+}
+/* handle points: line ends, callout tail, rotation, crop sides */
+.pt[data-p="rot"] {
+  margin-top: calc(-30px / var(--s, 1));
+  background: var(--marker);
+}
+.pt[data-p^="c"]:not([data-p="callout"]) {
+  border-radius: 2px;
+  background: var(--marker);
+}
+.pt {
+  position: absolute;
+  z-index: 6;
+  width: calc(12px / var(--s, 1));
+  height: calc(12px / var(--s, 1));
+  border-radius: 50%;
+  background: var(--chrome-accent);
+  transform: translate(-50%, -50%);
+  cursor: crosshair;
+}
+.slot.sel:has(> .pt[data-p="a"]) > .h {
+  display: none !important;
+}
+.slot.low > .grip {
+  top: 0;
+  border-radius: 0 0 4px 0;
+}
+/*
+ * `:show: none`: faded in Edit mode (with a mark on the grip), not drawn while presenting, in
+ * previews and in exports; the ▶ of an output box
+ */
+.deck-root:not(.presenting) #stage .slot[data-hidden] > .cell {
+  opacity: 0.4;
+}
+.deck-root.editing:not(.presenting) #stage .slot[data-hidden] > .grip {
+  display: block;
+  width: auto;
+  padding: 0 calc(6px / var(--s, 1));
+  font: 600 calc(11px / var(--s, 1)) / calc(20px / var(--s, 1)) var(--font-ui, sans-serif);
+  color: var(--chrome-on-accent);
+  white-space: nowrap;
+}
+.slot[data-hidden] > .grip::after {
+  content: "hidden";
+}
+.deck-root:not(.presenting) #stage .slot[data-hidden][data-nooutput]::after {
+  content: "hidden while presenting: add an Output box to show its result";
+  position: absolute;
+  left: calc(8px / var(--s, 1));
+  bottom: calc(6px / var(--s, 1));
+  font: calc(14px / var(--s, 1)) var(--font-ui, sans-serif);
+  color: var(--muted);
+  pointer-events: none;
+}
+.deck-root.presenting .slot[data-hidden],
+.pv-frame .slot[data-hidden],
+.pv-frame .runb {
+  display: none;
+}
+.runb {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 5;
+  width: calc(30px / var(--s, 1));
+  height: calc(30px / var(--s, 1));
+  padding: 0;
+  font-size: calc(14px / var(--s, 1));
+  line-height: 1;
+  border-radius: calc(4px / var(--s, 1));
+  opacity: 0;
+  transition: opacity 120ms;
+  cursor: pointer;
+}
+.slot[data-output]:hover > .runb,
+.runb:focus-visible {
+  opacity: 1;
+}
+pre.static .dim {
+  opacity: 0.3;
+}
+/* per-slide background and text colour (slide keys `background`, `text`) */
+.slide[data-bg] > .bg {
+  display: none;
+}
+.slide.nat[data-bg] .docs-native {
+  background: transparent !important;
+}
+.slide[data-text="light"] {
+  --fg: #f6f6f6;
+  --text: #f6f6f6;
+  --text-2: #d8d8d8;
+  --muted: #b8b8b8;
+}
+.slide[data-text="dark"] {
+  --fg: #161616;
+  --text: #161616;
+  --text-2: #3a3a3a;
+  --muted: #5a5a5a;
+}
+.slide[data-text] {
+  color: var(--text-2);
+  --title-color: initial; /* the macro theme's headline colour is for its own slide look */
+}
+.slide[data-text][data-layout="title"] h1 {
+  color: var(--text);
+}
+.slide[data-text] .box {
+  color: var(--fg) !important;
+}
+/* cell style keys: bg, border, radius, code-size (the syntax colours stay) */
+.slot[data-cbg] > :is(.cell, pre.static) {
+  background: var(--cbg);
+}
+.slot[data-cbd] > :is(.cell, pre.static) {
+  border-color: var(--cbd);
+}
+.slot[data-crd] > :is(.cell, pre.static) {
+  border-radius: var(--crd);
+}
+.slot[data-ccs] > .cell {
+  --fs-code: var(--ccs);
+}
+.slot[data-ccs] .out {
+  --fs-code: calc(var(--ccs) * 1.17);
+}
+.slot[data-ccs] > pre.static {
+  font-size: var(--ccs);
+}
+/*
+ * item `opacity` (--op, a percentage): a cell fades its panel and keeps its code opaque; every
+ * other kind (an {output} box too, which has no panel) fades whole, never its edit handles; a
+ * shape fades its fill (slides.js)
+ */
+.slot[data-op] > :not(.h, .grip, .runb) {
+  opacity: var(--op);
+}
+.slot[data-sop] > :is(.cell, pre.static) {
+  background: color-mix(in srgb, var(--cbg, var(--code-bg, var(--surface))) var(--op), transparent);
+}
+.slot[data-sop] > :is(.cell, pre.static):not(:focus-within) {
+  border: 1px solid color-mix(in srgb, var(--cbd, var(--border)) var(--op), transparent);
+}
+.slot[data-sop] > .cell {
+  border-radius: var(--crd, var(--exhibit-radius));
+}
+/*
+ * tables from the theme tokens (alignment comes from the Markdown colons), maths, mermaid,
+ * icons, the code morph
+ */
+.md table {
+  border-collapse: collapse;
+  margin: 0.5em 0;
+  font-size: 0.85em;
+}
+.md :is(th, td) {
+  padding: 0.3em 0.8em;
+  border-bottom: 1px solid var(--border);
+}
+.md th {
+  background: var(--surface-2, var(--surface));
+  color: var(--text);
+  font-weight: 600;
+  border-bottom: 2px solid var(--accent);
+}
+.md tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--surface, transparent) 55%, transparent);
+}
+.md .katex-display {
+  margin: 0.4em 0;
+  overflow: visible;
+}
+.md .katex {
+  font-size: 1.1em;
+}
+.md.mmd {
+  display: flex;
+  flex-direction: column;
+}
+.slot.has-h > .block > .md.mmd {
+  height: 100%;
+}
+.md.mmd > .mermaid {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.mermaid[data-fit="contain"] svg {
+  width: 100%;
+  height: 100%;
+  max-width: none !important;
+}
+.mermaid[data-fit="natural"] svg {
+  height: auto;
+  max-width: 100%;
+}
+.mermaid svg :is(.node rect, .cluster rect) {
+  rx: var(--mmd-r, 0);
+  ry: var(--mmd-r, 0);
+}
+.mermaid[data-line]
+  svg
+  :is(
+    .node rect,
+    .node polygon,
+    .node circle,
+    .node ellipse,
+    .node path,
+    .cluster rect,
+    .flowchart-link,
+    .edgePath path,
+    .messageLine0,
+    .messageLine1
+  ) {
+  stroke-width: var(--mmd-w) !important;
+}
+.md .mermaid.err {
+  white-space: pre-wrap;
+  color: var(--err);
+  font: 22px/1.4 var(--font-code);
+}
+.block.icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+}
+.editor {
+  position: relative;
+}
+.editor[data-morphing] .cm-editor {
+  visibility: hidden;
+}
+.morph-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  color: var(--text);
+}
+.morph-pre {
+  position: absolute;
+  margin: 0;
+  visibility: hidden;
+  white-space: pre;
+}
+.morph-tok {
+  position: absolute;
+  white-space: pre;
+}
+/*
+ * {qr} items: a placeholder in Edit mode, the live code while presenting (hidden when that
+ * sharing is off)
+ */
+.slot[data-qr] {
+  display: grid;
+  place-items: center;
+}
+.slot[data-qr] .qrph {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border: 2px dashed var(--border);
+  color: var(--muted);
+  font-size: 24px;
+  box-sizing: border-box;
+  padding: 12px;
+}
+.slot[data-qr] .qrlive,
+.slot[data-qr] .qrlive svg {
+  width: 100%;
+  height: 100%;
+}
+.deck-root:not(.presenting) .slot[data-qr] .qrlive,
+.deck-root.presenting .slot[data-qr] .qrph {
+  display: none;
+}
+.deck-root.presenting .slot[data-qr]:not([data-live]) {
+  visibility: hidden;
+}
+
+/* Edit template: the slide's own content steps back, the template's pieces stay at full strength */
+.tpl-bar {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--chrome-bg, #fff);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 30%);
+}
+.tpl-bar[hidden] {
+  display: none;
+}
+.deck-root.tpl-editing #stage .slide .slot:not(.lbox) {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.deck-root.tpl-editing #stage .slide [data-box]:not(.master) {
+  opacity: 0.55;
+}
+/* a footer piece with no text yet is an outlined box that names itself */
+.deck-root.tpl-editing #stage .slide [data-box="footer"]:empty {
+  outline: 1px dashed currentcolor;
+}
+.deck-root.tpl-editing #stage .slide [data-box="footer"]:empty::before {
+  content: "Footer";
+  opacity: 0.6;
+}
+/* a template piece has a size, a colour, a font, bold and an alignment, no other text style */
+#fmt-text.tpl-piece
+  :is([data-f="italic"], [data-f="underline"], [data-f="strike"], [data-f="sub"], [data-f="sup"]) {
+  display: none;
+}
+/* an artwork picture fills its frame; a cropped one shows only its window of the picture */
+.slide .art {
+  overflow: hidden;
+}
+.slide .art > img {
+  display: block;
+  max-width: none;
+  max-height: none;
+}
+/* the Default size button belongs to a template piece or a slide region, not to a text block */
+#fmt-size-default {
+  display: none;
+}
+#fmt-text.tpl-piece #fmt-size-default {
+  display: inline;
+}

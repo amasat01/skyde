@@ -1,0 +1,29 @@
+[package]
+name = "skyde-slides-service"
+workspace = "../../../native"
+description = "SkyDE slides plugin: the service half (deck files, exports, themes, share feed)."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "slides-service"
+path = "src/main.rs"
+
+[dependencies]
+skyde-service.workspace = true
+skyde-fetch.workspace = true
+base64.workspace = true
+futures.workspace = true
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+sha2 = "0.10"
+serde_json.workspace = true
+tokio.workspace = true
+zip = { version = "2", default-features = false, features = ["deflate"] }
+quick-xml = "0.42"
+
+[lints]
+workspace = true

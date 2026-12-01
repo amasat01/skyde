@@ -1,0 +1,12 @@
+# tests: python-pptx reads the Rust half's .pptx exports as an independent oracle of what PowerPoint reads
+python-pptx==1.0.2
+lxml==6.1.3
+# tests: the page socket and plugin routes (aiohttp), the fake SSH server (asyncssh), kernels (ipykernel)
+aiohttp==3.14.5
+asyncssh==2.24.1
+ipykernel==7.4.0
+pytest==9.2.0
+pytest-asyncio==1.5.0
+playwright==1.65.2  # tests: the browsers that drive the page
+sphinx==9.2.0  # tests: web-theme importer builds a tiny Sphinx project
+sphinx-book-theme==1.4.0

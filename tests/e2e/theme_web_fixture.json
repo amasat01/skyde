@@ -1,0 +1,6 @@
+{"name": "web fixture", "source": {"kind": "web"}, "stage": {"w": 1920, "h": 1080},
+ "tokens": {"--bg": "#ffffff", "--fg": "#222222", "--accent1": "#c0392b", "--font-head": "Webhead", "--font-body": "Webbody",
+   "--font-code": "Webmono", "--code-bg": "#f4f1ea", "--hl-keyword": "#112233", "--hl-string": "#223344", "--hl-number": "#334455",
+   "--hl-comment": "#445566", "--hl-func": "#556677", "--hl-type": "#667788", "--header-bg": "#123456", "--header-fg": "#fedcba"},
+ "master": {}, "layouts": {}, "aliases": {},
+ "assets": {"base": "/plugins/slides/api/theme_asset/abc123/", "logo": "logo.png", "fonts": [{"family": "Webmono", "weight": 400, "style": "normal", "file": "mono.woff2"}]}}

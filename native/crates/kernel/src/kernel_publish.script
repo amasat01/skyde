@@ -1,0 +1,17 @@
+def skyde_publish(topic, value):
+    """Publish `value` on the host bus topic `kernel/<topic>`: a scalar, a table or an array."""
+    import comm
+    if getattr(skyde_publish, "link", None) is None:
+        skyde_publish.link = comm.create_comm(target_name="skyde.bus")
+    buffers = []
+    if hasattr(value, "dtype") and hasattr(value, "tobytes"):
+        names = {"float32": "f32", "float64": "f64", "int32": "i32", "int64": "i64", "uint8": "u8"}
+        if value.dtype.name not in names:
+            raise TypeError(f"skyde_publish: array dtype {value.dtype.name} is not on the bus")
+        little = value.astype(value.dtype.newbyteorder("<"), copy=False)
+        buffers = [little.tobytes(order="C")]
+        kind, value = "array", {"dtype": names[value.dtype.name], "shape": list(value.shape)}
+    else:
+        kind = "table" if isinstance(value, dict) else "scalar"
+    skyde_publish.link.send(data={"topic": "kernel/" + topic, "type": kind, "value": value},
+                         buffers=buffers)

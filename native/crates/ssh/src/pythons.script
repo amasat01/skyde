@@ -1,0 +1,34 @@
+import glob, json, os, shutil, subprocess
+home = os.path.expanduser("~")
+c = [(shutil.which(n), "system " + n) for n in ("python3", "python")]
+if shutil.which("conda"):
+    try:
+        r = subprocess.run(
+            ["conda", "env", "list", "--json"], capture_output=True, text=True, timeout=5
+        )
+        envs = json.loads(r.stdout)["envs"]
+        c += [(e + "/bin/python", "conda " + os.path.basename(e)) for e in envs]
+    except Exception:
+        pass
+for root in ("miniconda3", "anaconda3", "mambaforge", "miniforge3", "micromamba"):
+    found = sorted(glob.glob(f"{home}/{root}/envs/*/bin/python"))
+    c += [(p, "conda " + p.split("/")[-3]) for p in found]
+for root in (".venvs", "venvs", ".virtualenvs", ".pyenv/versions"):
+    c += [(p, "venv " + p.split("/")[-3]) for p in sorted(glob.glob(f"{home}/{root}/*/bin/python"))]
+probe = (
+    "import sys, importlib.util as u, os; print(sys.version.split()[0], "
+    "os.path.realpath(sys.prefix), u.find_spec('ipykernel') is not None)"
+)
+seen, items = set(), []
+for path, label in c:
+    if not path or not os.access(path, os.X_OK):
+        continue
+    try:
+        run = subprocess.run([path, "-c", probe], capture_output=True, text=True, timeout=5)
+        v, prefix, ik = run.stdout.split()
+    except Exception:
+        continue
+    if prefix not in seen:
+        seen.add(prefix)
+        items.append({"path": path, "label": label, "version": v, "ipykernel": ik == "True"})
+print(json.dumps(items))

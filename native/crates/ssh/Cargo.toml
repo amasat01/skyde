@@ -1,0 +1,26 @@
+[package]
+name = "skyde-ssh"
+description = "SkyDE host: the ssh part."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+skyde-core.workspace = true
+axum.workspace = true
+futures.workspace = true
+glob = "0.3"
+portable-pty = "0.9"
+russh = "0.65"
+rustix = { version = "1", features = ["process"] }
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+tokio-tungstenite = "0.28"
+
+[lints]
+workspace = true

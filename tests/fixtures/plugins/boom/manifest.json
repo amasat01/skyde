@@ -1,0 +1,9 @@
+{
+  "id": "boom",
+  "version": "1",
+  "contract": 1,
+  "name": "Boom",
+  "files": [{ "kind": "boom", "glob": "*.boom", "label": "Boom file" }],
+  "views": [{ "id": "main", "label": "Boom", "files": ["boom"] }],
+  "commands": []
+}

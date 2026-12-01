@@ -1,0 +1,12 @@
+line-length = 100
+extend-exclude = ["tools/vendor"]
+
+[lint]
+select = ["E", "F", "D", "N", "I"]  # the family standard: pycodestyle, pyflakes, docstrings, naming, import order
+
+[lint.pydocstyle]
+convention = "google"
+
+[lint.per-file-ignores]
+# A test function's name is the property as a sentence; its module and the shared helpers keep their docstrings.
+"{tests,plugins/*/tests}/**/test_*.py" = ["D101", "D102", "D103", "D107"]

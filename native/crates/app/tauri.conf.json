@@ -1,0 +1,33 @@
+{
+  "productName": "SkyDE",
+  "version": "0.1.0",
+  "identifier": "app.skyde",
+  "mainBinaryName": "skyde-host",
+  "build": {
+    "frontendDist": "shell"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app"
+    ],
+    "icon": [
+      "icons/icon.png"
+    ],
+    "resources": {
+      "../../target/app-resources/frontend/": "frontend/",
+      "../../target/app-resources/plugins/": "plugins/"
+    },
+    "macOS": {
+      "files": {
+        "Resources/Assets.car": "../../target/app-icon/Assets.car"
+      }
+    }
+  }
+}
