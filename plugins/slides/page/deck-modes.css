@@ -99,6 +99,10 @@
 .deck-root.presenting .cell.selected {
   outline-color: transparent;
 } /* the audience never sees command-mode selection */
+/* nor the line the caret was last left on, unless the presenter is typing in that cell */
+.deck-root.presenting .cell .cm-editor:not(.cm-focused) :is(.cm-activeLine, .cm-activeLineGutter) {
+  background: transparent;
+}
 
 /* presenting: idle cursor, bottom bar, context menu, laser (the host hides the chrome) */
 .deck-root.presenting.idle,

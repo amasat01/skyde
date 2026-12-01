@@ -404,6 +404,15 @@ def test_an_escape_the_browser_takes_before_fullscreen_is_reached_ends_the_show(
     assert p.evaluate(f"[{PRES}, window.fullscreenAsks]") == [False, 1]
 
 
+def test_the_audience_does_not_see_the_line_a_cell_was_last_left_on(open_deck):
+    p = open_deck(DECK)
+    active = "getComputedStyle(document.querySelector('.cell .cm-activeLine')).backgroundColor"
+    assert p.evaluate(active) != "rgba(0, 0, 0, 0)"  # the editor marks it while editing
+    p.evaluate("window.__skydeTest.present()")
+    p.wait_for_function(PRES)
+    assert p.evaluate(active) == "rgba(0, 0, 0, 0)"
+
+
 def trail_distance(p, x, y):
     """How far the laser trail's centre is from (x, y)."""
     box = p.locator(".laser-dot.trail").bounding_box()
