@@ -185,3 +185,8 @@ def test_the_decks_are_the_markdown_files_one_folder_deep_without_hidden_or_side
     (tmp_path / "assets" / "c.md").write_text("")
     half.use_workspace(tmp_path)
     assert half.call("slides/decks", {}) == {"decks": ["a.md", "sub/b.md"]}
+
+
+def test_a_start_with_nothing_open_lists_no_decks_and_is_no_error(half):
+    half.use_workspace("")  # nothing open yet: the host's handshake sends ""
+    assert half.call("slides/decks", {}) == {"decks": []}

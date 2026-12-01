@@ -56,9 +56,14 @@ pub fn list_decks(root: &Path) -> Result<Vec<String>, Error> {
 }
 
 /// `slides/decks {}`: `{decks}`, the `.md` decks of the workspace folder (see `list_decks`).
+/// The host gives "" while nothing is open (an app started without a deck or folder): then there
+/// is nothing to list, `{decks: []}`, not an error.
 ///
 /// # Errors
 /// The workspace folder cannot be listed.
 pub fn decks(ctx: &Ctx) -> Result<Value, Error> {
+    if ctx.workspace.is_empty() {
+        return Ok(json!({"decks": []}));
+    }
     Ok(json!({"decks": list_decks(Path::new(&ctx.workspace))?}))
 }

@@ -2,7 +2,8 @@
 // the deck's file name that opens the page. Opening another deck is the host's (host.workspace
 // .open); the deck reloads in place when the host announces a change of the open folder (the page
 // keeps its kernel and connection). A workspace shows its own folder's decks in the Explorer, so
-// the list is for a plain start; New deck creates in the open folder either way. Wired by index.js
+// the list is for a plain start: the decks of the open deck's folder, none while nothing is open;
+// New deck creates in the open folder either way. Wired by index.js
 // with app = {toast, confirm, dirty, reload}. Listens to the document event skyde-backstage-page
 // (the Open page was shown).
 import { host } from "./host.js";
@@ -14,12 +15,14 @@ let app;
 const btn = (txt, fn) =>
   Object.assign(host.ui.el("button", "", txt), { type: "button", onclick: fn });
 
-// list the decks the host offers; the open one is marked aria-current
+// list the decks of a plain start (the service lists the open folder); the open one is marked
+// aria-current. A workspace lists its decks in the Explorer instead.
 async function openList() {
-  $("open-list").hidden = !!D.workspace;
-  const { decks } = await host.api("decks", {}),
-    current = D.deckPath,
-    box = $("open-list");
+  const box = $("open-list");
+  box.hidden = !!D.workspace;
+  if (D.workspace) return;
+  const current = D.deckPath,
+    { decks } = await host.api("decks", {});
   box.replaceChildren(
     ...decks.map((d) => {
       const b = btn(d, () => switchTo(d));

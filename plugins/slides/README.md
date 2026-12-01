@@ -24,7 +24,7 @@ The `deck` file kind (`*.md`) is `claim: "explicit"`: a Markdown file opens as a
 | `slides/deck {path}`, `slides/save {path, text, outputs, version}` | the deck, its outputs and its version (SHA-256 of its bytes); a save over another version is a 409 `changed on disk` (`deckio.py`) |
 | `slides/comments {path}`, `slides/save_comments {path, comments, version}` | the comments sidecar under the same version rule |
 | `slides/asset {path, name, bytes}`, `slides/include {path, file}` | store an image or video beside the deck; the text of another deck of its folder |
-| `slides/decks {}` | the decks of the workspace folder (`decks.py`); the page opens one with `POST /api/open` |
+| `slides/decks {}` | the decks of the open folder: the workspace's, or a plain deck's own folder; `[]` while nothing is open; the page opens one with `POST /api/open` (`decks.rs`) |
 | `slides/theme {path, template, mode?, python?}`, `slides/trust {path, template, python?, decline?}` | the theme for a deck's template keys, or the question whether to trust a template that runs code; the user's answer. The host keeps the trust and hashes the template folder (`host/trust_check`, `host/trust_grant`, `host/tree_files`); the built themes live in the `state` folder (`theming.py`, `themes/`) |
 | `slides/templates {path?}` | the `.pptx` files and Sphinx folders a deck can name: those of its folder and of the workspace folder, with their `assets/`, as `{template, runs_code}` relative to the deck's folder (`theming.py`); Design > Template and File > New list them |
 | `slides/carry_trust {path, to}`, `slides/theme_asset {path}` | give a copy of a deck the trust of the original; the bytes of a built theme's file, reached as `GET /plugins/slides/api/theme_asset/<hash>/<file>` |
