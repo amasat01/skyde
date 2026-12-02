@@ -828,6 +828,22 @@ const css = () => {
     return c;
   }));
 };
+/** Scale each thumbnail's slide to its frame's width now (nothing while the panel is hidden). */
+function fitThumbs(box) {
+  for (const th of box.querySelectorAll(".th")) {
+    const frame = /** @type {HTMLElement} */ (th.firstChild),
+      pv = /** @type {HTMLElement | null} */ (frame.root?.firstChild?.firstChild);
+    if (pv?.offsetWidth && frame.clientWidth)
+      pv.style.transform = `scale(${frame.clientWidth / pv.offsetWidth})`;
+  }
+}
+const watched = new WeakSet();
+/** Rescale the thumbnails whenever the panel changes width or is shown after being hidden. */
+function watchThumbs(box) {
+  if (watched.has(box)) return;
+  watched.add(box);
+  new ResizeObserver(() => fitThumbs(box)).observe(box);
+}
 /**
  * Redraw the slide panel: one thumbnail per slide (a static preview in a shadow root, rebuilt
  * only when its source changes), section headers, folded sections hidden.
@@ -871,14 +887,13 @@ export function panel() {
       t.append(preview(s, codes, i, n, app.titles()));
       root.replaceChildren(t);
     }
-    const p = /** @type {HTMLElement} */ (root.firstChild.firstChild);
-    const frame = /** @type {HTMLElement} */ (th.firstChild);
-    if (p.offsetWidth) p.style.transform = `scale(${frame.clientWidth / p.offsetWidth})`;
     th.className = "th" + (i === cur ? " cur" : "") + (s.meta.hide === "true" ? " dim" : "");
     th.dataset.i = i;
     th.lastChild.textContent = i + 1;
     th.hidden = folded.has(secAt(i)?.name);
   });
+  fitThumbs(box);
+  watchThumbs(box);
   const ths = [...box.children];
   for (const s of secs) {
     const h = Object.assign(document.createElement("div"), {

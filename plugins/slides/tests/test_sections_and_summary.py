@@ -77,3 +77,20 @@ def test_summary_slide_tiles_jump_while_presenting(open_deck):
     p.wait_for_function(PRES)
     p.click(".summary .tile >> nth=1")
     p.wait_for_function("document.querySelector('#pos')?.textContent.startsWith('3/')")
+
+
+def test_thumbnails_follow_the_panels_width_when_it_changes(open_deck):
+    p = ready(open_deck(SEC, **VIEW))
+    read = (
+        "(() => { const f = document.querySelector('#thumbs .th .tb'); const pv ="
+        " f.root.firstChild.firstChild; return [parseFloat(pv.style.transform.slice(6)),"
+        " f.clientWidth / pv.offsetWidth]; })()"
+    )
+    p.evaluate("document.getElementById('thumbs').style.width = '120px'")
+    p.wait_for_function(
+        f"(() => {{ const [got, want] = {read}; return Math.abs(got - want) < 0.001; }})()"
+    )
+    p.evaluate("document.getElementById('thumbs').style.width = '260px'")
+    p.wait_for_function(
+        f"(() => {{ const [got, want] = {read}; return Math.abs(got - want) < 0.001; }})()"
+    )

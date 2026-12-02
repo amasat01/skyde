@@ -26,7 +26,7 @@ export function plotTokens(k) {
  * The pictures' panel numbers when nothing says otherwise: base opacity [%], corner radius and
  * soft edge [px of a 1400 px wide picture].
  */
-export const PANEL = { opacity: 95, radius: 22, soft: 28 };
+export const PANEL = { opacity: 92.5, radius: 22, soft: 28 };
 
 /** The panel numbers in force: the defaults with the finite numbers of `own` laid over them. */
 export function panelLook(own = {}) {
