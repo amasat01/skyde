@@ -155,3 +155,19 @@ def test_slide_panel_menu_opens_the_background_panel_and_a_drop_sets_the_image(o
         "document.querySelector('.slide')?.style.backgroundImage.includes('drop.png')"
     )
     assert "background: assets/drop.png\n" in save(p, rig) and p.errors == []
+
+
+def test_a_cells_html_table_takes_the_themes_header_and_row_lines(open_deck):
+    p = open_page(open_deck, "---\ntitle: x\n---\n# A\n")
+    p.evaluate(
+        """() => {
+          const out = document.createElement('div');
+          out.className = 'out';
+          out.innerHTML = '<table><thead><tr><th>h</th></tr></thead>' +
+            '<tbody><tr><td>c</td></tr></tbody></table>';
+          document.querySelector('#stage .slide').append(out);
+        }"""
+    )
+    header = css(p, "#stage .slide .out th", "borderBottomWidth")
+    cell = css(p, "#stage .slide .out td", "borderBottomWidth")
+    assert (header, cell) == ("2px", "1px") and p.errors == []

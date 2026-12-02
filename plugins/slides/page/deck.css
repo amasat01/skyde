@@ -1801,25 +1801,26 @@ pre.static .dim {
   border-radius: var(--crd, var(--exhibit-radius));
 }
 /*
- * tables from the theme tokens (alignment comes from the Markdown colons), maths, mermaid,
- * icons, the code morph
+ * tables from the theme tokens, in Markdown (alignment comes from the colons) and in a cell's
+ * HTML output (a data frame), maths, mermaid, icons, the code morph
  */
-.md table {
+:is(.md, .slide .out) table {
   border-collapse: collapse;
   margin: 0.5em 0;
   font-size: 0.85em;
 }
-.md :is(th, td) {
+.md :is(th, td),
+.slide .out :is(th, td) {
   padding: 0.3em 0.8em;
   border-bottom: 1px solid var(--border);
 }
-.md th {
+:is(.md, .slide .out) th {
   background: var(--surface-2, var(--surface));
   color: var(--text);
   font-weight: 600;
   border-bottom: 2px solid var(--accent);
 }
-.md tbody tr:nth-child(even) {
+:is(.md, .slide .out) tbody tr:nth-child(even) {
   background: color-mix(in srgb, var(--surface, transparent) 55%, transparent);
 }
 .md .katex-display {
