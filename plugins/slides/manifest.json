@@ -231,6 +231,18 @@
       "title": "Run every code cell of the deck"
     },
     {
+      "id": "slides.restart-run-all",
+      "label": "Restart and run all",
+      "icon": "rotate-cw",
+      "title": "Restart the kernel, then run every code cell of the deck"
+    },
+    {
+      "id": "slides.clear-all",
+      "label": "Clear all outputs",
+      "icon": "eraser",
+      "title": "Clear the output of every code cell of the deck"
+    },
+    {
       "id": "slides.find",
       "label": "Find",
       "icon": "search",
@@ -611,6 +623,14 @@
           "controls": [
             {
               "command": "slides.run-all",
+              "kind": "button"
+            },
+            {
+              "command": "slides.restart-run-all",
+              "kind": "button"
+            },
+            {
+              "command": "slides.clear-all",
               "kind": "button"
             }
           ]

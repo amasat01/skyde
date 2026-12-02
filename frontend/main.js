@@ -187,6 +187,7 @@ if (!windowName) {
     workspace: () => S.workspace,
     restart: restartKernel,
     runAll: plugins.runAll,
+    restartAndRunAll: plugins.restartAndRunAll,
     clearAll: plugins.clearAll,
   });
   scmview.init({

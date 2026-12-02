@@ -100,6 +100,25 @@ export function runAll() {
   return !!take;
 }
 
+/**
+ * Restart the kernel (the user may refuse: nothing runs then) and run Run all once it is ready
+ * again: the kernel leaves its ready state, and the next ready `state` event starts the run.
+ */
+export function restartAndRunAll() {
+  app.kernel.restart().then((agreed) => {
+    if (!agreed) return;
+    let down = false;
+    const stop = app.kernel.on((ev) => {
+      if (ev.ev !== "state") return;
+      if (!app.kernel.ready()) down = true;
+      else if (down) {
+        stop();
+        runAll();
+      }
+    });
+  });
+}
+
 /** Clear all outputs in the plugin that Run all goes to (its newest `onClearAll` taker). */
 export function clearAll() {
   lastOffering?.clearAlls.at(-1)?.();
@@ -744,6 +763,8 @@ function hostFor(record) {
       setVar: (name, value) => send({ op: "set_var", name, value }),
       /** Ask the user, then restart the kernel (memory is lost), as the sheet's Restart does. */
       restart: () => app.kernel.restart(),
+      /** Restart as above; once the kernel is ready again, the offering plugin's Run all runs. */
+      restartAndRunAll,
       /** Connect with the connection sheet's choices; false (the sheet says why) when not sent. */
       connect: () => app.kernel.connect(),
       /** Open or close the connection sheet. */

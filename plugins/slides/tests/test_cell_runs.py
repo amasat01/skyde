@@ -159,6 +159,30 @@ def test_run_all_leaves_out_a_cell_marked_run_never(open_deck, rig):
     assert not p.errors
 
 
+def test_the_ribbons_restart_and_run_all_restarts_the_kernel_then_runs_every_cell(open_deck, rig):
+    p = open_deck(DECK, **VIEW)
+    connect(p)
+    tab(p, "code")
+    p.click("[data-command='slides.restart-run-all']")
+    until(lambda: len(ops(rig, "restart")) == 1, timeout=8)
+    until(lambda: len(ops(rig, "execute")) >= 3, timeout=15)
+    ran = [o["op"] for o in rig.ops if o["op"] in ("restart", "execute")]
+    assert ran.index("restart") < ran.index("execute")  # the run waited for the new kernel
+
+
+def test_the_ribbons_clear_all_outputs_empties_every_cell_without_touching_the_kernel(
+    open_deck, rig
+):
+    p = open_deck("# One\n" + CELL % "stream", **VIEW)  # a cell that prints
+    connect(p)
+    tab(p, "code")
+    p.click("[data-command='slides.run-all']")
+    p.wait_for_function("[...document.querySelectorAll('.cell .out')].some((o) => o.textContent)")
+    p.click("[data-command='slides.clear-all']")
+    p.wait_for_function("[...document.querySelectorAll('.cell .out')].every((o) => !o.textContent)")
+    assert not ops(rig, "restart")
+
+
 def test_connect_sends_env_file_from_the_deck(open_deck, rig):
     p = open_deck(DECK, **VIEW)
     connect(p)

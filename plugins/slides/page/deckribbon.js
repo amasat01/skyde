@@ -170,9 +170,10 @@ function markToggles() {
 
 /**
  * Follow the selection and the toggles' state; answer the handlers of the ribbon's commands.
- * `presenter` opens the presenter window, `runAll` runs every cell of the deck.
+ * `presenter` opens the presenter window, `runAll` runs every cell of the deck, `restartAndRunAll`
+ * restarts the kernel and then runs them, `clearAll` clears every cell's output.
  */
-export function deckCommands({ presenter, runAll }) {
+export function deckCommands({ presenter, runAll, restartAndRunAll, clearAll }) {
   document.addEventListener("skyde-selection", followSelection);
   host.context.on((key) => key === "view" && followSelection());
   followSelection();
@@ -212,6 +213,8 @@ export function deckCommands({ presenter, runAll }) {
     "slides.magnify": () => zoomToggle(null),
     "slides.export": () => host.backstage.open("export"),
     "slides.run-all": runAll,
+    "slides.restart-run-all": restartAndRunAll,
+    "slides.clear-all": clearAll,
     "slides.find": () => host.editor.find() || findOpen(false),
     "slides.replace": () => host.editor.find() || findOpen(true),
     "slides.comments": () => host.panels.open("comments"),

@@ -230,8 +230,14 @@ function wireDeck() {
       if (spec.opts.run !== "never") run(cells.get(spec.id));
     });
   host.kernel.onRunAll(runAll); // the Kernel view's Run all
-  host.kernel.onClearAll(() => cells.forEach((c) => c.clear())); // and its Clear all outputs
-  const commands = deckCommands({ presenter: openPresenter, runAll });
+  const clearAll = () => cells.forEach((c) => c.clear());
+  host.kernel.onClearAll(clearAll); // and its Clear all outputs
+  const commands = deckCommands({
+    presenter: openPresenter,
+    runAll,
+    restartAndRunAll: host.kernel.restartAndRunAll,
+    clearAll,
+  });
   initDraft({
     text: bake,
     saved: () => deckDocument()?.savedText ?? "",
