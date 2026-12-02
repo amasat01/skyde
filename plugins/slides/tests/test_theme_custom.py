@@ -57,6 +57,12 @@ def test_a_deck_accent_overrides_the_templates_on_the_stage(open_deck):
     assert p.errors == []
 
 
+def test_a_deck_code_background_sets_the_panel_colour_of_code_cells(open_deck):
+    p = open_deck(deck('{code_bg: "#1e3a34"}'), theme=THEME, **VIEW)
+    p.wait_for_selector(".slide")
+    assert slide_token(p, "--code-bg") == "#1e3a34" and p.errors == []
+
+
 def test_a_deck_brand_colour_becomes_the_apps_accent(open_deck):
     p = open_deck(deck('{brand: "#6A1B9A"}'), theme=THEME, **VIEW)
     p.wait_for_selector(".slide")

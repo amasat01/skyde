@@ -16,7 +16,7 @@ frontmatter. Keys read by the app:
 | Key | Where | Meaning |
 |---|---|---|
 | `template` | deck | `.pptx` or `.potx` file or Sphinx folder, relative to the deck file, or an `http(s)` URL (Design > Template and File > New write it; Theme JSON below) |
-| `theme` | deck | the deck's own overrides of its template, a flow map of optional members: `{brand: "#12303F", accent: "#00AE9D", background: "#FFFFFF", text: "#12303F", heading_font: "Arial", body_font: "Arial", logo_size: 60}`. `brand` is the template's dark brand colour (`dk2`, which is also the app's accent), `accent` its first accent; `background` and `text` win over every layout's own colours (a slide's own `background` and `text` keys still win); `logo_size` is a whole number of percent, 10 to 200, of the template logo's own size. Colours are `#rrggbb`; a font name is 1 to 64 letters, digits, spaces, `.`, `+`, `_` or `-`. An invalid member is ignored and named in a message. No effect without `template`. Design > Customize edits it (one undo step per change; "Template" removes a member, "Reset to template" the key); it is applied over the template for the stage, thumbnails, presenter and the PDF / HTML export, without building the template again |
+| `theme` | deck | the deck's own overrides of its template, a flow map of optional members: `{brand: "#12303F", accent: "#00AE9D", background: "#FFFFFF", text: "#12303F", code_bg: "#1E3A34", heading_font: "Arial", body_font: "Arial", logo_size: 60}`. `brand` is the template's dark brand colour (`dk2`, which is also the app's accent), `accent` its first accent, `code_bg` the panel colour of code cells (`--code-bg`, a web theme's); `background` and `text` win over every layout's own colours (a slide's own `background` and `text` keys still win); `logo_size` is a whole number of percent, 10 to 200, of the template logo's own size. Colours are `#rrggbb`; a font name is 1 to 64 letters, digits, spaces, `.`, `+`, `_` or `-`. An invalid member is ignored and named in a message. No effect without `template`. Design > Customize edits it (one undo step per change; "Template" removes a member, "Reset to template" the key); it is applied over the template for the stage, thumbnails, presenter and the PDF / HTML export, without building the template again |
 | `footer`, `header`, `logo` | deck or slide | text (logo: image path) shown on the slide; the slide's value wins |
 | `page_numbers` | deck or slide | `true` shows the slide number |
 | `cells` | deck | `editor` shows cells as plain editors; anything else is the default look |
@@ -570,7 +570,7 @@ go on it; `native.css` is loaded inline with its `url()`s carrying the page toke
 (`x y w h`) stay positioned on the slide itself. The slide is laid out at about 1440 px wide (CSS `zoom`, as the docs
 are designed for a browser window). Layouts: `docs` (a sidebar listing the deck's slide titles in the docs' own nav
 classes, the current one marked `active` and `aria-current`), `title` (centred), `two-cols`, `code`, anything else is
-`default`. The footer snapshot is shown with `template_footer: true` in the deck or slide frontmatter. Without `native`
+`default`. The footer snapshot is shown with `template_footer: true` in the deck or slide frontmatter; the header snapshot, shown by default, is switched off with `template_header: false` (its links, search and buttons are removed, so on some sites it is an empty bar). Without `native`
 (or with `native_error`) the token theme applies as before.
 
 ### Web importer

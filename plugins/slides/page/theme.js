@@ -93,6 +93,7 @@ const MEMBERS = {
   accent: "--accent1",
   background: "--bg",
   text: "--fg",
+  code_bg: "--code-bg",
   heading_font: "--font-head",
   body_font: "--font-body",
 };
@@ -108,6 +109,7 @@ const VALID = {
   accent: isColour,
   background: isColour,
   text: isColour,
+  code_bg: isColour,
   heading_font: isFont,
   body_font: isFont,
   logo_size: isLogoSize,

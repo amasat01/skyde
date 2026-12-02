@@ -15,6 +15,7 @@ const COLOURS = [
   ["accent", "Accent colour", "--accent1"],
   ["background", "Background", "--bg"],
   ["text", "Text", "--fg"],
+  ["code_bg", "Code background", "--code-bg"],
 ];
 /** The font members: [member, label, the template token that names its font]. */
 const FONTS = [
