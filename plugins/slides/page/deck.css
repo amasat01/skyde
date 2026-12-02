@@ -1536,6 +1536,20 @@ html[data-theme="expressive"] .deck-root:not(.presenting) #viewport {
   min-height: 60px;
 }
 /*
+ * A video cannot carry transparency, so its edges fade out with a mask: the same soft edge a
+ * plot's picture has, letting the slide's background show through at the border.
+ */
+.slot[data-media] video {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 2%, #000 98%, transparent),
+    linear-gradient(to bottom, transparent, #000 3.5%, #000 96.5%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 2%, #000 98%, transparent),
+    linear-gradient(to bottom, transparent, #000 3.5%, #000 96.5%, transparent);
+  mask-composite: intersect;
+}
+/*
  * native title hero: the docs' heading at hero scale, a muted subtitle, the first link as the
  * primary button (an accent pill when the docs have none)
  */

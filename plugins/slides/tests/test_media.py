@@ -92,6 +92,19 @@ def test_media_block_shows_the_newest_match_image_or_video_and_persists(open_dec
     assert p.errors == []
 
 
+def test_a_video_fades_out_at_its_edges_like_a_picture_with_a_soft_edge(open_deck, rig):
+    p = open_page(open_deck)
+    slide(p, 2)
+    p.host_event(media_event("fig3.png", 3, "video"))
+    p.wait_for_selector(".slot[data-media] video")
+    mask = p.evaluate(
+        "getComputedStyle(document.querySelector('.slot[data-media] video')).maskImage"
+        " || getComputedStyle(document.querySelector('.slot[data-media] video'))"
+        ".webkitMaskImage"
+    )
+    assert mask.count("linear-gradient") == 2 and "rgba(0, 0, 0, 0)" in mask  # fades on both axes
+
+
 def test_inserting_a_media_block_writes_its_fence(open_deck, rig):
     r = open_page(open_deck, "# A\n")
     tab(r, "insert")
