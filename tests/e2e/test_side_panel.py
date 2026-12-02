@@ -155,3 +155,21 @@ def test_the_default_width_grows_with_the_window_and_a_plain_deck_has_no_version
     wide = page(open_deck)
     assert width(narrow) == 180 and 240 <= width(wide) <= 260
     assert wide.is_hidden(ICON.format("versions"))
+
+
+def test_a_long_slide_list_scrolls_inside_the_panel_and_the_app_bars_stay(open_deck):
+    long_deck = "".join(f"---\n# Slide {i}\n\n" for i in range(40))
+    p = open_edit(open_deck, long_deck)
+    assert p.is_visible("#thumbs")  # the slides view is the panel's first view
+    bars_top = p.evaluate("document.getElementById('top').getBoundingClientRect().top")
+    p.hover("#thumbs")
+    p.mouse.wheel(0, 600)
+    until(lambda: p.evaluate("document.querySelector('#thumbs').scrollTop") > 0)
+    thumbs_h, panel_h, page_scrolled, bars_after = p.evaluate(
+        """() => [document.getElementById('thumbs').getBoundingClientRect().height,
+                  document.getElementById('panel').getBoundingClientRect().height,
+                  document.scrollingElement.scrollTop,
+                  document.getElementById('top').getBoundingClientRect().top]"""
+    )
+    assert thumbs_h <= panel_h
+    assert (page_scrolled, bars_after) == (0, bars_top)

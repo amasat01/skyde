@@ -710,6 +710,8 @@ body.chrome-off #top:focus-within {
 .pview {
   flex: 1;
   min-height: 0;
+  display: flex; /* a view's own flex:1 and overflow then fit it to the panel and scroll */
+  flex-direction: column;
 }
 #pgrip {
   position: absolute;
