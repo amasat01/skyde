@@ -1613,6 +1613,7 @@ html[data-theme="expressive"] .deck-root:not(.presenting) #viewport {
  */
 .slot > .block.shape {
   position: relative;
+  flex: 1; /* a code slide makes its slots rows: the shape still fills its slot */
   display: flex;
   align-items: center;
   justify-content: center;

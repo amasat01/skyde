@@ -164,6 +164,20 @@ def test_a_deck_theme_background_wins_over_the_sites_on_a_native_slide(open_deck
     assert paint == ["rgb(10, 18, 16)", "rgba(0, 0, 0, 0)"] and p.errors == []
 
 
+def test_a_shape_fills_its_box_on_a_code_slide(open_deck):
+    shape = "::: shape {#bar x=0 y=90 w=100 h=2 kind=rect fill=red}\n:::\n"
+    deck = f"---\ntitle: x\nlayout: code\ntemplate_footer: true\n---\n{shape}# T\n"
+    p = themed(open_deck, deck)
+    box = p.evaluate(
+        """() => {
+          const slide = document.querySelector('#stage .slide').getBoundingClientRect();
+          const svg = document.querySelector('#stage .block.shape > svg').getBoundingClientRect();
+          return svg.width / slide.width;
+        }"""
+    )
+    assert box > 0.99 and p.errors == []
+
+
 def test_template_header_false_leaves_out_the_site_header(open_deck):
     deck = DECK.replace("template_footer: true", "template_footer: true\ntemplate_header: false")
     p = themed(open_deck, deck)
