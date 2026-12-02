@@ -2055,9 +2055,10 @@ pre.static .dim {
 }
 
 /*
- * The gauges overlay when the deck gives it a rectangle (`gauges: x y w h`): a slim strip inside
- * the slide, each dial with its label beside it, no sub-line or history, so it fits a band the
- * slide leaves free.
+ * The gauges overlay when the deck gives it a rectangle (`gauges: x y w h style=... size=...`). It
+ * lies inside the slide, so it scales with it. `strip` (default): each dial with its label beside
+ * it; `compact`: label and percentage as text, no dial; `full`: dials with their sub-line and
+ * history, stacked label under dial. `size` is the dial's diameter in slide pixels.
  */
 .gauges-float {
   position: absolute;
@@ -2065,21 +2066,38 @@ pre.static .dim {
   display: flex;
   align-items: center;
   pointer-events: none;
+  --dial: 44px;
 }
 .gauges-float .gauges {
-  --gauge-size: 44px;
+  --gauge-size: var(--dial);
   --fs-small: 18px;
   gap: 22px;
   align-items: center;
 }
-.gauges-float .gauge {
+.gauges-float .gauge svg {
+  margin: 0;
+}
+.gauges-float[data-style="strip"] .gauge,
+.gauges-float[data-style="compact"] .gauge {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.gauges-float .gauge svg {
-  margin: 0;
-}
-.gauges-float .gauge :is(.sub, .spark) {
+.gauges-float:is([data-style="strip"], [data-style="compact"]) .gauge :is(.sub, .spark) {
   display: none;
+}
+.gauges-float[data-style="compact"] .gauge {
+  flex-direction: row-reverse;
+}
+.gauges-float[data-style="compact"] .gauge :is(.track, .arc) {
+  display: none;
+}
+.gauges-float[data-style="compact"] .gauge text {
+  font-size: 34px;
+}
+.gauges-float[data-style="full"] {
+  --dial: 90px;
+}
+.gauges-float[data-style="full"] .gauges {
+  --fs-small: 20px;
 }

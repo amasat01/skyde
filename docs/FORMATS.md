@@ -143,7 +143,7 @@ Deck frontmatter `plots: theme|default` (default `theme`): once per ready kernel
 matplotlib the theme's colours (transparent figures, foreground text/axes/ticks, muted grid, the accent colour cycle,
 the body font); `default` leaves matplotlib alone.
 
-Deck frontmatter `gauges: <x> <y> <w> <h>` (percent of the slide) puts the CPU, RAM and GPU gauges, while the gauges overlay is on, in a slim
+Deck frontmatter `gauges: <x> <y> <w> <h> [style=strip|compact|full] [size=<px>]` (percent of the slide; `strip` is the default: dial with its label beside it; `compact`: label and percentage only; `full`: larger dials, label and sub-line below; `size` is the dial diameter in slide pixels) puts the CPU, RAM and GPU gauges, while the gauges overlay is on, in a slim
 strip at that rectangle of every slide that has no `{gauges}` item of its own: each dial with its label beside it, scaling with the stage,
 so a deck can keep them in a band its content leaves free. The deck opens with the overlay on; the G key toggles it. Without the key the
 overlay sits in the window's bottom right corner as before.

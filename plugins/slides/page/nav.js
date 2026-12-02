@@ -5,6 +5,7 @@
 // window. Import cycles: nav <-> deckdoc and nav <-> deckrun (see deckdoc.js header): all uses are
 // inside functions. nav also imports editor.js and present.js, which do not import nav back.
 import { host } from "./host.js";
+import { parseAttrs } from "./deck.js";
 import * as editor from "./editor.js";
 import { morph } from "./morph.js";
 import { applyStep, mount, stepCount } from "./slides.js";
@@ -96,21 +97,26 @@ export function stepsOn(on) {
   autorun();
 }
 
+/** The styles of the deck's `gauges` key: dials with sub-lines, a strip of dials, or numbers. */
+const GAUGE_STYLES = ["full", "strip", "compact"];
 /**
  * Where the gauges overlay goes for slide element `el`: inside the slide, at the rectangle of the
- * deck's `gauges: x y w h` key (percent of the slide, so it scales with the stage), else the
- * host's corner overlay.
+ * deck's `gauges: x y w h [style=full|strip|compact] [size=<px>]` key (percent of the slide, so it
+ * scales with the stage), else the host's corner overlay.
  */
 function overlayBox(el) {
   const [x, y, w, h] = String(D.deck?.meta.gauges ?? "")
     .split(/\s+/)
     .map(Number);
   if (![x, y, w, h].every(Number.isFinite)) return $("overlay");
+  const own = parseAttrs(D.deck.meta.gauges);
   $("overlay").querySelector(".gauges")?.remove();
   const box =
     el.querySelector(".gauges-float") ??
     Object.assign(document.createElement("div"), { className: "gauges-float" });
   Object.assign(box.style, { left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` });
+  box.dataset.style = GAUGE_STYLES.includes(own.style) ? own.style : "strip";
+  if (Number.parseFloat(own.size) > 0) box.style.setProperty("--dial", `${own.size}px`);
   el.append(box);
   return box;
 }

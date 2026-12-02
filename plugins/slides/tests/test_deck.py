@@ -284,3 +284,18 @@ def test_without_a_gauges_rectangle_the_overlay_keeps_the_corner(open_deck):
     p.keyboard.press("g")
     p.wait_for_selector("#overlay .gauges")
     assert p.locator(".gauges-float").count() == 0
+
+
+def test_the_gauges_key_picks_the_style_and_the_dial_size(open_deck):
+    p = open_deck("---\ngauges: 3 90 50 6 style=compact size=30\n---\n# One\n", **VIEW)
+    p.wait_for_selector('.gauges-float[data-style="compact"] .gauges')
+    assert (
+        p.evaluate(
+            "getComputedStyle(document.querySelector('.gauges-float')).getPropertyValue('--dial')"
+        )
+        == "30px"
+    )
+    assert p.locator(".gauges-float .gauge .arc").first.is_hidden()  # numbers only, no dial
+    p = open_deck("---\ngauges: 3 70 60 24 style=full\n---\n# One\n", **VIEW)
+    p.wait_for_selector('.gauges-float[data-style="full"] .gauges')
+    assert p.locator(".gauges-float .gauge .arc").first.is_visible()
