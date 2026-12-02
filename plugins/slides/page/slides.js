@@ -874,6 +874,8 @@ function nativeSlide(slide, index, count, ctx, nat) {
   const el = node("div", "slide nat", { "data-layout": layout }),
     { class: cls, ...attrs } = nat.html_attrs || {};
   slideLook(el, slide.meta);
+  // the deck's `theme:` background and text win over the site's, as over a template layout's
+  if (!el.dataset.text) layoutLook(el, null);
   const root = el.appendChild(
       node("div", ["docs-native", cls, nat.body_class].filter(Boolean).join(" "), attrs),
     ),

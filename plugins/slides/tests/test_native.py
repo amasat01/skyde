@@ -151,6 +151,19 @@ def test_native_layouts_and_masters_and_cells_stay_usable(open_deck):
     assert p.locator("#thumbs .th").count() == 3 and p.errors == []
 
 
+def test_a_deck_theme_background_wins_over_the_sites_on_a_native_slide(open_deck):
+    deck = DECK.replace("title: x", 'title: x\ntheme: {background: "#0a1210"}')
+    p = themed(open_deck, deck)
+    paint = p.evaluate(
+        """() => {
+          const slide = document.querySelector('#stage .slide.nat');
+          return [getComputedStyle(slide).backgroundColor,
+                  getComputedStyle(slide.querySelector('.docs-native')).backgroundColor];
+        }"""
+    )
+    assert paint == ["rgb(10, 18, 16)", "rgba(0, 0, 0, 0)"] and p.errors == []
+
+
 def test_template_header_false_leaves_out_the_site_header(open_deck):
     deck = DECK.replace("template_footer: true", "template_footer: true\ntemplate_header: false")
     p = themed(open_deck, deck)
