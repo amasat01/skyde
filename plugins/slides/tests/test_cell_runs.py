@@ -361,6 +361,55 @@ def test_plot_theming_setup_is_sent_once_per_ready_kernel(open_deck):
     assert len(p.sent("setup")) == 1
 
 
+def test_the_decks_panel_numbers_reach_the_kernel_over_the_templates(open_deck):
+    t = {**WEB, "tokens": {**WEB["tokens"], "--panel-opacity": "88", "--panel-radius": "10"}}
+    p = open_page(open_deck, "---\npanel: opacity=97 soft=12\n---\n# A\n", theme=t)
+    connect(p)
+    until(lambda: p.sent("setup"))
+    code = p.sent("setup")[-1]["code"]
+    # the deck's numbers over the template's, the template's over the defaults
+    assert '{\\"opacity\\":97,\\"radius\\":10,\\"soft\\":12}' in code
+
+
+def png(width, height):
+    """A valid solid PNG of the given size, base64 (the zlib and chunk layout of the PNG spec)."""
+    import base64
+    import struct
+    import zlib
+
+    def chunk(kind, body):
+        crc = zlib.crc32(kind + body)
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", crc)
+
+    rows = b"".join(b"\x00" + b"\x40" * width for _ in range(height))
+    head = struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0)
+    raw = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(rows))
+    return base64.b64encode(raw + chunk(b"IEND", b"")).decode()
+
+
+def test_two_pictures_in_an_output_box_both_fit_inside_it(open_deck):
+    shot = {
+        "ev": "output",
+        "cell": "c",
+        "type": "display_data",
+        "content": {"data": {"image/png": png(1400, 700)}},
+        "ts": 1731700000000,
+    }
+    deck = (
+        "# One\n```{code-cell} python\n:id: c\n:show: code\n:x: 4\n:y: 22\n"
+        ":w: 45\n:h: 20\nx = 1\n```\n"
+        "```{output} c\n:x: 54\n:y: 22\n:w: 42\n:h: 50\n```\n"
+    )
+    p = open_deck(deck, outputs={"c": [shot, {**shot, "ts": 1731700000001}]}, **VIEW)
+    p.wait_for_function("document.querySelectorAll('.slot[data-output] .out img').length === 2")
+    p.wait_for_function("[...document.images].every((i) => i.complete)")
+    box = p.locator(".slot[data-output]").bounding_box()
+    pics = [p.locator(".slot[data-output] .out img").nth(i).bounding_box() for i in (0, 1)]
+    for r in pics:  # each picture lies inside the box, top to bottom
+        assert r["y"] >= box["y"] - 1 and r["y"] + r["height"] <= box["y"] + box["height"] + 1
+    assert pics[0]["y"] + pics[0]["height"] <= pics[1]["y"] + 1  # one above the other, no overlap
+
+
 def test_plots_default_sends_no_setup(open_deck):
     q = open_page(open_deck, "---\nplots: default\n---\n# A\n")
     connect(q)

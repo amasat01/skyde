@@ -1172,6 +1172,19 @@ body.chrome-off #notes-pane {
   height: 100%;
   justify-content: center;
 }
+/*
+ * The pictures of an output box share its height and each scales down to its share (never cut,
+ * never a scroll); the box's text keeps its own height.
+ */
+.slot > .out > div:has(> :is(img, svg, video)) {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+}
+.slot > .out > div > :is(img, svg, video) {
+  height: 100%;
+  min-height: 0;
+}
 /* all code on a slide, written or live, wears the code font chosen in Settings, else the theme's */
 .slide :is(pre, code) {
   font-family: var(--font-code-user, var(--font-code, ui-monospace, Menlo, monospace));
@@ -1536,17 +1549,49 @@ html[data-theme="expressive"] .deck-root:not(.presenting) #viewport {
   min-height: 60px;
 }
 /*
- * A video cannot carry transparency, so its edges fade out with a mask: the same soft edge a
- * plot's picture has, letting the slide's background show through at the border.
+ * A video cannot carry transparency, so its corners and edges are shaped here, with the numbers of
+ * the pictures a kernel draws (radius and soft: pixels of a 1400 px wide picture; the template's
+ * `--panel-*` tokens, the deck's `panel` key as `--deck-panel-*`, or the block's own options):
+ * rounded, and fading out at the border so the slide's background shows through like it does
+ * around a plot.
  */
+.slot[data-media] {
+  container-type: inline-size;
+}
 .slot[data-media] video {
+  --soft: calc(var(--deck-panel-soft, var(--panel-soft, 28)) / 1400 * 100cqw);
+  border-radius: calc(var(--deck-panel-radius, var(--panel-radius, 22)) / 1400 * 100cqw);
   -webkit-mask-image:
-    linear-gradient(to right, transparent, #000 2%, #000 98%, transparent),
-    linear-gradient(to bottom, transparent, #000 3.5%, #000 96.5%, transparent);
+    linear-gradient(
+      to right,
+      transparent,
+      #000 var(--soft),
+      #000 calc(100% - var(--soft)),
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--soft),
+      #000 calc(100% - var(--soft)),
+      transparent
+    );
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(to right, transparent, #000 2%, #000 98%, transparent),
-    linear-gradient(to bottom, transparent, #000 3.5%, #000 96.5%, transparent);
+    linear-gradient(
+      to right,
+      transparent,
+      #000 var(--soft),
+      #000 calc(100% - var(--soft)),
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--soft),
+      #000 calc(100% - var(--soft)),
+      transparent
+    );
   mask-composite: intersect;
 }
 /*

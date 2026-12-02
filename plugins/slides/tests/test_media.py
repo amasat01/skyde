@@ -105,6 +105,22 @@ def test_a_video_fades_out_at_its_edges_like_a_picture_with_a_soft_edge(open_dec
     assert mask.count("linear-gradient") == 2 and "rgba(0, 0, 0, 0)" in mask  # fades on both axes
 
 
+def test_a_media_blocks_own_soft_edge_and_radius_win_over_the_decks(open_deck, rig):
+    deck = DECK.replace(
+        "```{media} fig*.png\n", "```{media} fig*.png\n:soft: 40\n:radius: 6\n"
+    ).replace("title: x", "title: x\npanel: soft=12 radius=30")
+    p = open_page(open_deck, deck)
+    slide(p, 2)
+    p.host_event(media_event("fig3.png", 3, "video"))
+    p.wait_for_selector(".slot[data-media] video")
+    got = p.evaluate(
+        "(() => { const s = document.querySelector('.slot[data-media]');"
+        " return [s.style.getPropertyValue('--deck-panel-soft'),"
+        " s.style.getPropertyValue('--deck-panel-radius')]; })()"
+    )
+    assert got == ["40", "6"]  # the block's own; the deck's 12 and 30 apply to blocks without
+
+
 def test_inserting_a_media_block_writes_its_fence(open_deck, rig):
     r = open_page(open_deck, "# A\n")
     tab(r, "insert")

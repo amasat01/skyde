@@ -475,6 +475,9 @@ function markKind(s, it, ctx) {
     }
     case "media":
       s.dataset.media = it.for;
+      for (const k of ["soft", "radius"])
+        // this block's own edge, over the deck's `panel`
+        if (it.opts[k]) s.style.setProperty(`--deck-panel-${k}`, it.opts[k]);
       break;
     case "web":
       s.dataset.web = it.for;

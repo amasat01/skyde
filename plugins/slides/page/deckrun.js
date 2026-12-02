@@ -6,7 +6,7 @@
 // the deck's cell ids bare.
 import { host } from "./host.js";
 import { sizeOf } from "./deck.js";
-import { setControl } from "./deckdoc.js";
+import { panelNow, setControl } from "./deckdoc.js";
 import { $, cells, D, enterCellsRun, presenter, stage } from "./deckstate.js";
 import { autorun, enqueueShow, nav, presentingNow } from "./nav.js";
 import * as share from "./share.js";
@@ -121,6 +121,7 @@ export function initDeckRun() {
     // `plots: default` keeps matplotlib's own look; the presenter window sends no setup
     plotRatio: () =>
       !D.deck || presenter || D.deck.meta.plots === "default" ? null : rasterRatio(),
+    panel: panelNow, // the deck's numbers over the template's
   });
   // the ratio follows the stage scale
   document.addEventListener("skyde-fit", host.kernel.refreshPlots);

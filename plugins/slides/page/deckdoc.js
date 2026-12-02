@@ -16,7 +16,7 @@
 // (nav -> deckdoc).
 import { host } from "./host.js";
 import { carryTemplate, ensureIds } from "./edit.js";
-import { parse, sectionsOf, serialise } from "./deck.js";
+import { parse, parseAttrs, sectionsOf, serialise } from "./deck.js";
 import { collapse, expand, fetchAll } from "./include.js";
 import { setDeckMermaid } from "./rich.js";
 import { qrFromDeck, slideTitle, buildSlide } from "./slides.js";
@@ -171,6 +171,40 @@ function slideSignature(next, titles, s) {
 const editingTemplate = () => root.classList.contains("tpl-editing");
 /** Build the slides again (Edit template entered or left changes how they are drawn). */
 export const redraw = () => apply(bake());
+/** The deck's `panel: opacity=95 radius=22 soft=28` key as an object of numbers. */
+export const panelOf = (deck) =>
+  Object.fromEntries(
+    Object.entries(parseAttrs(deck?.meta.panel))
+      .map(([k, v]) => [k, Number(v)])
+      .filter(([, v]) => Number.isFinite(v)),
+  );
+const PANEL_KEYS = ["opacity", "radius", "soft"];
+let panelSeen = "";
+/**
+ * Put the deck's panel numbers on the root as `--deck-panel-*` (they win over the template's
+ * `--panel-*` in the CSS and here) and tell the kernel when they changed.
+ */
+function applyPanel(deck) {
+  const own = panelOf(deck);
+  for (const k of PANEL_KEYS)
+    if (own[k] === undefined) root.style.removeProperty(`--deck-panel-${k}`);
+    else root.style.setProperty(`--deck-panel-${k}`, String(own[k]));
+  if (JSON.stringify(own) !== panelSeen) {
+    panelSeen = JSON.stringify(own);
+    host.kernel.refreshPlots(); // the kernel draws its pictures with these numbers
+  }
+}
+/** The panel numbers in force on the stage: the deck's, else the template's, else missing. */
+export function panelNow() {
+  const style = getComputedStyle(stage);
+  const num = (k) =>
+    Number.parseFloat(
+      style.getPropertyValue(`--deck-panel-${k}`) || style.getPropertyValue(`--panel-${k}`),
+    );
+  return Object.fromEntries(
+    PANEL_KEYS.map((k) => [k, num(k)]).filter(([, v]) => Number.isFinite(v)),
+  );
+}
 // Adopt a parsed deck: create the cells it adds, drop the ones it lost, rebuild only the slides
 // whose signature changed (slides with blocks always, since blocks share nodes by id).
 function sync(next) {
@@ -181,6 +215,7 @@ function sync(next) {
   D.deck = next;
   blocks.clear();
   setDeckMermaid(next.meta.mermaid);
+  applyPanel(next);
   D.cellStyle = D.deck.meta.cells === "editor" ? "editor" : "exhibit";
   for (const c of next.cells)
     if (!cells.has(c.id)) {

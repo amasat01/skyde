@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { plotSetup, plotTokens } from "../../frontend/plots.js";
+import { PANEL, panelLook, plotSetup, plotTokens } from "../../frontend/plots.js";
 
 const host = {
   "--text": "#ffffff",
@@ -34,7 +34,7 @@ test("setup code: guarded import, transparent figures, the colour cycle and font
     accents: ["#aa0000", "#00aa00"],
     font: "Mulish",
   });
-  assert.match(code, /^try:\n    import matplotlib as _m/);
+  assert.match(code, /\ntry:\n    import matplotlib as _m/);
   assert.match(code, /except ImportError:\n    pass\n$/);
   for (const s of [
     '"figure.facecolor": "none"',
@@ -56,4 +56,19 @@ test("setup: a ratio above 1 raises the figure resolution, 1 leaves the kernel's
   assert.ok(!plotSetup(t).includes("figure.dpi"));
   assert.ok(!plotSetup({ ...t, ratio: 1 }).includes("figure.dpi"));
   assert.ok(plotSetup({ ...t, ratio: 2 }).includes('"figure.dpi": 144'));
+});
+
+test("panel: the defaults, with the finite numbers given laid over them", () => {
+  assert.deepEqual(panelLook(), PANEL);
+  assert.deepEqual(panelLook({ opacity: 88, soft: 10 }), { opacity: 88, radius: 22, soft: 10 });
+  assert.deepEqual(panelLook({ opacity: Number.NaN, radius: undefined }), PANEL);
+});
+
+test("setup: the kernel's environment carries the panel numbers as JSON", () => {
+  const t = { fg: "#ffffff", muted: "#666666", accents: [], font: "" };
+  assert.ok(
+    plotSetup(t).includes(`_o.environ["SKYDE_PANEL"] = ${JSON.stringify(JSON.stringify(PANEL))}`),
+  );
+  const own = plotSetup({ ...t, panel: { opacity: 90, radius: 5, soft: 12 } });
+  assert.ok(own.includes('{\\"opacity\\":90,\\"radius\\":5,\\"soft\\":12}'));
 });

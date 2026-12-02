@@ -19,7 +19,7 @@ import * as search from "./search.js";
 import * as sites from "./sites.js";
 import * as web from "./web.js";
 import * as media from "./media.js";
-import { plotSetup, plotTokens } from "./plots.js";
+import { panelLook, plotSetup, plotTokens } from "./plots.js";
 import { tokens } from "./tokens.js";
 import { metricsError, updateGauges } from "./gauges.js";
 import { isOpen, send } from "./net.js";
@@ -145,9 +145,10 @@ export const kernelReady = () =>
   S.state.conn === "connected" && ["idle", "busy"].includes(S.state.kernel);
 /**
  * What the view in front asks of the kernel: `envFile()` the env file a connect loads, and
- * `plotRatio()` the pixel ratio of its figures, or null when it takes no plot theming.
+ * `plotRatio()` the pixel ratio of its figures, or null when it takes no plot theming, and
+ * `panel()` its panel numbers (opacity, radius, soft; any may be missing).
  */
-const NO_DOCUMENT = { envFile: () => undefined, plotRatio: () => null };
+const NO_DOCUMENT = { envFile: () => undefined, plotRatio: () => null, panel: () => ({}) };
 let documentKernel = NO_DOCUMENT;
 
 /** Set what the view in front asks of the kernel (the hooks of `documentKernel`; null: none). */
@@ -163,7 +164,8 @@ export function setDocumentKernel(hooks) {
 export function sendPlots() {
   const ratio = kernelReady() ? documentKernel.plotRatio() : null;
   if (ratio === null) return;
-  const code = plotSetup({ ...plotTokens(tokens()), ratio });
+  const panel = panelLook(documentKernel.panel?.());
+  const code = plotSetup({ ...plotTokens(tokens()), ratio, panel });
   if (code !== S.plotSent && send({ op: "setup", code })) S.plotSent = code;
 }
 // the token set in force changed (mode, look, template or view)

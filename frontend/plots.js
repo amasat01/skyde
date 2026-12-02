@@ -23,13 +23,29 @@ export function plotTokens(k) {
 }
 
 /**
+ * The pictures' panel numbers when nothing says otherwise: base opacity [%], corner radius and
+ * soft edge [px of a 1400 px wide picture].
+ */
+export const PANEL = { opacity: 95, radius: 22, soft: 28 };
+
+/** The panel numbers in force: the defaults with the finite numbers of `own` laid over them. */
+export function panelLook(own = {}) {
+  const out = { ...PANEL };
+  for (const key of Object.keys(PANEL)) if (Number.isFinite(own[key])) out[key] = own[key];
+  return out;
+}
+
+/**
  * Python source: transparent figures, text/axes/ticks in the foreground colour, muted grid, the
  * accent colour cycle, the body font when installed; with a `ratio` above 1, figures drawn at that
- * many pixels per pixel they show (the inline backend's own 72 dpi times the ratio).
+ * many pixels per pixel they show (the inline backend's own 72 dpi times the ratio). The kernel
+ * also gets the `panel` numbers in its environment as JSON (`SKYDE_PANEL`) for libraries that draw
+ * their own pictures.
  */
-export function plotSetup({ fg, muted, accents, font, ratio = 1 }) {
+export function plotSetup({ fg, muted, accents, font, ratio = 1, panel = PANEL }) {
   const json = JSON.stringify; // Python accepts JSON strings/lists as literals
   return (
+    `import os as _o\n_o.environ["SKYDE_PANEL"] = ${json(JSON.stringify(panel))}\n` +
     `try:\n    import matplotlib as _m\n    from cycler import cycler as _c\n` +
     `    _m.rcParams.update({"figure.facecolor": "none", "axes.facecolor": "none", ` +
     `"savefig.facecolor": "none", "savefig.transparent": True,\n` +

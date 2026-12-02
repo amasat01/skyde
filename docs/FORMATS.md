@@ -143,6 +143,14 @@ Deck frontmatter `plots: theme|default` (default `theme`): once per ready kernel
 matplotlib the theme's colours (transparent figures, foreground text/axes/ticks, muted grid, the accent colour cycle,
 the body font); `default` leaves matplotlib alone.
 
+Deck frontmatter `panel: opacity=95 radius=22 soft=28` (all three optional) sets the look of the pictures a kernel draws and
+of the videos a media block shows: the base opacity in percent, the corner radius and the soft edge in pixels of a 1400
+px wide picture. A template can give the same numbers as the tokens `--panel-opacity`, `--panel-radius` and
+`--panel-soft`; the deck's `panel` wins over the template's, and a media block's own `:soft:` and `:radius:` win over
+both for that block. The setup the page sends to a ready kernel carries the numbers in force in its environment as JSON
+(`SKYDE_PANEL`), so a library drawing its own pictures can follow them; a video cannot be transparent, so the page shapes
+its corners and fades its edges itself (radius and soft edge), while the opacity is the kernel's to draw.
+
 A block is free text or an image with its own position:
 
 ```
