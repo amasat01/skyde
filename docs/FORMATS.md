@@ -208,6 +208,7 @@ number badge); PDF and HTML export show the final state.
   slide (at step 0); Previous, Left and PageUp go back one step, then to the previous slide at its last step. The position
   reads `3/10 · 2/4` when the slide has steps. The presenter window and cockpit show the next state: the same slide with one
   more step, or the next slide. Reduced motion: no fade.
+- Cell `:run: never`: Run all (the Kernel view's and the ribbon's) leaves the cell out, for code that is shown and not meant to run (an error would stop the cells queued after it). Its own run button still works.
 - Cell `:run: enter`: in presenting mode the cell runs when its slide is shown, once per show (again after a kernel restart).
   Deck frontmatter `prerun: true` queues the next slide's `:run: enter` cells as soon as the kernel is idle, so they are not
   re-run on entering that slide.

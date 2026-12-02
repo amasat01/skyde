@@ -146,6 +146,19 @@ def test_run_all_runs_every_cell_across_slides_and_the_deck_keeps_working(open_d
     assert not p.errors
 
 
+def test_run_all_leaves_out_a_cell_marked_run_never(open_deck, rig):
+    deck = DECK.replace(":id: b\n", ":id: b\n:run: never\n")
+    p = open_deck(deck, **VIEW)
+    connect(p)
+    tab(p, "code")
+    p.click("[data-command='slides.run-all']")
+    until(
+        lambda: sorted(o["cell"] for o in ops(rig, "execute")) == ["slides.a", "slides.c"],
+        timeout=8,
+    )  # "b" shows its code and is not run
+    assert not p.errors
+
+
 def test_connect_sends_env_file_from_the_deck(open_deck, rig):
     p = open_deck(DECK, **VIEW)
     connect(p)
