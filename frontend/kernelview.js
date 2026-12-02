@@ -1,8 +1,9 @@
-// The Kernel view (left panel): the kernel's state with its Interrupt, Restart and Run all, its
-// environment, its live variables and the bus topics. The kernel answers one `kernel_inspect` op
-// with the environment and the variables (never user-visible code: the host asks silently); the
-// bus topics come from one `bus_overview` taken when the view shows, kept live by the `bus_topic`
-// events the host then pushes; no request repeats. Ages tick on a display timer. Wired by main.js
+// The Kernel view (left panel): the kernel's state with its Interrupt, Restart, Restart and run
+// all, Run all and Clear all outputs, its environment, its live variables and the bus topics. The
+// kernel answers one `kernel_inspect` op with the environment and the variables (never
+// user-visible code: the host asks silently); the bus topics come from one `bus_overview` taken
+// when the view shows, kept live by the `bus_topic` events the host then pushes; no request
+// repeats. Ages tick on a display timer. Wired by main.js
 // (init) and fed `kernel_inspect`, `bus_overview` and `kernel_cwd` events by runtime.js (event).
 import { el, h } from "./dom.js";
 import { viewOpen } from "./sidebar.js";
@@ -13,12 +14,15 @@ const VIEW = "kernel",
   AGE_MS = 500, // how often the topics' ages are redrawn while the view shows
   FOLDERS = { target: "target folder", workspace: "workspace" };
 
-let app; // hooks from main.js: {send, on, look, ready, state, workspace, restart, runAll}
+let app; // hooks from main.js: {send, on, look, ready, state, workspace, restart, runAll, clearAll}
 let asking = false, // a `kernel_inspect` is on its way: one at a time
   again = false; // an execution ended meanwhile, so the answer is already out of date
 const topics = new Map(); // topic -> its newest overview entry
 let following = false; // the host is told this page shows the topics (its socket's own flag)
 let clockOffset = 0; // the host's clock minus the page's, as of the newest overview
+// Restart and run all in progress: "asked" once the restart went out, "down" once the kernel
+// left its ready state.
+let restarting = null;
 let report = null; // the newest `kernel_inspect` answer, kept to redraw the page on a state change
 
 /** A labelled value row of a definition list: `<dt>label</dt><dd data-field=key>value</dd>`. */
@@ -42,6 +46,26 @@ const section = (name, title, ...content) =>
 const control = (id, label, onclick) =>
   h("button", { id, type: "button", textContent: label, onclick });
 
+/** Restart (the user may refuse); Run all follows when the kernel is ready again. */
+function restartAndRunAll() {
+  app.restart().then((agreed) => {
+    restarting = agreed ? "asked" : null;
+  });
+}
+
+/**
+ * Follow a Restart and run all to its end: the kernel leaves its ready state, and the next time
+ * it is ready again every cell runs. The host announces both changes as `state` events.
+ */
+function continueRestart() {
+  if (!restarting) return;
+  if (!app.ready()) restarting = "down";
+  else if (restarting === "down") {
+    restarting = null;
+    app.runAll();
+  }
+}
+
 /** Build the view's sections once; their values are filled by `redraw`. */
 function build() {
   const folder = h("select", { ariaLabel: "Kernel working folder", id: "kv-cwd" });
@@ -64,7 +88,9 @@ function build() {
         { className: "kv-buttons" },
         control("kv-interrupt", "Interrupt", () => app.send({ op: "interrupt" })),
         control("kv-restart", "Restart", () => app.restart()),
+        control("kv-restart-run-all", "Restart and run all", restartAndRunAll),
         control("kv-run-all", "Run all", () => app.runAll()),
+        control("kv-clear-all", "Clear all outputs", () => app.clearAll()),
       ),
     ),
     section(
@@ -114,8 +140,11 @@ function drawState() {
   field("connection").textContent = s.conn;
   /** @type {HTMLButtonElement} */ ($("kv-interrupt")).disabled = !ready;
   /** @type {HTMLButtonElement} */ ($("kv-restart")).disabled = s.conn !== "connected";
+  /** @type {HTMLButtonElement} */ ($("kv-restart-run-all")).disabled =
+    s.conn !== "connected" || !context.get("kernel.runAll");
   /** @type {HTMLButtonElement} */ ($("kv-run-all")).disabled =
     !ready || !context.get("kernel.runAll");
+  /** @type {HTMLButtonElement} */ ($("kv-clear-all")).disabled = !context.get("kernel.runAll");
 }
 
 /** Put `text` in `node` (blank for none) and, for a path too long for the panel, in its tooltip. */
@@ -228,8 +257,8 @@ export function event(ev) {
 
 /**
  * Wire the view. `a` = {send, on (kernel listener), look, ready, state, workspace, restart,
- * runAll()}: `runAll` hands Run all to the plugin that offers it (`kernel.runAll` in the context
- * says whether one does).
+ * runAll(), clearAll()}: both hand their button to the plugin that offers Run all (`kernel.runAll`
+ * in the context says whether one does).
  */
 export function init(a) {
   app = a;
@@ -243,6 +272,7 @@ export function init(a) {
       if (ev.conn !== "connected") following = false;
       else if (!following && viewOpen(VIEW)) followTopics(true);
       if (!app.ready()) asking = again = false; // a restarted kernel never answers the old ask
+      continueRestart();
       drawState();
       drawReport();
       inspect();

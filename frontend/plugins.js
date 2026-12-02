@@ -47,7 +47,8 @@ import * as workspace from "./workspace.js";
  *   controls: any[], panes: any[], quick: any[], slots: any[], places: any[],
  *   handlers: Map<string, (params: any) => any>, commandWhen: Map<string, (get: any) => boolean>,
  *   listeners: Map<string, Set<(ev: any) => void>>, kernelListeners: Set<(ev: any) => void>,
- *   kernelSettings: any, inserts: ((code: string) => void)[], runAlls: (() => void)[]}}
+ *   kernelSettings: any, inserts: ((code: string) => void)[], runAlls: (() => void)[],
+ *   clearAlls: (() => void)[]}}
  *   Record
  */
 
@@ -97,6 +98,11 @@ export function runAll() {
   const take = lastOffering?.runAlls.at(-1);
   take?.();
   return !!take;
+}
+
+/** Clear all outputs in the plugin that Run all goes to (its newest `onClearAll` taker). */
+export function clearAll() {
+  lastOffering?.clearAlls.at(-1)?.();
 }
 
 /** Hand the kernel the settings of the view in front (none: the host's); resend plot theming. */
@@ -722,6 +728,18 @@ function hostFor(record) {
           syncRunAll();
         };
       },
+      /**
+       * `fn()` takes the Kernel view's Clear all outputs while this plugin is the one that Run all
+       * goes to, and `fn` is its newest taker; -> off.
+       */
+      onClearAll(fn) {
+        const taker = wrap(fn);
+        record.clearAlls.push(taker);
+        return () => {
+          const at = record.clearAlls.indexOf(taker);
+          if (at >= 0) record.clearAlls.splice(at, 1);
+        };
+      },
       /** Set the kernel variable `name` to `value` (a control's change). */
       setVar: (name, value) => send({ op: "set_var", name, value }),
       /** Ask the user, then restart the kernel (memory is lost), as the sheet's Restart does. */
@@ -1300,6 +1318,7 @@ async function loadPlugin(manifest) {
       kernelSettings: null,
       inserts: [],
       runAlls: [],
+      clearAlls: [],
     };
   plugins.set(id, record);
   try {

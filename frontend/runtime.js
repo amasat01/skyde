@@ -84,11 +84,15 @@ export function toast(text, { label, run, level = "info" } = {}) {
 }
 
 /**
- * The one confirmation for destructive actions (menu, sheet, 0,0 key): `fn` runs on yes. It is a
- * dialog of the page: the app's webview shows no browser `confirm`, which would answer no.
+ * The one confirmation for destructive actions (menu, sheet, 0,0 key): `fn` runs on yes, and the
+ * promise says whether the user agreed. It is a dialog of the page: the app's webview shows no
+ * browser `confirm`, which would answer no.
  */
 export const confirmAction = (text, fn) => {
-  ask(text).then((yes) => yes && fn());
+  return ask(text).then((yes) => {
+    if (yes) fn();
+    return yes;
+  });
 };
 
 // --- connection state
@@ -533,7 +537,7 @@ function showDir(ev) {
   dirs.hidden = false;
 }
 
-/** Confirm, then restart the kernel (memory is lost). */
+/** Confirm, then restart the kernel (memory is lost); resolves true when the user agreed. */
 export const restartKernel = () =>
   confirmAction("Restart the kernel? Variables in memory will be lost.", () =>
     send({ op: "restart" }),

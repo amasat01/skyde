@@ -80,6 +80,48 @@ def test_run_all_with_a_deck_open_is_the_decks_own_command(open_deck, rig):
     until(lambda: any(op["op"] == "execute" for op in rig.ops))
 
 
+def test_restart_and_run_all_runs_the_deck_only_after_the_restarted_kernel_is_ready(open_deck, rig):
+    page = open_edit(open_deck, DECK)
+    connect(page)
+    page.click(VIEW_ICON)
+    page.wait_for_selector("#kv-restart-run-all:enabled")
+    seen = len(rig.events)
+    page.click("#kv-restart-run-all")
+    until(lambda: len(ops(rig, "restart")) == 1)
+    until(lambda: len(ops(rig, "execute")) == 1)
+    states = [e["kernel"] for e in rig.events[seen:] if e["ev"] == "state"]
+    assert "idle" in states[states.index("starting") :]  # the run came after the kernel came back
+
+
+def test_restart_and_run_all_runs_nothing_when_the_restart_is_refused(open_deck, rig):
+    page = open_edit(open_deck, DECK)
+    page.evaluate("window.confirm = () => false")  # the page's default answer is yes
+    connect(page)
+    page.click(VIEW_ICON)
+    page.wait_for_selector("#kv-restart-run-all:enabled")
+    page.click("#kv-restart-run-all")
+    page.wait_for_selector("#kv-run-all:enabled")
+    until(lambda: page.inner_text(field("state")) == "idle")
+    page.click("#kv-run-all")  # the only run: the refused one left no wait behind
+    until(lambda: len(ops(rig, "execute")) == 1)
+    assert not ops(rig, "restart")
+
+
+def test_clear_all_outputs_empties_every_cell_of_the_deck_and_keeps_its_code(open_deck, rig):
+    page = open_edit(open_deck, DECK + DECK.split("\n", 1)[1].replace("stream", "other"))
+    connect(page)
+    page.click(VIEW_ICON)
+    page.click("#kv-run-all")
+    page.wait_for_function("document.querySelectorAll('.cell[data-status=ok]').length === 2")
+    assert all(page.locator(".cell .out").all_inner_texts())  # both cells show an output
+    page.click("#kv-clear-all")
+    page.wait_for_function(
+        "[...document.querySelectorAll('.cell .out')].every((o) => !o.textContent)"
+    )
+    assert 'print("other")' in page.inner_text(".cell >> nth=1")
+    assert not ops(rig, "restart")
+
+
 def test_the_environment_lists_the_kernel_and_the_folder_switch_changes_it(workspace_page):
     page, folder, rig = workspace_page
     home = str(rig.world.home.resolve())

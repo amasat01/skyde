@@ -230,6 +230,7 @@ function wireDeck() {
       if (spec.opts.run !== "never") run(cells.get(spec.id));
     });
   host.kernel.onRunAll(runAll); // the Kernel view's Run all
+  host.kernel.onClearAll(() => cells.forEach((c) => c.clear())); // and its Clear all outputs
   const commands = deckCommands({ presenter: openPresenter, runAll });
   initDraft({
     text: bake,
