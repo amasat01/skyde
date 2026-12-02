@@ -24,6 +24,7 @@ frontmatter. Keys read by the app:
 | `guides` | deck | `[{axis: x, at: -120}, {axis: y, at: 40}]`: guide lines for items to snap to, `at` in points from the slide centre; `x` is a vertical line, `y` a horizontal one |
 | `layout` | slide | layout name, default `default` |
 | `background` | slide | the slide's own background: a CSS colour (`#102030`, `var(--accent1)`, `color-mix(...)`), a `linear-gradient(...)`, or the path of an image relative to the deck (drawn cover, served from `/files/`). Absent = the theme's |
+| `template_background` | deck, slide | the background drawn behind every slide that has no `background` of its own: the same kinds of value as `background` (colour, gradient, or the path of an image, such as an SVG with artwork, relative to the deck); a slide's `template_background: false` leaves it out. It is part of the slide, not an item, so it cannot be selected or moved while editing |
 | `background-size` | slide | `cover` (default) or `contain`, for an image background |
 | `text` | slide | `light` or `dark`: readable text colour tokens (`--fg`, the title colour) for that background. Absent = the theme's |
 

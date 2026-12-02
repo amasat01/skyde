@@ -374,11 +374,13 @@ export function shape(o, id) {
 }
 
 /**
- * The slide's own look from its keys: `background` (colour, gradient or an image path;
- * `background-size` cover|contain) and `text` light|dark (readable text tokens).
+ * The slide's look from its keys: `background` (colour, gradient or an image path;
+ * `background-size` cover|contain), else the deck's `template_background` (the same kinds of value,
+ * drawn behind every slide), and `text` light|dark (readable text tokens).
  */
-function slideLook(el, m) {
-  const v = m.background;
+function slideLook(el, slide) {
+  const m = slide.meta,
+    v = m.background || slide.master.template_background;
   if (v) {
     const img = !CSS.supports("background", v),
       src = /^([a-z][\w+.-]*:|\/)/i.test(v) ? v : mediaUrl(v);
@@ -728,7 +730,7 @@ export function buildSlide(slide, index, count, ctx) {
   const el = document.createElement("div");
   el.className = "slide";
   el.dataset.layout = layout;
-  slideLook(el, slide.meta);
+  slideLook(el, slide);
   const bs = L?.boxes?.body?.size;
   if (bs) el.style.setProperty("--body-size", bs + "px");
   // the layout's boxes, the title one drawn from the named slot when the deck's template edit for
@@ -873,7 +875,7 @@ function nativeSlide(slide, index, count, ctx, nat) {
     : "default";
   const el = node("div", "slide nat", { "data-layout": layout }),
     { class: cls, ...attrs } = nat.html_attrs || {};
-  slideLook(el, slide.meta);
+  slideLook(el, slide);
   // the deck's `theme:` background and text win over the site's, as over a template layout's
   if (!el.dataset.text) layoutLook(el, null);
   const root = el.appendChild(

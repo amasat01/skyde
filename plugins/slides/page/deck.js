@@ -11,6 +11,7 @@ const MASTER = [
     "template_footer",
     "template_header",
     "qr",
+    "template_background",
   ],
   BLOCK = /^:::\s*(block|shape|icon)\b\s*(?:\{([^}]*)\})?\s*$/,
   CLOSE = /^:::\s*$/;

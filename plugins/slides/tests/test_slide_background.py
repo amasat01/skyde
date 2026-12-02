@@ -120,6 +120,23 @@ def test_panel_solid_gradient_image_text_reset_all_and_undo(open_deck, rig):
     assert "background: other.jpg" in save(p, rig) and p.errors == []
 
 
+def test_a_deck_template_background_sits_behind_every_slide_but_a_slides_own_wins(open_deck):
+    t = (
+        "---\ntemplate_background: #102030\n---\n# A\n\n---\n# B\n\n---\nbackground: #405060\n"
+        "---\n# C\n\n---\ntemplate_background: false\n---\n# D\n"
+    )
+    p = open_page(open_deck, t)
+    seen = []
+    for n in (1, 2, 3, 4):
+        p.click(f"#thumbs .th:nth-child({n})")
+        p.wait_for_function(f"document.querySelector('#pos')?.textContent === '{n}/4'")
+        seen.append(
+            p.get_attribute(".slide", "data-bg") is not None and css(p, ".slide", "backgroundColor")
+        )
+    assert seen == ["rgb(16, 32, 48)", "rgb(16, 32, 48)", "rgb(64, 80, 96)", False]
+    assert p.errors == []
+
+
 def test_slide_panel_menu_opens_the_background_panel_and_a_drop_sets_the_image(open_deck, rig):
     p = open_page(open_deck)
     p.click("#thumbs .th:nth-child(1)", button="right")
