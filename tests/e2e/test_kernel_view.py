@@ -95,11 +95,12 @@ def test_restart_and_run_all_runs_the_deck_only_after_the_restarted_kernel_is_re
 
 def test_restart_and_run_all_runs_nothing_when_the_restart_is_refused(open_deck, rig):
     page = open_edit(open_deck, DECK)
-    page.evaluate("window.confirm = () => false")  # the page's default answer is yes
+    page.evaluate("window.__answerAsksMyself = true")  # the page's default answer is yes
     connect(page)
     page.click(VIEW_ICON)
     page.wait_for_selector("#kv-restart-run-all:enabled")
     page.click("#kv-restart-run-all")
+    page.click("dialog.ptrust [data-ask=no]")
     page.wait_for_selector("#kv-run-all:enabled")
     until(lambda: page.inner_text(field("state")) == "idle")
     page.click("#kv-run-all")  # the only run: the refused one left no wait behind
