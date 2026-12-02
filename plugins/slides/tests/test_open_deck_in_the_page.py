@@ -5,7 +5,7 @@ It asks before losing edits.
 
 import os
 
-from helpers import VIEW, asks, connect, record_asks
+from helpers import VIEW, asks, connect, ops, record_asks, tab, until
 
 DECK = """# One
 ```{code-cell} python
@@ -94,3 +94,18 @@ def test_unsaved_edits_ask_before_switching(open_deck, rig):
     p.click("#open-list button:has-text('other.md')")
     p.wait_for_function("document.querySelector('#file')?.textContent === 'other.md'")
     assert any("unsaved" in m for m in asks(p))
+
+
+def test_run_all_follows_the_decks_order_when_a_cell_is_added_before_an_older_one(open_deck, rig):
+    d = rig.dir.name
+    cell = "```{code-cell} python\n:id: %s\n%s = 1\n```\n"
+    write(d + "/other.md", "# Other\n" + cell % ("n", "n") + cell % ("a", "a"))
+    p = open_deck(DECK, **VIEW)  # its cell "a" exists before "n" is created
+    connect(p)
+    p.click("#file")
+    p.click("#open-list button:has-text('other.md')")
+    p.wait_for_function("document.querySelector('#file')?.textContent === 'other.md'")
+    tab(p, "code")
+    p.click("[data-command='slides.run-all']")
+    until(lambda: len(ops(rig, "execute")) == 2)
+    assert [o["cell"] for o in ops(rig, "execute")] == ["slides.n", "slides.a"]

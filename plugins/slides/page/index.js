@@ -224,9 +224,10 @@ function wireDeck() {
   initZoom();
   // each cell on its own: Map.forEach would pass the cell's id as `run`'s `advance`
   // a cell with `:run: never` only shows code (its run would fail, and an error stops the queue)
+  // in the deck's order: `cells` keeps a cell added by an edit after the older ones
   const runAll = () =>
-    cells.forEach((c) => {
-      if (D.deck?.cells.find((x) => x.id === c.id)?.opts.run !== "never") run(c);
+    D.deck?.cells.forEach((spec) => {
+      if (spec.opts.run !== "never") run(cells.get(spec.id));
     });
   host.kernel.onRunAll(runAll); // the Kernel view's Run all
   const commands = deckCommands({ presenter: openPresenter, runAll });
