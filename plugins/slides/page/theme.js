@@ -237,7 +237,7 @@ export function layoutLook(el, own) {
     bg = overrides["--bg"] || own?.["--bg"] || tokens["--bg"],
     fg = overrides["--fg"] || own?.["--fg"] || tokens["--fg"];
   // the layout's picture would hide the deck's background: it goes, as for a slide's own background
-  if (overrides["--bg"] && !el.dataset.bg) {
+  if (overrides["--bg"] && el.dataset.bg === undefined) {
     el.dataset.bg = "";
     el.style.background = bg;
   }

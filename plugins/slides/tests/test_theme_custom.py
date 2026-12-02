@@ -3,7 +3,7 @@
 import copy
 import json
 
-from helpers import THEME, VIEW, at, export_row, go, ready, tab, until
+from helpers import THEME, VIEW, at, css, export_row, go, ready, tab, until
 from test_appearance import hue_gap, token
 
 CUSTOMIZE = "[data-command='slides.customize-theme']"
@@ -86,6 +86,21 @@ def test_a_deck_background_and_text_win_over_a_layouts_but_a_slides_own_text_win
     q = open_deck(deck(keys="layout: Title Slide\n"), theme=LOOK, **VIEW)
     at(q, "1/1")
     assert (slide_token(q, "--bg"), slide_token(q, "--fg")) == (LAYOUT_BG, LAYOUT_FG)
+
+
+def test_a_slides_own_background_wins_over_the_decks_theme_background(open_deck):
+    text = deck(
+        '{background: "#336699"}',
+        "# One\n",
+        "background: #405060\n---\n# Two\n",
+        keys="layout: Title Slide\n",
+    )
+    p = open_deck(text, theme=LOOK, **VIEW)
+    at(p, "1/2")
+    assert css(p, "#stage .slide", "backgroundColor") == "rgb(51, 102, 153)"
+    go(p, "ArrowRight", "2/2")
+    p.wait_for_function("document.querySelector('#stage .slide h1').textContent === 'Two'")
+    assert css(p, "#stage .slide", "backgroundColor") == "rgb(64, 80, 96)" and p.errors == []
 
 
 def test_a_deck_logo_size_scales_the_templates_logo(open_deck):
