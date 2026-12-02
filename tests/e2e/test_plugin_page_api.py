@@ -329,9 +329,9 @@ def test_the_kernel_members_open_the_sheet_connect_set_a_variable_and_restart_on
     page.wait_for_selector("#status:has-text('idle')")
     page.evaluate(f"{kernel}.setVar('speed', 3)")
     until(lambda: {"op": "set_var", "name": "speed", "value": 3} in page.session.ops)
-    page.evaluate(f"{kernel}.restart()")
+    page.evaluate(f"void {kernel}.restart()")  # settles when the user answers
     page.click("dialog.ptrust [data-ask=no]")
-    page.evaluate(f"{kernel}.restart()")
+    page.evaluate(f"void {kernel}.restart()")  # settles when the user answers
     page.click("dialog.ptrust [data-ask=yes]")
     until(lambda: {"op": "restart"} in page.session.ops)
     assert page.session.ops.count({"op": "restart"}) == 1  # the dismissed ask sent nothing
@@ -339,7 +339,7 @@ def test_the_kernel_members_open_the_sheet_connect_set_a_variable_and_restart_on
 
 def test_confirm_runs_its_action_on_a_yes_only_and_ready_resolves_after_the_plugins(echo):
     page, _rig = echo
-    ask = "window.__ran = false; window.__echo.confirm('Go?', () => (window.__ran = true))"
+    ask = "window.__ran = false; void window.__echo.confirm('Go?', () => (window.__ran = true))"
     page.evaluate(ask)
     page.click("dialog.ptrust [data-ask=no]")
     page.wait_for_selector("dialog.ptrust", state="detached")

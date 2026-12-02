@@ -761,7 +761,7 @@ function hostFor(record) {
       },
       /** Set the kernel variable `name` to `value` (a control's change). */
       setVar: (name, value) => send({ op: "set_var", name, value }),
-      /** Ask the user, then restart the kernel (memory is lost), as the sheet's Restart does. */
+      /** Ask, then restart the kernel (memory is lost); resolves true on a yes. */
       restart: () => app.kernel.restart(),
       /** Restart as above; once the kernel is ready again, the offering plugin's Run all runs. */
       restartAndRunAll,
