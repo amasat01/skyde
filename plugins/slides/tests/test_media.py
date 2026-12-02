@@ -128,3 +128,15 @@ def test_inserting_a_media_block_writes_its_fence(open_deck, rig):
     r.wait_for_selector(".slot[data-media]")
     r.keyboard.press("ControlOrMeta+s")
     assert "```{media} *\n" in until(lambda: rig.saved)[-1]["text"]
+
+
+def test_a_cells_border_can_be_a_hex_colour(open_deck):
+    deck = (
+        "# A\n```{code-cell} python\n:id: c\n:border: #52a8e4\n:x: 4\n:y: 22\n:w: 40\n:h: 20\n"
+        "x = 1\n```\n"
+    )
+    p = open_page(open_deck, deck)
+    got = p.evaluate(
+        "getComputedStyle(document.querySelector('.slot[data-for=c]')).getPropertyValue('--cbd')"
+    )
+    assert got.strip().lower() == "#52a8e4"

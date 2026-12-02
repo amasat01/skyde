@@ -523,11 +523,12 @@ function cellLook(s, it) {
       }[o.bg] ||
       (n &&
         `color-mix(in srgb, var(--accent${n}, var(--accent)) 14%, var(--code-bg, var(--surface)))`);
-  const bd = {
-      none: "transparent",
-      subtle: "color-mix(in srgb, var(--border) 45%, transparent)",
-      accent: "var(--accent1, var(--accent))",
-    }[o.border],
+  const bd =
+      {
+        none: "transparent",
+        subtle: "color-mix(in srgb, var(--border) 45%, transparent)",
+        accent: "var(--accent1, var(--accent))",
+      }[o.border] || (/^#[0-9a-f]{6}$/i.test(o.border) ? o.border : undefined),
     rd = { square: "0", rounded: "16px" }[o.radius];
   for (const [k, v] of [
     ["bg", bg],
