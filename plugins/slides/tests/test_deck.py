@@ -262,3 +262,25 @@ def test_in_the_app_window_the_first_save_asks_finders_save_panel(browser, rig):
     ]
     assert chosen.read_text().startswith("---\ncells: editor\n---\n```{code-cell} python")
     p.close()
+
+
+def test_a_decks_gauges_rectangle_places_the_overlay_inside_the_slide(open_deck):
+    p = open_deck("---\ngauges: 3 94 36 4.5\n---\n# One\n\n---\n\n# Two\n", **VIEW)
+    p.wait_for_selector(".slide .gauges-float .gauges")  # on from the start, inside the slide
+    assert p.locator("#overlay .gauges").count() == 0
+    stage, box = p.locator("#stage").bounding_box(), p.locator(".gauges-float").bounding_box()
+    # the rectangle is a share of the slide: 3 % across, 94 % down, 36 % wide
+    assert abs((box["x"] - stage["x"]) / stage["width"] - 0.03) < 0.005
+    assert abs((box["y"] - stage["y"]) / stage["height"] - 0.94) < 0.005
+    assert abs(box["width"] / stage["width"] - 0.36) < 0.005
+    p.keyboard.press("ArrowRight")
+    p.wait_for_selector(".slide .gauges-float .gauges")  # follows to the next slide
+    p.keyboard.press("g")
+    p.wait_for_selector(".gauges-float .gauges", state="detached")  # G switches it off
+
+
+def test_without_a_gauges_rectangle_the_overlay_keeps_the_corner(open_deck):
+    p = open_deck("# One\n", **VIEW)
+    p.keyboard.press("g")
+    p.wait_for_selector("#overlay .gauges")
+    assert p.locator(".gauges-float").count() == 0

@@ -2053,3 +2053,33 @@ pre.static .dim {
 #fmt-text.tpl-piece #fmt-size-default {
   display: inline;
 }
+
+/*
+ * The gauges overlay when the deck gives it a rectangle (`gauges: x y w h`): a slim strip inside
+ * the slide, each dial with its label beside it, no sub-line or history, so it fits a band the
+ * slide leaves free.
+ */
+.gauges-float {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+.gauges-float .gauges {
+  --gauge-size: 44px;
+  --fs-small: 18px;
+  gap: 22px;
+  align-items: center;
+}
+.gauges-float .gauge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gauges-float .gauge svg {
+  margin: 0;
+}
+.gauges-float .gauge :is(.sub, .spark) {
+  display: none;
+}

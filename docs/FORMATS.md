@@ -143,6 +143,11 @@ Deck frontmatter `plots: theme|default` (default `theme`): once per ready kernel
 matplotlib the theme's colours (transparent figures, foreground text/axes/ticks, muted grid, the accent colour cycle,
 the body font); `default` leaves matplotlib alone.
 
+Deck frontmatter `gauges: <x> <y> <w> <h>` (percent of the slide) puts the CPU, RAM and GPU gauges, while the gauges overlay is on, in a slim
+strip at that rectangle of every slide that has no `{gauges}` item of its own: each dial with its label beside it, scaling with the stage,
+so a deck can keep them in a band its content leaves free. The deck opens with the overlay on; the G key toggles it. Without the key the
+overlay sits in the window's bottom right corner as before.
+
 Deck frontmatter `panel: opacity=92.5 radius=22 soft=28` (all three optional) sets the look of the pictures a kernel draws and
 of the videos a media block shows: the base opacity in percent, the corner radius and the soft edge in pixels of a 1400
 px wide picture. A template can give the same numbers as the tokens `--panel-opacity`, `--panel-radius` and

@@ -97,6 +97,25 @@ export function stepsOn(on) {
 }
 
 /**
+ * Where the gauges overlay goes for slide element `el`: inside the slide, at the rectangle of the
+ * deck's `gauges: x y w h` key (percent of the slide, so it scales with the stage), else the
+ * host's corner overlay.
+ */
+function overlayBox(el) {
+  const [x, y, w, h] = String(D.deck?.meta.gauges ?? "")
+    .split(/\s+/)
+    .map(Number);
+  if (![x, y, w, h].every(Number.isFinite)) return $("overlay");
+  $("overlay").querySelector(".gauges")?.remove();
+  const box =
+    el.querySelector(".gauges-float") ??
+    Object.assign(document.createElement("div"), { className: "gauges-float" });
+  Object.assign(box.style, { left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` });
+  el.append(box);
+  return box;
+}
+
+/**
  * Show slide `n` (clamped). Does nothing when it is already shown unless `force`.
  * @param {boolean} animated use the slide's transition (view transition API); false swaps at once
  * @param {number} to the step (beat) to enter at
@@ -129,8 +148,11 @@ export function show(n, animated = true, force = false, to = 0) {
       mount(s, cells, blocks, D.cellStyle);
       // a slide without a {gauges} item: the host's one gauges row sits in the overlay while it
       // is on, else it leaves the overlay
-      if (!s.gauges && D.overlay) host.outputs.mount($("overlay"), { kind: "gauges" });
-      else if (!s.gauges) $("overlay").querySelector(".gauges")?.remove();
+      if (!s.gauges && D.overlay) host.outputs.mount(overlayBox(s.el), { kind: "gauges" });
+      else if (!s.gauges) {
+        $("overlay").querySelector(".gauges")?.remove();
+        s.el.querySelector(".gauges-float")?.remove();
+      }
       applyStep(s.el, presentingNow() ? D.beat : ALL_STEPS, cells);
     }
     $("pos").textContent = $("pv-pos").textContent = posText(n, steps);

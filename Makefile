@@ -89,6 +89,7 @@ brew-cask:  # write $(BREW_CASK) from the template for the zip $(BREW_ZIP)
 	  -e 's|@ZIP@|$(BREW_ZIP)|' packaging/skyde.rb.in > $(BREW_CASK)
 
 brew-install: app-bundle  # build the app, then install or reinstall it as the cask $(BREW_TAP)/skyde
+	codesign --force --deep --sign - $(BUNDLE)  # seal the resources: the build only signs the binary
 	mkdir -p $(BREW_BUILD)
 	ditto -c -k --keepParent $(BUNDLE) $(BREW_ZIP)
 	$(MAKE) brew-cask

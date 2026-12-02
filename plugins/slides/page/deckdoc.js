@@ -178,6 +178,8 @@ export const panelOf = (deck) =>
       .map(([k, v]) => [k, Number(v)])
       .filter(([, v]) => Number.isFinite(v)),
   );
+// a deck with a `gauges` rectangle opens with the gauges on; the G key still toggles them
+let overlayDefaulted = false;
 const PANEL_KEYS = ["opacity", "radius", "soft"];
 let panelSeen = "";
 /**
@@ -216,6 +218,7 @@ function sync(next) {
   blocks.clear();
   setDeckMermaid(next.meta.mermaid);
   applyPanel(next);
+  if (next.meta.gauges && !overlayDefaulted) D.overlay = overlayDefaulted = true;
   D.cellStyle = D.deck.meta.cells === "editor" ? "editor" : "exhibit";
   for (const c of next.cells)
     if (!cells.has(c.id)) {
