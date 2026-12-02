@@ -3,7 +3,7 @@
 import os
 import subprocess
 
-from helpers import VIEW, open_rig_page
+from helpers import VIEW, asks, open_rig_page, record_asks
 
 from tests.harness.rig import Rig
 
@@ -70,17 +70,17 @@ def test_make_a_workspace_then_open_the_original_again(browser, world, tmp_path)
     assert deck.is_file() and (deck.parent / "assets" / "pic.png").is_file()  # the original stays
     page.close()
 
-    asked = []
     again = browser.new_page(**VIEW)  # the original again: the notice
     again.errors = []
     again.on("pageerror", lambda e: again.errors.append(f"{e}\n{e.stack}"))
-    again.on("dialog", lambda d: (asked.append(d.message), d.accept()))
     rig = Rig(world)
     rig.start(str(deck))
     try:
+        record_asks(again)
         open_rig_page(again, rig)
+        again.click("dialog.ptrust [data-ask=yes]")
         again.wait_for_function("document.querySelector('#file')?.textContent === 'my-talk.md'")
-        assert asked == [f"This deck moved to {folder.resolve()}: open it?"]
+        assert asks(again) == [f"This deck moved to {folder.resolve()}: open it?"]
     finally:
         rig.close()
     assert page.errors == [] and again.errors == [], (page.errors, again.errors)  # with stacks

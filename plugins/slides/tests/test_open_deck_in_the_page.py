@@ -5,7 +5,7 @@ It asks before losing edits.
 
 import os
 
-from helpers import VIEW, connect
+from helpers import VIEW, asks, connect, record_asks
 
 DECK = """# One
 ```{code-cell} python
@@ -46,8 +46,7 @@ def test_open_and_new_deck_keep_the_kernel(open_deck, rig):
     write(d + "/sub/deeper.md", "# Deeper\n")
     p = open_deck(DECK, **VIEW)
     connect(p)
-    msgs = []
-    p.on("dialog", lambda dl: msgs.append(dl.message))
+    record_asks(p)
     p.click("#file")
     p.wait_for_selector("#open-list button")
     assert (
@@ -78,7 +77,7 @@ def test_open_and_new_deck_keep_the_kernel(open_deck, rig):
     p.click("#file")
     p.click("#open-list button:has-text('sub/deeper.md')")  # clean deck: no question
     p.wait_for_function("document.querySelector('#file')?.textContent === 'deeper.md'")
-    assert not msgs and p.errors == []
+    assert not asks(p) and p.errors == []
 
 
 def test_unsaved_edits_ask_before_switching(open_deck, rig):
@@ -86,8 +85,7 @@ def test_unsaved_edits_ask_before_switching(open_deck, rig):
     os.makedirs(d, exist_ok=True)
     write(d + "/other.md", "# The other deck\n")
     p = open_deck(DECK.replace("png", "x = 1"), **VIEW)
-    msgs = []
-    p.on("dialog", lambda dl: msgs.append(dl.message))
+    record_asks(p)
     p.click("#autosave")
     p.click(".cell[data-cell=a] .cm-content")
     p.keyboard.type("0")
@@ -95,4 +93,4 @@ def test_unsaved_edits_ask_before_switching(open_deck, rig):
     p.click("#file")
     p.click("#open-list button:has-text('other.md')")
     p.wait_for_function("document.querySelector('#file')?.textContent === 'other.md'")
-    assert any("unsaved" in m for m in msgs)
+    assert any("unsaved" in m for m in asks(p))

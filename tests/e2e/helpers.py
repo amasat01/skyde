@@ -399,3 +399,51 @@ def refuse_sockets_until(page):
 
     page.route_web_socket("**/ws?*", socket)
     return lambda: open_now.append(True)
+
+
+def record_asks(page):
+    """Note the text of every question the page asks (its confirmation dialogs), from now on.
+
+    Installed for the pages it loads next and for the one that is showing.
+    """
+    script = """
+        (() => {
+          window.__asked = [];
+          const watch = () =>
+            new MutationObserver((records) =>
+              records.forEach((r) =>
+                r.addedNodes.forEach((n) => {
+                  if (n.matches?.('dialog.ptrust'))
+                    window.__asked.push(n.querySelector('p').textContent);
+                }),
+              ),
+            ).observe(document.documentElement, { childList: true, subtree: true });
+          if (document.documentElement) watch();
+          else document.addEventListener('DOMContentLoaded', watch);
+        })();
+        """
+    page.add_init_script(script)
+    page.evaluate(script)
+
+
+def asks(page):
+    """The questions noted since `record_asks`."""
+    return page.evaluate("window.__asked")
+
+
+def accept_asks(page):
+    """Answer yes whenever the page asks a question (its confirmation dialog)."""
+    page.add_init_script(
+        """
+        (() => {
+          const yes = () => document.querySelector('dialog.ptrust [data-ask=yes]')?.click();
+          const watch = () =>
+            new MutationObserver(yes).observe(document.documentElement, {
+              childList: true,
+              subtree: true,
+            });
+          if (document.documentElement) watch();
+          else document.addEventListener('DOMContentLoaded', watch);
+        })();
+        """
+    )

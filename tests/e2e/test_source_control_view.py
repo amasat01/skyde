@@ -125,14 +125,13 @@ def test_discard_asks_first_then_restores_only_that_file(workspace_page, tmp_pat
             f.write(text)
     page.click(f"{repo('target')} [aria-label^=Refresh]")
     page.wait_for_selector(f"{repo('target')} li[data-path='keep.txt']")
-    asked = []
-    page.once("dialog", lambda d: (asked.append(d.message), d.dismiss()))
     page.click(f"{repo('target')} li[data-path='helper.py'] [data-action=discard]")
-    until(lambda: asked)
-    assert "helper.py" in asked[0]
+    assert "helper.py" in page.inner_text("dialog.ptrust p")
+    page.click("dialog.ptrust [data-ask=no]")
+    page.wait_for_selector("dialog.ptrust", state="detached")
     assert rows(page, "target") == {"helper.py": "modified", "keep.txt": "modified"}
-    page.once("dialog", lambda d: d.accept())
     page.click(f"{repo('target')} li[data-path='helper.py'] [data-action=discard]")
+    page.click("dialog.ptrust [data-ask=yes]")
     page.wait_for_selector(f"{repo('target')} li[data-path='helper.py']", state="detached")
     with open(f"{target}/helper.py") as f:
         assert f.read() == REPO["helper.py"]

@@ -4,7 +4,7 @@ import json
 import os
 import sys
 
-from helpers import open_rig_page, sheet, tab
+from helpers import accept_asks, open_rig_page, sheet, tab
 from playwright.sync_api import TimeoutError as PlaywrightTimeout
 
 SESSION = f"e2ereal{os.getpid()}"
@@ -28,7 +28,7 @@ def test_real_host_local_kernel(browser, rig):
     try:
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.on("dialog", lambda d: d.accept())
+        accept_asks(page)
         open_rig_page(page, rig)
         sheet(page)
         page.fill("#python", sys.executable)

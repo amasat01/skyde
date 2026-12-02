@@ -13,6 +13,7 @@ import * as restore from "./restore.js";
 import * as plugins from "./plugins.js";
 import { context } from "./views.js";
 import * as kernelview from "./kernelview.js";
+import { ask } from "./trust.js";
 import * as scmview from "./scmview.js";
 import * as search from "./search.js";
 import * as sites from "./sites.js";
@@ -82,9 +83,12 @@ export function toast(text, { label, run, level = "info" } = {}) {
   if (!sticky) S.toastTimer = setTimeout(hideToast, label ? ACTION_TOAST_MS : TOAST_MS);
 }
 
-/** The one confirmation for destructive actions (menu, sheet, 0,0 key). */
+/**
+ * The one confirmation for destructive actions (menu, sheet, 0,0 key): `fn` runs on yes. It is a
+ * dialog of the page: the app's webview shows no browser `confirm`, which would answer no.
+ */
 export const confirmAction = (text, fn) => {
-  if (confirm(text)) fn();
+  ask(text).then((yes) => yes && fn());
 };
 
 // --- connection state

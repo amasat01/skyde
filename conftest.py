@@ -88,7 +88,22 @@ def _open(browser, rig, query="", before=None, **kw):
     pg.add_init_script(
         "try { localStorage.setItem('skyde.plugin.slides.noshareask', '1'); } catch {}"
     )  # the share question is tested on its own; other tests present directly
-    pg.on("dialog", lambda d: d.accept())  # confirmAction() uses window.confirm
+    pg.on("dialog", lambda d: d.accept())  # a prompt of a test that still uses one
+    # confirmAction() asks in the page: answer yes whenever the question shows
+    pg.add_init_script(
+        """
+        (() => {
+          const yes = () => document.querySelector('dialog.ptrust [data-ask=yes]')?.click();
+          const watch = () =>
+            new MutationObserver(yes).observe(document.documentElement, {
+              childList: true,
+              subtree: true,
+            });
+          if (document.documentElement) watch();
+          else document.addEventListener('DOMContentLoaded', watch);
+        })();
+        """
+    )
     if before:
         before(pg)
     pg.add_init_script(

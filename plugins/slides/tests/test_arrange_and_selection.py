@@ -239,4 +239,5 @@ def test_slide_panel_right_click_menu(open_deck, rig):
     assert "layout: title" in save(p, rig)
     p.click("#thumbs .th:nth-child(2)", button="right")
     p.click("#menu button:text-is('Delete')")
-    assert p.locator("#thumbs .th").count() == 3 and p.errors == []
+    p.wait_for_function("document.querySelectorAll('#thumbs .th').length === 3")  # after the ask
+    assert p.errors == []

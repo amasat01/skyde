@@ -34,7 +34,6 @@ def asked(rig):
 def test_the_state_section_shows_the_kernel_and_its_buttons_act(workspace_page):
     page, folder, rig = workspace_page
     put(f"{folder}/helper.py", "a = 1\n")
-    page.on("dialog", lambda d: d.accept())  # Restart asks first
     page.click(VIEW_ICON)
     assert page.is_visible("#kernel-view")
     assert page.inner_text(field("state")) == "disconnected"
@@ -53,6 +52,21 @@ def test_the_state_section_shows_the_kernel_and_its_buttons_act(workspace_page):
     page.click("#kv-interrupt")
     until(lambda: {"op": "interrupt"} in rig.ops)
     page.click("#kv-restart")
+    page.click("dialog.ptrust [data-ask=yes]")  # Restart asks first
+    until(lambda: {"op": "restart"} in rig.ops)
+
+
+def test_restart_asks_in_the_page_where_the_webview_shows_no_browser_dialog(workspace_page):
+    page, _folder, rig = workspace_page
+    page.evaluate("window.confirm = () => false")  # the macOS app's webview answers no like this
+    page.click(VIEW_ICON)
+    connect(page)
+    until(lambda: page.inner_text(field("state")) == "idle")
+    page.click("#kv-restart")
+    page.click("dialog.ptrust [data-ask=no]")
+    assert {"op": "restart"} not in rig.ops
+    page.click("#kv-restart")
+    page.click("dialog.ptrust [data-ask=yes]")
     until(lambda: {"op": "restart"} in rig.ops)
 
 

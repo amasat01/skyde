@@ -318,8 +318,10 @@ def test_the_toolbar_buttons_send_restart_and_shutdown(page):
     connect(page)
     tab(page, "code")
     page.click("#restart")
+    page.wait_for_selector("dialog.ptrust", state="detached")  # the question is answered
     sheet(page)
     page.click("#shutdown")
+    page.wait_for_selector("dialog.ptrust", state="detached")
     sheet(page)
     page.click("#disconnect")
     until(
