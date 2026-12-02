@@ -3,7 +3,15 @@
 // every item records its byte offsets (spans), and edit.js changes the deck by splicing those
 // offsets, so bytes the app does not understand survive untouched. Imported by almost every module;
 // touches no DOM and no S state.
-const MASTER = ["footer", "header", "logo", "page_numbers", "template_footer", "qr"],
+const MASTER = [
+    "footer",
+    "header",
+    "logo",
+    "page_numbers",
+    "template_footer",
+    "template_header",
+    "qr",
+  ],
   BLOCK = /^:::\s*(block|shape|icon)\b\s*(?:\{([^}]*)\})?\s*$/,
   CLOSE = /^:::\s*$/;
 /**
@@ -402,7 +410,8 @@ function masterOf(meta, deckMeta) {
   const master = {};
   for (const k of MASTER) {
     const v = k in meta ? meta[k] : deckMeta[k];
-    master[k] = v === undefined || v === "false" ? null : v;
+    // `template_header: false` stays as written: the site's header shows unless switched off
+    master[k] = v === undefined || (v === "false" && k !== "template_header") ? null : v;
   }
   return master;
 }

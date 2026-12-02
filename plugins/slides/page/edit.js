@@ -92,7 +92,7 @@ export function carryTemplate(text, before, after) {
     now = parse(after).meta,
     own = (k) =>
       /^template_/.test(k)
-        ? !["template_mode", "template_python", "template_footer"].includes(k)
+        ? !["template_mode", "template_python", "template_footer", "template_header"].includes(k)
         : ["theme", "footer"].includes(k),
     patch = Object.fromEntries(
       [...new Set([...Object.keys(was), ...Object.keys(now)])]

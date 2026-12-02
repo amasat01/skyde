@@ -42,8 +42,8 @@ export const order = (sl) =>
 // the deck and slide keys, the item attributes, and the animation and emphasis names the page knows
 const KEYS = new Set(
   (
-    "template template_mode template_python template_footer title footer header logo " +
-    "page_numbers cells plots prerun env_file loop share qr hide time transition section " +
+    "template template_mode template_python template_footer template_header title footer header " +
+    "logo page_numbers cells plots prerun env_file loop share qr hide time transition section " +
     "summary layout background background-size text mermaid style"
   ).split(" "),
 );

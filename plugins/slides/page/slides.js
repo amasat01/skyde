@@ -898,7 +898,9 @@ function nativeSlide(slide, index, count, ctx, nat) {
     });
     chain[mi - 1].insertBefore(nav, chain[mi]);
   }
-  if (nat.header) inner.append(...snapshot(nat.header));
+  if (nat.header && slide.master.template_header !== "false") {
+    inner.append(...snapshot(nat.header));
+  }
   // the site's logo, in its header, is the `logo` piece
   const siteLogo = inner.querySelector("img") || themeLogoPiece(layout);
   inner.append(body);

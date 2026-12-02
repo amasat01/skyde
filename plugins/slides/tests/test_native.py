@@ -151,6 +151,12 @@ def test_native_layouts_and_masters_and_cells_stay_usable(open_deck):
     assert p.locator("#thumbs .th").count() == 3 and p.errors == []
 
 
+def test_template_header_false_leaves_out_the_site_header(open_deck):
+    deck = DECK.replace("template_footer: true", "template_footer: true\ntemplate_header: false")
+    p = themed(open_deck, deck)
+    assert p.locator(".docs-native header.bar").count() == 0 and p.errors == []
+
+
 def test_no_native_keeps_todays_look(open_deck):
     p = open_deck(DECK, theme=WEB, viewport={"width": 1600, "height": 900})
     p.wait_for_selector(".slide")

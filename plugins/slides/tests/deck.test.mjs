@@ -150,6 +150,7 @@ test("placed blocks, outputs, gauges, masters; round trip", () => {
     logo: "l.png",
     page_numbers: null,
     template_footer: null,
+    template_header: null,
     qr: null,
   });
   assert.deepEqual(s2.master, {
@@ -158,6 +159,7 @@ test("placed blocks, outputs, gauges, masters; round trip", () => {
     logo: "l.png",
     page_numbers: null,
     template_footer: null,
+    template_header: null,
     qr: null,
   });
   assert.equal(d.blocks[1].id, "b1");
