@@ -227,6 +227,27 @@ async def test_a_kernel_in_a_session_of_an_earlier_release_is_found_again_under_
     assert names == [f"skyde-{name}"]
 
 
+def tmux_sessions(world):
+    """The names of the tmux sessions on the world's tmux server (none when it is not running)."""
+    listed = subprocess.run(
+        ["tmux", "list-sessions", "-F", "#{session_name}"],
+        capture_output=True,
+        text=True,
+        env=world.env,
+    )
+    return listed.stdout.split()
+
+
+@pytest.mark.parametrize("kind", KINDS)
+async def test_stopping_the_host_shuts_its_kernel_down_and_ends_the_tmux_session(hosting, kind):
+    world, page, target, _ = await hosting.start(kind)
+    await connect(page, target)
+    await run(page, "x = 7")
+    assert f"skyde-{target['session']}" in tmux_sessions(world)
+    await hosting.last_host.stop()  # what quitting the app does: the host gets SIGINT
+    assert f"skyde-{target['session']}" not in tmux_sessions(world)
+
+
 @pytest.mark.parametrize("kind", KINDS)
 async def test_the_hosts_data_folder_of_an_earlier_release_is_renamed_at_the_first_connect(
     hosted, kind

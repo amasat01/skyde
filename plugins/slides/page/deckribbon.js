@@ -24,7 +24,7 @@ import {
   sel,
   slotOf,
 } from "./editcore.js";
-import { insertKind, shapeMenu, toggleNotes } from "./editor.js";
+import { insertKind, insertOverlay, shapeMenu, toggleNotes } from "./editor.js";
 import { findOpen } from "./find.js";
 import { formatPaneOpen, secItems, setFormatPane } from "./format.js";
 import { addWeb, askText, insert } from "./insert.js";
@@ -193,6 +193,7 @@ export function deckCommands({ presenter, runAll, restartAndRunAll, clearAll }) 
     "slides.insert-qr": (control) => menuUnder(control, qrItems()),
     "slides.shape": shapeMenu,
     "slides.insert-gauges": () => insertKind("gauges"),
+    "slides.insert-gauges-overlay": insertOverlay,
     "slides.insert-media": () => insertKind("media"),
     "slides.web": addWeb,
     "slides.background": () => bgItem.run(),

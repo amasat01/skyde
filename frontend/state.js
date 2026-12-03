@@ -77,6 +77,7 @@
  *   "bs-back": HTMLButtonElement;
  *   "ws-new": HTMLButtonElement;
  *   "ws-open": HTMLButtonElement;
+ *   "cwd-fix": HTMLButtonElement;
  *   "bundle-open": HTMLButtonElement;
  *   "bs-make-workspace": HTMLButtonElement;
  *   "ver-save": HTMLButtonElement;

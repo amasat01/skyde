@@ -379,20 +379,38 @@ impl Session {
     pub async fn shutdown_kernel(self: &Arc<Self>, host: &Arc<Host>) -> Result<()> {
         let _lifecycle = self.lifecycle.lock().await;
         let (transport, facts) = self.live()?;
-        self.stop_language_kernels(true).await;
-        self.stop_clients().await;
-        let effects = self.lock().runs.end_all("aborted");
-        self.apply(host, effects);
-        launch::kill_tmux(&*transport, &facts.tmux).await;
+        self.end_kernel(host, &*transport, &facts).await;
         Self::set_state(host, None, Some("none"), "");
         Ok(())
     }
 
-    /// The host is stopping: end the connection without touching the page state.
+    /// Stop every kernel of the session on `transport` and end its tmux session `facts.tmux`;
+    /// the running cells end `aborted`.
+    async fn end_kernel(
+        self: &Arc<Self>,
+        host: &Arc<Host>,
+        transport: &dyn Transport,
+        facts: &launch::Facts,
+    ) {
+        self.stop_language_kernels(true).await;
+        self.stop_clients().await;
+        let effects = self.lock().runs.end_all("aborted");
+        self.apply(host, effects);
+        launch::kill_tmux(transport, &facts.tmux).await;
+    }
+
+    /// The host is stopping (the app quits): shut the kernel down and end its tmux session, then
+    /// end the connection, without touching the page state. Quitting the app never leaves its
+    /// kernel running on the target.
     pub async fn close(self: &Arc<Self>, host: &Arc<Host>) {
         let reconnect = self.lock().reconnect.take();
         if let Some(task) = reconnect {
             task.abort();
+        }
+        // not connected: no kernel of this host is running, so there is none to shut down
+        if let Ok((transport, facts)) = self.live() {
+            let _lifecycle = self.lifecycle.lock().await;
+            self.end_kernel(host, &*transport, &facts).await;
         }
         self.drop_connection(host, None).await;
     }

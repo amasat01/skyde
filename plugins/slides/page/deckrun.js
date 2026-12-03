@@ -5,7 +5,7 @@
 // what the deck asks of the host's plot theming. Everything goes through host.kernel, which keeps
 // the deck's cell ids bare.
 import { host } from "./host.js";
-import { sizeOf } from "./deck.js";
+import { kernelOf, sizeOf } from "./deck.js";
 import { panelNow, setControl } from "./deckdoc.js";
 import { $, cells, D, enterCellsRun, presenter, stage } from "./deckstate.js";
 import { autorun, enqueueShow, nav, presentingNow } from "./nav.js";
@@ -14,9 +14,13 @@ import * as share from "./share.js";
 /**
  * Run a deck cell on the kernel; answers its done status, or undefined when nothing started.
  * `advance` (Shift+Enter) then focuses the next cell on the slide. Refuses with a toast (not while
- * presenting: the cell keeps its cached output) when the host or kernel is not ready.
+ * presenting: the cell keeps its cached output) when the host or kernel is not ready. A cell with
+ * `:run: never` never starts, whatever asked (a key, a button, Run all, a control, `:run: enter`):
+ * every route to a run ends here.
  */
 export function run(c, advance) {
+  const spec = D.deck.cells.find((x) => x.id === c.id);
+  if (spec?.opts.run === "never") return;
   const say = (m) => {
     if (!presentingNow()) host.toast(m);
   }; // on stage nothing pops up: the cell keeps its cached output
@@ -32,7 +36,7 @@ export function run(c, advance) {
   // the cell's `:timeout:` seconds, written onto its element by slides.js mount() (NaN when unset:
   // no limit is sent)
   const timeout = parseFloat(c.el.dataset.timeout);
-  const lang = D.deck.cells.find((x) => x.id === c.id)?.lang;
+  const lang = spec?.lang;
   const status = host.kernel
     .run(c.code, { id: c.id, ...(timeout > 0 ? { timeout } : {}), lang })
     .catch((e) => (say(`Can't run: ${e.message}.`), "not run"));
@@ -51,12 +55,13 @@ export const runWait = async (id) => (await run(cells.get(id))) ?? "not run";
 
 /**
  * "Run this and below": this cell and every later cell of the deck, in deck order; stops at the
- * first failure.
+ * first failure. Cells with `:run: never` are passed over, not counted as failures.
  */
 export async function runFrom(id) {
-  const ids = [...new Set(D.deck.cells.map((c) => c.id))];
+  const specs = new Map(D.deck.cells.map((c) => [c.id, c]));
+  const ids = [...specs.keys()];
   for (const k of ids.slice(ids.indexOf(id)))
-    if (cells.has(k) && (await runWait(k)) !== "ok") break;
+    if (cells.has(k) && specs.get(k).opts.run !== "never" && (await runWait(k)) !== "ok") break;
 }
 
 /**
@@ -118,6 +123,7 @@ export function initDeckRun() {
   host.events.on("remote_nav", remoteNav);
   host.kernel.document({
     envFile: () => D.deck?.meta.env_file,
+    kernelKey: () => kernelOf(D.deck?.meta.kernel),
     // `plots: default` keeps matplotlib's own look; the presenter window sends no setup
     plotRatio: () =>
       !D.deck || presenter || D.deck.meta.plots === "default" ? null : rasterRatio(),

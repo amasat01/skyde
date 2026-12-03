@@ -15,6 +15,7 @@ Everything below is also what to check when a remote session misbehaves.
 ## In the app
 5. `make run DECK=<deck>.md`, open the status pill, pick the alias, pick the Python (the list shows which ones have
    ipykernel) or type its path, then Connect. The pill turns green ("idle").
+5a. A deck can state the host, Python and folder itself (`kernel: {host: ..., python: ..., folder: ...}` in its front matter): the sheet then opens filled in, and the pill shows the folder the kernel runs in.
 5b. Pick the project folder (Folder field, Browse...): cells and the terminal run there, and `import mymodule` finds the .py files in it.
 6. Run `import socket; socket.gethostname()`: it prints the host's name, not the Mac's.
 7. Gauges (`g`): CPU with the host's core count, memory, and one gauge pair per GPU.
@@ -26,5 +27,6 @@ Everything below is also what to check when a remote session misbehaves.
 11. Prepare show (button "Prepare"): every row green before a talk.
 
 ## Afterwards
-12. The kernel keeps running in tmux on the host for the next session (same session name). "Shut down kernel" in
-    the popover ends it and its tmux session.
+12. Quitting SkyDE (or stopping `skyde-host` with Ctrl-C) shuts the kernel down and ends its tmux session on the
+    host. Disconnect in the popover keeps the kernel for the next connect (same session name); "Shut down kernel"
+    ends it without quitting. A kernel left by a crash is found again at the next connect.

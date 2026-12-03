@@ -5,6 +5,7 @@ The window's Finder panel cannot be driven here; a test plays the window by rout
 """
 
 import json
+import os
 
 import pytest
 from helpers import EDITOR_DECK, VIEW, ready, until
@@ -56,7 +57,11 @@ def app_page(open_deck, picked):
 @pytest.mark.parametrize(
     ("detail", "route", "sent"),
     [
-        ({"action": "deck", "path": "/w/a.md"}, "**/api/open?*", {"path": "/w/a.md"}),
+        (
+            {"action": "deck", "path": "/w/a.md"},
+            "**/api/open?*",
+            {"path": "/w/a.md", "as": "slides.deck"},
+        ),
         ({"action": "folder", "path": "/w/f"}, "**/api/open/folder*", {"path": "/w/f"}),
     ],
 )
@@ -68,6 +73,18 @@ def test_a_deck_or_folder_chosen_in_open_goes_to_the_host_route_that_opens_it(
     tell(page, detail)
     page.wait_for_function(TOAST_REFUSED)
     assert bodies == [sent]
+
+
+def test_a_deck_chosen_in_open_opens_on_the_host(open_deck, rig):
+    """The real route, not a refusal: a Markdown file opens as a deck only when named as one."""
+    page, _ = app_page(open_deck, None)
+    other = os.path.join(rig.dir.name, "other.md")
+    with open(other, "w", encoding="utf-8") as f:
+        f.write("# Other deck\n")
+    tell(page, {"action": "deck", "path": other})
+    page.wait_for_function(
+        "document.querySelector('.deck-root')?.textContent.includes('Other deck')"
+    )
 
 
 @pytest.mark.parametrize(

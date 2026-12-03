@@ -250,9 +250,12 @@ function enterWorkspace(route, body, missing = "Type the workspace folder on thi
   else go();
 }
 
-/** Open the deck file `path` (found by the app's Open…), after the unsaved-changes check. */
-export function openDeck(path) {
-  enterWorkspace("/api/open", { path });
+/**
+ * Open the deck file `path` (found by the app's Open…) as file kind `as`, after the
+ * unsaved-changes check. Without `as` the host names the kind to give.
+ */
+export function openDeck(path, as) {
+  enterWorkspace("/api/open", { path, ...(as && { as }) });
 }
 
 /**

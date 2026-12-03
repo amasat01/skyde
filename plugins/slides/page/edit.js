@@ -8,7 +8,10 @@ import {
   splice,
   itemId,
   ATTR,
+  GAUGES_OVERLAY,
+  GAUGE_STYLES,
   boxesText,
+  gaugesOf,
   layoutKey,
   styleOf,
   templateOf,
@@ -36,12 +39,31 @@ function findBlock(d, slide, id) {
 
 /**
  * Set the position of an item: x y w h in % of the stage. A layout box (id `box:<role>`) keeps its
- * place in the slide's `boxes:` front matter key instead (see setBox).
+ * place in the slide's `boxes:` front matter key instead (see setBox); the gauges overlay (id
+ * GAUGES_OVERLAY) in the deck's `gauges:` key (see setGauges).
  */
 export const setRect = (text, slide, id, rect) =>
-  id.startsWith("box:")
-    ? setBox(text, slide, id.slice(4), rect)
-    : setAttrs(text, slide, id, Object.fromEntries(KEYS.map((k) => [k, r1(rect[k])])));
+  id === GAUGES_OVERLAY
+    ? setGauges(text, { rect })
+    : id.startsWith("box:")
+      ? setBox(text, slide, id.slice(4), rect)
+      : setAttrs(text, slide, id, Object.fromEntries(KEYS.map((k) => [k, r1(rect[k])])));
+
+/**
+ * Write the deck's `gauges: x y w h [style=] [size=]` key. `change` holds the parts to set: `rect`
+ * (percent of the slide), `style` (the default, strip, is left out) and `size` (null leaves it
+ * out); parts it omits keep their value. `null` removes the key. Every other byte stays.
+ */
+export function setGauges(text, change) {
+  if (change === null) return setSlideKeys(text, 0, { gauges: null });
+  const own = gaugesOf(parse(text).meta.gauges),
+    next = { ...own, ...change };
+  if (!next.rect) throw new Error("the gauges overlay needs a rectangle to start from");
+  const words = [KEYS.map((k) => r1(next.rect[k])).join(" ")];
+  if (next.style !== GAUGE_STYLES[0]) words.push(`style=${next.style}`);
+  if (next.size) words.push(`size=${r1(next.size)}`);
+  return setSlideKeys(text, 0, { gauges: words.join(" ") });
+}
 
 /**
  * Set (rect: x y w h in % of the stage) or remove (null: "Reset to layout") the own place of a

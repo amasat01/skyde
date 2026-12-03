@@ -77,7 +77,7 @@
           aria-controls="sheet"
         >
           <span id="light" class="light" data-s="none"></span><span id="pill-host">local</span
-          ><span id="status">disconnected</span
+          ><span id="pill-cwd"></span><span id="status">disconnected</span
           ><span class="caret" aria-hidden="true">&#9662;</span>
         </button>
       </div>
@@ -131,6 +131,11 @@
       </div>
       <!-- connection sheet: host, Python, session, working folder (opened from the pill) -->
       <form id="sheet" role="dialog" aria-label="Connection" autocomplete="off" hidden>
+        <p id="from-deck" hidden>From the deck</p>
+        <p id="cwd-warn" hidden>
+          <span id="cwd-warn-text"></span>
+          <button id="cwd-fix" type="button">Reconnect in the deck's folder</button>
+        </p>
         <label
           >Host<select id="host">
             <option value="">local</option>

@@ -804,6 +804,9 @@ body.chrome-off #notes-pane {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+.slide .cell[data-run="never"] .tools .run {
+  display: none;
+}
 .slide .cell .tools button:disabled {
   opacity: 0.35;
   cursor: default;
@@ -1299,6 +1302,16 @@ body.chrome-off #notes-pane {
 .deck-root.editing:not(.presenting) #stage .slot:not(.lbox, .placed) {
   z-index: 1;
 }
+/*
+ * the slot over the gauges overlay takes the pointer on its whole rectangle (the overlay itself
+ * lets it through), above the items, so a drag anywhere on it moves the overlay
+ */
+.deck-root.editing:not(.presenting) #stage .slot.lbox.overlay {
+  z-index: 6;
+  pointer-events: auto;
+  cursor: move;
+  outline: calc(1px / var(--s, 1)) dotted var(--chrome-accent);
+}
 .lbox > .edge {
   position: absolute;
   --e: calc(8px / var(--s, 1));
@@ -1786,6 +1799,9 @@ html[data-theme="expressive"] .deck-root:not(.presenting) #viewport {
   opacity: 0;
   transition: opacity 120ms;
   cursor: pointer;
+}
+.slot[data-output][data-never] > .runb {
+  display: none;
 }
 .slot[data-output]:hover > .runb,
 .runb:focus-visible {

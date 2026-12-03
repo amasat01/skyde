@@ -8,6 +8,7 @@
 // In a browser tab it does nothing. Wired by main.js (main window only).
 import { fileInMenuBar, openBackstage } from "./backstage.js";
 import { api } from "./net.js";
+import { namedKind } from "./plugins.js";
 import { $ } from "./state.js";
 import { toggle as switchText } from "./textswitch.js";
 import { openDeck, openFolder } from "./workspace.js";
@@ -51,7 +52,7 @@ const actions = {
     const tab = tabs().find((t) => t.dataset.page === name);
     if (tab && !tab.hidden) openBackstage(name);
   },
-  deck: ({ path }) => openDeck(path),
+  deck: ({ path }) => openDeck(path, namedKind(path, "deck")),
   folder: ({ path }) => openFolder(path),
   open: ({ path }) => enter("ws-open", path),
   new: ({ path }) => enter("ws-new", path),

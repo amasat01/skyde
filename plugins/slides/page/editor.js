@@ -7,10 +7,11 @@
 // to init(). The state, selection, gestures and clipboard live in editcore.js, which the feature
 // modules import; this file wires those to the feature modules (it imports them, they never import
 // it). Imported by index.js, keys.js and nav.js.
-import { PX_PER_PCT_Y, boxParts, boxSlot } from "./slides.js";
+import { PX_PER_PCT_Y, boxParts, boxSlot, overlaySlot } from "./slides.js";
 import { initCanvas } from "./canvas.js";
 import { host } from "./host.js";
 import * as E from "./edit.js";
+import { GAUGES_OVERLAY, gaugesOf } from "./deck.js";
 import { menuKey } from "./present.js";
 import {
   appearItems,
@@ -51,6 +52,7 @@ import {
   target,
   hexToHsv,
   secItems,
+  setGaugesLook,
 } from "./format.js";
 import { syncCustomize } from "./customize.js";
 import { enterTemplateEdit, leaveTemplateEdit, syncTemplateEdit } from "./templateedit.js";
@@ -58,8 +60,9 @@ import { firstDeck } from "./deckdoc.js";
 import { addImage, insert, uploadImage } from "./insert.js";
 import { closeMenu, context, delAt, dupAt, layoutSub, menu, newAt } from "./menus.js";
 import { a11y, cmAdd, cmLoad, cmOpen, cmShow, layouts, notes, outline, pins } from "./panes.js";
-import { $, adopt, root, stage } from "./deckstate.js";
+import { $, D, adopt, root, stage } from "./deckstate.js";
 import {
+  DEFAULT,
   INSERT_CONTENT,
   SHAPES,
   rectOf,
@@ -252,6 +255,16 @@ function drawBoxSlots() {
     slide.prepend(s);
   }
 }
+// The slot over the deck's gauges overlay, at the rectangle of the `gauges:` key; not drawn while a
+// template is edited (the overlay belongs to the deck, not to a layout)
+function drawOverlaySlot() {
+  const slide = stage.querySelector(".slide"),
+    { rect: r } = gaugesOf(app.deck().meta.gauges);
+  if (!slide || !r || tplLayout()) return;
+  const s = overlaySlot();
+  frame(s, r);
+  slide.append(s);
+}
 // right-click on a layout box: its own menu
 function boxMenu(e) {
   const slot = e.target.closest(".slot")?.matches(".lbox")
@@ -261,6 +274,11 @@ function boxMenu(e) {
   e.preventDefault();
   e.stopImmediatePropagation(); // the item menu of menus.js is not for boxes
   if (!sel.includes(keyOf(slot))) select(keyOf(slot));
+  if (slot.item.type === "overlay") {
+    menu([{ label: "Remove the gauges overlay", run: deleteSelection }], e.clientX, e.clientY);
+    $("menu").dataset.for = "";
+    return;
+  }
   const role = slot.item.role,
     cur = app.cur(),
     slide = app.deck().slides[cur],
@@ -292,6 +310,7 @@ export function restore() {
   forgetStaleState();
   pbSync();
   drawBoxSlots();
+  drawOverlaySlot();
   syncTemplateEdit();
   select(sel);
   layouts();
@@ -546,6 +565,9 @@ function wireFormatBar() {
   };
   $("fmt-font").onchange = () => fmtApply("font", $("fmt-font").value);
   $("fmt-size-default").onclick = () => fmtApply("size", "");
+  $("fmt-gauges-style").onchange = () => setGaugesLook({ style: $("fmt-gauges-style").value });
+  $("fmt-gauges-size").onchange = () =>
+    setGaugesLook({ size: Number.parseFloat($("fmt-gauges-size").value) || null });
   $("fmt-code-size").onchange = () =>
     setCellStyle({ "code-size": $("fmt-code-size").value || null });
 }
@@ -570,6 +592,18 @@ function fillPanel(box, id, draw) {
 export function insertKind(kind) {
   if (kind === "image") $("file-in").click();
   else insert(kind, INSERT_CONTENT[kind] ?? "");
+}
+
+/**
+ * Insert > Gauges overlay: write the deck's `gauges:` key with the default band and switch the
+ * overlay on, then select it; when the deck has the key already, just select it.
+ */
+export function insertOverlay() {
+  if (!gaugesOf(app.deck().meta.gauges).rect) {
+    D.overlay = true;
+    app.edit((t) => E.setGauges(t, { rect: DEFAULT.overlay }));
+  }
+  select(GAUGES_OVERLAY);
 }
 
 /** Show or hide the speaker notes pane (the context key `slides.notes` marks its toggle). */

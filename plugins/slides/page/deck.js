@@ -185,6 +185,44 @@ export const items = (sl) =>
     .flat()
     .filter((it) => it.type !== "md");
 
+const KERNEL_MEMBER = /([\w-]+)\s*:\s*("[^"]*"|[^,}]*)/g;
+/**
+ * The members the deck's `kernel: {host: h100, python: ~/envs/x/bin/python, folder: ~/project}` key
+ * states, as {host, python, folder} with only the given ones (`host: local` is no host). Written in
+ * the flat flow map of `theme` (parseCustom there validates theme members, so it cannot be shared);
+ * other members are ignored.
+ */
+export function kernelOf(value) {
+  const out = {};
+  for (const [, name, raw] of String(value ?? "").matchAll(KERNEL_MEMBER)) {
+    const v = raw.trim().replace(/^"(.*)"$/, "$1");
+    if (["host", "python", "folder"].includes(name) && v)
+      out[name] = name === "host" && v === "local" ? "" : v;
+  }
+  return out;
+}
+/** The key the editor selects the deck's gauges overlay by (it is a deck key, not a slide item). */
+export const GAUGES_OVERLAY = "overlay:gauges";
+/** The styles of the deck's `gauges` key, the first being the default. */
+export const GAUGE_STYLES = ["strip", "compact", "full"];
+/**
+ * The parts of the deck's `gauges: x y w h [style=] [size=]` key: `rect` (percent of the slide, or
+ * null when the key is absent or its four numbers are not all given), `style` (one of
+ * GAUGE_STYLES, else the first) and `size` (the dial diameter in slide pixels, or null).
+ */
+export function gaugesOf(value) {
+  const [x, y, w, h] = String(value ?? "")
+      .split(/\s+/)
+      .map(Number),
+    own = parseAttrs(value),
+    size = Number.parseFloat(own.size);
+  return {
+    rect: [x, y, w, h].every(Number.isFinite) ? { x, y, w, h } : null,
+    style: GAUGE_STYLES.includes(own.style) ? own.style : GAUGE_STYLES[0],
+    size: size > 0 ? size : null,
+  };
+}
+
 /**
  * The id edit.js addresses an item by: cell id, block id, "output:<cell>" (or its own `:id:`),
  * "media:<glob>", "terminal", "gauges".
@@ -209,6 +247,8 @@ export function itemId(it) {
       return "terminal";
     case "box":
       return "box:" + it.role;
+    case "overlay":
+      return GAUGES_OVERLAY;
     case "qr":
       return "qr:" + (it.opts.for || it.opts.url || "remote");
     default:

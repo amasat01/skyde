@@ -19,8 +19,10 @@ frontmatter. Keys read by the app:
 | `theme` | deck | the deck's own overrides of its template, a flow map of optional members: `{brand: "#12303F", accent: "#00AE9D", background: "#FFFFFF", text: "#12303F", code_bg: "#1E3A34", heading_font: "Arial", body_font: "Arial", logo_size: 60}`. `brand` is the template's dark brand colour (`dk2`, which is also the app's accent), `accent` its first accent, `code_bg` the panel colour of code cells (`--code-bg`, a web theme's); `background` and `text` win over every layout's own colours (a slide's own `background` and `text` keys still win); `logo_size` is a whole number of percent, 10 to 200, of the template logo's own size. Colours are `#rrggbb`; a font name is 1 to 64 letters, digits, spaces, `.`, `+`, `_` or `-`. An invalid member is ignored and named in a message. No effect without `template`. Design > Customize edits it (one undo step per change; "Template" removes a member, "Reset to template" the key); it is applied over the template for the stage, thumbnails, presenter and the PDF / HTML export, without building the template again |
 | `footer`, `header`, `logo` | deck or slide | text (logo: image path) shown on the slide; the slide's value wins |
 | `page_numbers` | deck or slide | `true` shows the slide number |
+| `run_all` | deck | `confirm` makes Run all (ribbon, Kernel view, Restart and run all) ask first; absent = it runs at once |
 | `cells` | deck | `editor` shows cells as plain editors; anything else is the default look |
 | `size` | deck | `fhd` (default) or `4k`: the resolution of the pictures the app makes of the slides (see Canvas tools); set in Design > Slide size |
+| `kernel` | deck | `{host: h100, python: ~/envs/x/bin/python, folder: ~/project}`, every member optional: the host (`local` or none is this Mac), its Python and the kernel's working folder; a relative `folder` is read from the host's home folder, as `cd` reads it. The connection sheet opens with these values over the remembered ones and says "From the deck"; a field you change there wins for that connect. The status pill shows the kernel's folder and warns when it differs from the deck's, with a button that reconnects in the deck's folder. Other members are ignored |
 | `guides` | deck | `[{axis: x, at: -120}, {axis: y, at: 40}]`: guide lines for items to snap to, `at` in points from the slide centre; `x` is a vertical line, `y` a horizontal one |
 | `layout` | slide | layout name, default `default` |
 | `background` | slide | the slide's own background: a CSS colour (`#102030`, `var(--accent1)`, `color-mix(...)`), a `linear-gradient(...)`, or the path of an image relative to the deck (drawn cover, served from `/files/`). Absent = the theme's |
@@ -138,6 +140,15 @@ lines. ```` ```{gauges} ```` puts the CPU, RAM and GPU gauges there, with the sa
 placement lines. ```` ```{media} <glob> ```` (default `*`) shows the newest file of the session's outputs folder
 (`$SKYDE_OUTPUTS` in the kernel) whose name matches the glob: an image, or a video muted, looping and autoplaying. The
 last file per glob is kept in the outputs sidecar under `media:<glob>`, so a reopened deck shows its last frame.
+Clear all outputs (the Kernel view's, the ribbon's and the command's) leaves a cold deck: every cell loses its output and its
+status strip (count, status, run time), every `{media}` slot is emptied, and the next save writes the outputs sidecar with no
+cell and no `media:<glob>` entry. The files stay on the kernel's host. A reconnect lists the whole outputs folder again, so the
+command also keeps a cut-off in the sidecar, `media-cleared-through`: the newest file mtime (seconds, the host's clock) it
+emptied; a `{media}` slot ignores every file at or below it, and only a newer file shows again. A clear made before the host has
+listed its files (no connection yet) is kept as `pending` there and the next listing sets the cut-off to its newest file. Like
+a run's output, the cleared state is written by the next save (Cmd+S writes the outputs even when the text did not change), not
+by the command itself. A cell's own Clear output also resets its status
+strip; it leaves `{media}` slots alone, since a slot belongs to a glob and not to a cell.
 A cell option `:timeout: <seconds>` stops the run after that time (status text "Stopped after <s> s").
 Deck frontmatter `plots: theme|default` (default `theme`): once per ready kernel the page sends a silent setup that gives
 matplotlib the theme's colours (transparent figures, foreground text/axes/ticks, muted grid, the accent colour cycle,
@@ -147,6 +158,11 @@ Deck frontmatter `gauges: <x> <y> <w> <h> [style=strip|compact|full] [size=<px>]
 strip at that rectangle of every slide that has no `{gauges}` item of its own: each dial with its label beside it, scaling with the stage,
 so a deck can keep them in a band its content leaves free. The deck opens with the overlay on; the G key toggles it. Without the key the
 overlay sits in the window's bottom right corner as before.
+
+In Edit mode the overlay of a deck with this key is a frame over its rectangle: click it to select, drag it or its corner handles to
+move and resize it (the arrow keys and the Position fields of the format pane work too), and the pane's Gauges group sets the style
+and the dial size. Each change rewrites only the key, as one undo step, keeping it short (the default style and an unset size are left
+out); Delete removes the key. Insert > Overlay writes the key with a slim band along the bottom (`gauges: 3 92 40 6`) when the deck has none.
 
 Deck frontmatter `panel: opacity=92.5 radius=22 soft=28` (all three optional) sets the look of the pictures a kernel draws and
 of the videos a media block shows: the base opacity in percent, the corner radius and the soft edge in pixels of a 1400
@@ -221,7 +237,7 @@ number badge); PDF and HTML export show the final state.
   slide (at step 0); Previous, Left and PageUp go back one step, then to the previous slide at its last step. The position
   reads `3/10 · 2/4` when the slide has steps. The presenter window and cockpit show the next state: the same slide with one
   more step, or the next slide. Reduced motion: no fade.
-- Cell `:run: never`: Run all (the Kernel view's and the ribbon's) leaves the cell out, for code that is shown and not meant to run (an error would stop the cells queued after it). Its own run button still works.
+- Cell `:run: never`: the cell never runs, for code that is shown and not meant to run: Run all (the Kernel view's and the ribbon's), "Run this and below", a control's `:runs:`, the run keys and every run button and menu item (on the cell and on its `{output}` boxes, editing and presenting) leave it out or do nothing, and the controls that would offer a run are hidden. `:run:` takes one value, so a cell is `never` or `enter`, not both (a repeated key keeps its last value). The cell shows a small "Not run live" label while editing and presenting (never in exports, thumbnails or renders), and its cached output from the outputs sidecar still shows.
 - Cell `:run: enter`: in presenting mode the cell runs when its slide is shown, once per show (again after a kernel restart).
   Deck frontmatter `prerun: true` queues the next slide's `:run: enter` cells as soon as the kernel is idle, so they are not
   re-run on entering that slide.

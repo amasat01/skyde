@@ -120,6 +120,7 @@ export function setState(s) {
   codeedit.state(s);
   const [word, dot] = stateLook(s);
   $("status").textContent = word;
+  showFolder();
   $("pill").title = s.detail || (s.cwd ? `${s.target?.host || "local"} \u00b7 ${s.cwd}` : "");
   $("pill-host").textContent = s.target?.host || $("host").value || "local";
   for (const d of document.querySelectorAll("#light, #pv-dot, .pstate")) d.dataset.s = dot;
@@ -144,15 +145,53 @@ export function setState(s) {
     );
 }
 
+/** The last two parts of a path, `proj/sub` for `/home/me/proj/sub`: what the pill shows. */
+const shortFolder = (path) => path.split("/").filter(Boolean).slice(-2).join("/");
+/**
+ * True when the kernel's folder `cwd` is the one the deck's `folder` asks for. The page knows the
+ * absolute `cwd` but not the host's home, and the host resolves the folder with `cd <folder> &&
+ * pwd -P` from home (symlinks resolved), so the deck's folder without a leading `~/` is compared as
+ * a path suffix of `cwd`.
+ */
+function folderMatches(cwd, folder) {
+  const tail = folder
+    .replace(/^~?\/?/, "")
+    .replace(/^(\.\/)+/, "")
+    .replace(/\/$/, "");
+  return !tail || cwd === folder || cwd.endsWith(`/${tail}`) || (folder === "~" && !!cwd);
+}
+/**
+ * Show the kernel's folder in the pill and, when the deck states another folder than the one the
+ * connected kernel runs in, the pill's warning and the sheet's button that reconnects in the
+ * deck's folder.
+ */
+function showFolder() {
+  const { cwd } = S.state,
+    { folder } = documentKernel.kernelKey(),
+    differs = !!(S.state.conn === "connected" && cwd && folder && !folderMatches(cwd, folder));
+  $("pill-cwd").textContent = cwd ? shortFolder(cwd) : "";
+  $("pill").toggleAttribute("data-warn", differs);
+  $("cwd-warn").hidden = !differs;
+  $("cwd-warn-text").textContent = differs
+    ? `The kernel runs in ${cwd}, the deck asks for ${folder}`
+    : "";
+}
+
 /** True when connected and the kernel can take work (idle or busy). */
 export const kernelReady = () =>
   S.state.conn === "connected" && ["idle", "busy"].includes(S.state.kernel);
 /**
- * What the view in front asks of the kernel: `envFile()` the env file a connect loads, and
+ * What the view in front asks of the kernel: `envFile()` the env file a connect loads,
+ * `kernelKey()` the {host, python, folder} it states for the connection (any may be missing), and
  * `plotRatio()` the pixel ratio of its figures, or null when it takes no plot theming, and
  * `panel()` its panel numbers (opacity, radius, soft; any may be missing).
  */
-const NO_DOCUMENT = { envFile: () => undefined, plotRatio: () => null, panel: () => ({}) };
+const NO_DOCUMENT = {
+  envFile: () => undefined,
+  kernelKey: () => ({}),
+  plotRatio: () => null,
+  panel: () => ({}),
+};
 let documentKernel = NO_DOCUMENT;
 
 /** Set what the view in front asks of the kernel (the hooks of `documentKernel`; null: none). */
@@ -430,9 +469,48 @@ export function setSheet(open) {
   sheet.hidden = !open;
   $("pill").setAttribute("aria-expanded", String(open));
   if (open) {
+    fillFromDeck();
     $("python").focus();
     listPythons();
   }
+}
+
+// The sheet fields the user changed since the deck's key last changed: they win over the deck.
+const edited = new Set();
+let askedKey = "";
+const markEdited =
+  (...fields) =>
+  () =>
+    fields.forEach((f) => edited.add(f));
+// another host brings its own remembered folder
+$("host").addEventListener("change", markEdited("host", "cwd"));
+$("python").addEventListener("change", markEdited("python"));
+$("cwd").addEventListener("change", markEdited("cwd"));
+/**
+ * Fill the sheet's host, Python and folder from the deck's `kernel` key, over the remembered
+ * values, except fields the user changed since the key last changed; notes it in the sheet.
+ */
+function fillFromDeck() {
+  const ask = documentKernel.kernelKey(),
+    key = JSON.stringify(ask);
+  if (key !== askedKey) edited.clear();
+  askedKey = key;
+  const fields = { host: ask.host, python: ask.python, cwd: ask.folder };
+  for (const [id, value] of Object.entries(fields)) {
+    if (value === undefined || edited.has(id)) continue;
+    if (id === "host" && ![...$("host").options].some((o) => o.value === value))
+      $("host").add(new Option(value, value)); // a host the SSH config does not list
+    /** @type {HTMLInputElement} */ ($(id)).value = value;
+  }
+  $("from-deck").hidden = !Object.keys(ask).length;
+  showFolder();
+}
+
+/** Connect again with the folder the deck asks for, so the running kernel follows it. */
+export function reconnectInDeckFolder() {
+  $("cwd").value = documentKernel.kernelKey().folder;
+  edited.add("cwd"); // the folder is set: the fill must not put another one back
+  connectFromSheet();
 }
 
 /**
@@ -441,6 +519,7 @@ export function setSheet(open) {
  * open (it reopens by itself).
  */
 export function connectFromSheet() {
+  fillFromDeck();
   const host = $("host").value,
     python = $("python").value,
     session = $("session").value || "default",

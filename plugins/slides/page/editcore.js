@@ -19,7 +19,7 @@ import {
   shape,
   wire,
 } from "./slides.js";
-import { PIECES, itemId } from "./deck.js";
+import { GAUGES_OVERLAY, PIECES, itemId } from "./deck.js";
 import * as E from "./edit.js";
 import { tableGrid } from "./tablegrid.js";
 import { host } from "./host.js";
@@ -67,6 +67,7 @@ export const DEFAULT = {
   cell: { x: 10, y: 30, w: 50, h: 35 },
   output: { x: 62, y: 30, w: 30, h: 35 },
   gauges: { x: 30, y: 75, w: 40, h: 20 },
+  overlay: { x: 3, y: 92, w: 40, h: 6 }, // the deck's gauges overlay, a slim band along the bottom
   media: { x: 20, y: 25, w: 40, h: 45 },
   terminal: { x: 10, y: 55, w: 80, h: 35 },
   table: { x: 10, y: 30, w: 80, h: 40 },
@@ -268,6 +269,9 @@ export function select(k) {
   stage.querySelector(".multi")?.remove();
   stage.querySelectorAll(".pt").forEach((e) => e.remove());
   sel = [].concat(k ?? []).filter(slotOf);
+  // the gauges overlay is a deck key, not a slide item: it is selected alone, so the commands that
+  // act on several items (group, arrange, copy, duplicate) never meet it
+  if (sel.length > 1) sel = sel.filter((x) => x !== GAUGES_OVERLAY);
   sel.forEach((x) => slotOf(x).classList.add("sel"));
   stage.classList.toggle("msel", sel.length > 1);
   if (sel.length > 1) {
@@ -1055,9 +1059,14 @@ export const deleteSelection = () => {
     app.edit((t) => hide.reduce((t, p) => E.setTemplate(t, layout, p, "hidden"), t));
     return;
   }
-  const ks = sel.filter((k) => !k.startsWith("box:")); // a layout box has nothing to delete
+  // a layout box has nothing to delete; the gauges overlay is removed with its deck key
+  const ks = sel.filter((k) => !k.startsWith("box:") && k !== GAUGES_OVERLAY),
+    overlay = sel.includes(GAUGES_OVERLAY);
   select(null);
-  app.edit((t) => ks.reduce((t, k) => E.deleteItem(t, app.cur(), k), t), true);
+  app.edit((t) => {
+    const rest = ks.reduce((t, k) => E.deleteItem(t, app.cur(), k), t);
+    return overlay ? E.setGauges(rest, null) : rest;
+  }, true);
 };
 // paste item source (with fresh ids, shifted by dx %) and select the new items
 export function paste(src, dx) {

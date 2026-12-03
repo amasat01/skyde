@@ -5,8 +5,10 @@
 // panel target/mode, the `gradientStops`, picker `hsv`.
 import { drawOpacity, preview, shape } from "./slides.js";
 import {
+  GAUGES_OVERLAY,
   REGIONS,
   TEXT_PIECES,
+  gaugesOf,
   layoutKey,
   opacityOf,
   sectionsOf,
@@ -548,9 +550,14 @@ export function fmtSync() {
   if (!on) return colourPanel(false);
   $("fmt-text").hidden = !(editArea || bs.length || tp.length);
   $("fmt-shape").hidden = !sh.length;
-  $("fmt-opacity").hidden = !sel.length || tpl;
+  // the gauges overlay is a deck key: it has a rectangle and a look, no opacity, order or turn
+  const overlay = sel.includes(GAUGES_OVERLAY);
+  $("fmt-gauges").hidden = !(overlay && sel.length === 1);
+  if (!$("fmt-gauges").hidden) gaugesSync();
+  $("fmt-opacity").hidden = !sel.length || tpl || overlay;
   $("fmt-pos").hidden = !sel.length;
-  $("fmt-arr").hidden = !sel.length || tpl;
+  $("fmt-pos-r").parentElement.hidden = overlay;
+  $("fmt-arr").hidden = !sel.length || tpl || overlay;
   $("fmt-cellb").hidden = !cellKeys().length;
   $("fmt-codesize").hidden = !cellKeys().length;
   if (cellKeys().length) codeSizeSync(slotOf(cellKeys()[0]));
@@ -596,6 +603,15 @@ export function fmtSync() {
     $("fmt-fill").hidden = /^(line|arrow|connector)$/.test(o.kind);
   }
 }
+// Show the style and dial size the deck's `gauges` key holds, leaving a field being typed in alone
+function gaugesSync() {
+  const { style, size } = gaugesOf(app.deck().meta.gauges);
+  $("fmt-gauges-style").value = style;
+  if ($("fmt-gauges-size") !== document.activeElement)
+    $("fmt-gauges-size").value = String(size ?? "");
+}
+/** Set the gauges overlay's `style` or `size` (null: the style's own) in the deck's key. */
+export const setGaugesLook = (change) => app.edit((t) => E.setGauges(t, change));
 // Show the code size of cell slot `slot`: its own `code-size` when it has one, else "Default" with
 // the size the code is drawn at
 function codeSizeSync(slot) {

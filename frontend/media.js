@@ -7,6 +7,12 @@ import { authorised } from "./net.js";
 const files = new Map(),
   slots = new Set();
 let seen = false;
+// Files whose mtime is at or below this are ignored (see `clear`); -Infinity until a clear.
+let cleared = -Infinity;
+// True from a clear made before the host listed its folder until its next `hello`.
+let pending = false;
+// Whether a `hello` listed the folder on this page.
+let listed = false;
 // glob (`*` and `?` only) to an anchored RegExp; other regex characters are escaped first
 const re = (g) =>
   new RegExp(
@@ -21,7 +27,8 @@ const re = (g) =>
 function newest(glob) {
   const r = re(glob);
   let best;
-  for (const f of files.values()) if (r.test(f.name) && (!best || f.mtime >= best.mtime)) best = f;
+  for (const f of files.values())
+    if (f.mtime > cleared && r.test(f.name) && (!best || f.mtime >= best.mtime)) best = f;
   return best;
 }
 // show the newest matching file in the slot, appending the page token to the file URL (same-origin
@@ -29,7 +36,7 @@ function newest(glob) {
 function draw(slot) {
   const f = newest(slot.dataset.media || "*"),
     cur = slot.querySelector("img, video");
-  if (!f) return;
+  if (!f) return cur?.remove();
   const url = authorised(f.url);
   if (cur?.dataset.url === url) return;
   const el = Object.assign(document.createElement(f.kind === "video" ? "video" : "img"), {
@@ -57,6 +64,26 @@ export function fill(slot, glob, saved = []) {
   draw(slot);
   return { file: () => newest(glob) ?? null };
 }
+/**
+ * Empty every slot and ignore the files the host lists now (and any it listed before), so a
+ * reconnect, which lists the whole outputs folder again, does not bring them back; only a file with
+ * a newer mtime (the host's own clock) shows again. The files stay on the host. A clear made before
+ * any `hello` has no listing to cut at: it stays pending and the next `hello` sets the cut-off to
+ * the newest file it lists (nothing can create a file while disconnected). `through` applies a
+ * cut-off an owner kept instead: a seconds mtime, "pending", or null for none.
+ */
+export function clear(through) {
+  if (through === undefined || through === "pending") {
+    cleared = Math.max(cleared, ...[...files.values()].map((f) => f.mtime));
+    pending = !listed;
+  } else {
+    cleared = through ?? -Infinity;
+  }
+  redraw();
+}
+/** The cut-off `clear` keeps for the owner to save: a seconds mtime, "pending", or null. */
+export const clearedThrough = () =>
+  pending ? "pending" : Number.isFinite(cleared) ? cleared : null;
 /** A `media` event, or the `hello.media` list. */
 export function add(ev) {
   files.set(ev.name, ev);
@@ -66,8 +93,10 @@ export function add(ev) {
 /** The `hello.media` list sent when the host connects: every file already in the outputs dir. */
 export function hello(list) {
   if (Array.isArray(list)) {
-    seen = true;
+    seen = listed = true;
     for (const f of list) files.set(f.name, f);
+    if (pending) cleared = Math.max(cleared, ...list.map((f) => f.mtime));
+    pending = false;
     redraw();
   }
 }

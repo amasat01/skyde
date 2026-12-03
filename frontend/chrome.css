@@ -418,6 +418,23 @@ html.app-title #qat {
 #pill #status {
   color: var(--chrome-muted);
 }
+#pill #pill-cwd {
+  color: var(--chrome-muted);
+}
+#pill[data-warn] #pill-cwd {
+  color: var(--err);
+  font-weight: 600;
+}
+#from-deck {
+  margin: 0;
+  color: var(--chrome-muted);
+  font-size: var(--fs-small);
+}
+#cwd-warn {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--err);
+}
 #pill .caret {
   color: var(--chrome-muted);
   font-size: var(--fs-tiny);

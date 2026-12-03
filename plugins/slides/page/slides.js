@@ -5,7 +5,15 @@
 // share and export. Imported by docio, editor, export, format, main, nav, present, presenter and
 // share. All text is sanitised (host.ui.sanitize). No S state.
 import MarkdownIt from "./vendor/markdown-it.js";
-import { itemId, layoutKey, offstage, opacityOf, parseAttrs, place } from "./deck.js";
+import {
+  GAUGES_OVERLAY,
+  itemId,
+  layoutKey,
+  offstage,
+  opacityOf,
+  parseAttrs,
+  place,
+} from "./deck.js";
 import { mediaUrl, mountMedia, setControl } from "./deckdoc.js";
 import { getTheme, layoutLook, logoScale, themeAsset, themeLogo } from "./theme.js";
 import * as embed from "./embed.js";
@@ -429,6 +437,17 @@ export function boxSlot(role) {
   }
   addHandles(s);
   addGrip(s);
+  return s;
+}
+/**
+ * The Edit-mode slot over the deck's gauges overlay (the `gauges:` key): a box slot whose key is
+ * GAUGES_OVERLAY, so the editor selects, moves and resizes it with the same handles.
+ */
+export function overlaySlot() {
+  const s = boxSlot("gauges");
+  s.classList.add("overlay");
+  s.item = { type: "overlay", opts: {} };
+  s.dataset.iid = GAUGES_OVERLAY;
   return s;
 }
 // The block node (text, shape, icon, picture) is built once per block id and reused when the slide
@@ -1079,10 +1098,16 @@ export function mount(s, cells, blocks, style = "exhibit") {
     // parseFloat(c.el.dataset.timeout) and sends it with `execute`; cell.js shows it in the
     // "Stopped after N s" status. Empty string = no limit.
     c.el.dataset.timeout = slot.item.opts.timeout || "";
+    // `:run: never` shows the "Not run live" label and hides the cell's run button (CSS)
+    c.el.dataset.run = slot.item.opts.run || "";
     c.home();
     slot.append(c.el);
   }
-  for (const slot of by("output")) cells.get(slot.dataset.output).placeOut(slot);
+  for (const slot of by("output")) {
+    const c = cells.get(slot.dataset.output);
+    c.placeOut(slot);
+    slot.toggleAttribute("data-never", c.el.dataset.run === "never"); // hides its run button
+  }
   for (const slot of by("block")) slot.append(blocks.get(slot.dataset.block));
   for (const slot of by("gauges")) host.outputs.mount(slot, { kind: "gauges" });
   for (const slot of by("media")) mountMedia(slot, slot.dataset.media);

@@ -1,6 +1,6 @@
 """Media blocks: the newest matching image or video, persistence and insertion."""
 
-from helpers import VIEW, settle, tab, until
+from helpers import VIEW, connect, settle, tab, until
 
 DECK = """---
 title: x
@@ -140,3 +140,83 @@ def test_a_cells_border_can_be_a_hex_colour(open_deck):
         "getComputedStyle(document.querySelector('.slot[data-for=c]')).getPropertyValue('--cbd')"
     )
     assert got.strip().lower() == "#52a8e4"
+
+
+CLEAR_DECK = DECK.replace("print(1)", "stream").replace("# Two", "# Two\n", 1)
+
+
+def hello_with(*files):
+    return {"ev": "hello", "state": {}, "pending": [], "media": list(files)}
+
+
+def cleared_page(open_deck, rig, **kw):
+    """A page showing a video in its media slot and a cell with output, then Clear all outputs."""
+    p = open_page(open_deck, CLEAR_DECK, **kw)
+    connect(p)
+    slide(p, 2)
+    p.host_event(media_event("fig3.png", 3, "video"))
+    p.wait_for_selector(".slot[data-media] video")
+    p.click(".cell[data-cell=c] .cm-content")
+    p.keyboard.press("ControlOrMeta+Enter")
+    p.wait_for_selector(".cell[data-cell=c][data-status=ok]")
+    tab(p, "code")
+    p.click("[data-command='slides.clear-all']")
+    return p
+
+
+def test_clear_all_outputs_empties_cells_media_slots_and_the_status_strip(open_deck, rig):
+    p = cleared_page(open_deck, rig)
+    p.wait_for_function("!document.querySelector('.slot[data-media] video')")
+    assert p.inner_text(".cell[data-cell=c] .out") == ""
+    assert p.get_attribute(".cell[data-cell=c]", "data-status") == "idle"
+    assert p.inner_text(".cell[data-cell=c] .status") == ""
+    assert p.inner_text(".cell[data-cell=c] .count") == "[ ]"
+
+
+def test_the_outputs_sidecar_after_clear_all_holds_no_cell_and_no_media_entry(open_deck, rig):
+    p = cleared_page(open_deck, rig)
+    p.wait_for_function("!document.querySelector('.slot[data-media] video')")
+    p.keyboard.press("ControlOrMeta+s")
+    outputs = until(lambda: rig.saved)[-1]["outputs"]
+    assert not [k for k in outputs if k != "media-cleared-through"], outputs
+    assert outputs["media-cleared-through"] == 3
+
+
+def test_a_reopened_deck_shows_no_cleared_media_even_when_the_host_lists_the_old_file(
+    open_deck, rig
+):
+    p = cleared_page(open_deck, rig)
+    p.wait_for_function("!document.querySelector('.slot[data-media] video')")
+    p.keyboard.press("ControlOrMeta+s")
+    outputs = until(lambda: rig.saved)[-1]["outputs"]
+    q = open_page(open_deck, CLEAR_DECK, outputs=outputs)
+    slide(q, 2)
+    q.host_event(hello_with(media_event("fig3.png", 3, "video")))  # the rescan on connect
+    settle(q)
+    assert q.locator(".slot[data-media] video").count() == 0
+    q.host_event(media_event("fig4.png", 4, "video"))  # a file made after the clear shows again
+    q.wait_for_selector(".slot[data-media] video")
+
+
+def test_clear_output_of_one_cell_also_resets_its_status_strip(open_deck, rig):
+    p = open_page(open_deck, CLEAR_DECK)
+    connect(p)
+    slide(p, 2)
+    p.click(".cell[data-cell=c] .cm-content")
+    p.keyboard.press("ControlOrMeta+Enter")
+    p.wait_for_selector(".cell[data-cell=c][data-status=ok]")
+    p.click(".cell[data-cell=c] .clear")
+    assert p.get_attribute(".cell[data-cell=c]", "data-status") == "idle"
+    assert p.inner_text(".cell[data-cell=c] .count") == "[ ]"
+
+
+def test_clear_all_writes_nothing_by_itself_and_the_next_save_writes_the_cold_outputs(
+    open_deck, rig
+):
+    p = cleared_page(open_deck, rig)
+    p.wait_for_function("!document.querySelector('.slot[data-media] video')")
+    settle(p)
+    assert rig.saved == []  # a run's outputs wait for a save the same way
+    p.keyboard.press("ControlOrMeta+s")  # no other edit: the outputs are written regardless
+    saved = until(lambda: rig.saved)[-1]
+    assert saved["outputs"] == {"media-cleared-through": 3}

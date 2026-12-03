@@ -32,6 +32,10 @@ import { askText } from "./insert.js";
 // The deck's kernel media: each media slot is the host's media item; the outputs sidecar keeps the
 // file each glob showed under `media:<glob>`, so that a deck opened offline still shows it.
 const MEDIA_KEY = "media:";
+// The sidecar key of the media cut-off Clear all keeps: the newest media mtime (seconds, the
+// host's clock) it emptied, or "pending" until the host has listed its files. Files at or below it
+// stay hidden when the deck is opened again.
+const CLEARED_KEY = "media-cleared-through";
 /** glob -> the host's media item showing it (its `file()` is what the sidecar keeps). */
 const mediaShown = new Map();
 /** glob -> the files the sidecar kept for it, read when the deck is built. */
@@ -43,14 +47,25 @@ export function mountMedia(slot, glob) {
   mediaShown.set(glob, host.outputs.mount(slot, { kind: "media", glob, saved }));
 }
 
-/** The sidecar entries of the deck's media: `media:<glob>` -> [the file that glob shows]. */
-const persistMedia = () =>
-  Object.fromEntries(
-    [...mediaShown]
+/** Empty every media slot and keep the cut-off for the next save (Clear all outputs). */
+export function clearMedia() {
+  host.outputs.clearMedia();
+}
+
+/**
+ * The sidecar entries of the deck's media: `media:<glob>` -> [the file that glob shows], and the
+ * Clear all cut-off when there is one.
+ */
+const persistMedia = () => {
+  const through = host.outputs.mediaClearedThrough();
+  return Object.fromEntries([
+    ...[...mediaShown]
       .map(([glob, item]) => [glob, item.file()])
       .filter(([, file]) => file)
       .map(([glob, file]) => [MEDIA_KEY + glob, [file]]),
-  );
+    ...(through === null ? [] : [[CLEARED_KEY, through]]),
+  ]);
+};
 
 /** The URL of the media file `path` (relative to the open deck's folder, not encoded). */
 export const mediaUrl = (path) =>
@@ -267,6 +282,7 @@ function buildDeck(text, outputs) {
       .filter(([key]) => key.startsWith(MEDIA_KEY))
       .map(([key, files]) => [key.slice(MEDIA_KEY.length), files]),
   );
+  host.outputs.clearMedia(outputs?.[CLEARED_KEY] ?? null);
   sync(D.deck);
   for (const [id, events] of Object.entries(outputs || {}))
     if (cells.has(id) && events.length) cells.get(id).restore(events);

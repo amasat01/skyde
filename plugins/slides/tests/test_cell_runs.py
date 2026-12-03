@@ -439,3 +439,123 @@ def test_plots_default_sends_no_setup(open_deck):
     connect(q)
     roundtrip(q)  # a setup op would have been sent before this one
     assert q.sent("setup") == []
+
+
+NEVER_DECK = """# One
+```{code-cell} python
+:id: n
+:run: never
+:x: 5
+:y: 10
+:w: 40
+:h: 30
+print("shown only")
+```
+```{output} n
+:x: 50
+:y: 10
+:w: 40
+:h: 30
+```
+```{code-cell} python
+:id: m
+:x: 5
+:y: 50
+:w: 40
+:h: 30
+y = 2
+```
+"""
+NEVER_OUT = [
+    {
+        "ev": "output",
+        "cell": "n",
+        "type": "stream",
+        "content": {"name": "stdout", "text": "saved line\n"},
+        "ts": 1731700000000,
+    }
+]
+
+
+def executed(rig):
+    return [o["cell"] for o in ops(rig, "execute")]
+
+
+def test_a_run_never_cell_has_no_run_button_and_its_run_keys_send_nothing(open_deck, rig):
+    p = open_deck(NEVER_DECK, **VIEW)
+    connect(p)
+    assert p.is_hidden(".cell[data-cell=n] .run") and p.is_visible(".cell[data-cell=m] .run")
+    p.click(".cell[data-cell=n] .cm-content")
+    for keys in ("ControlOrMeta+Enter", "Shift+Enter"):
+        p.keyboard.press(keys)
+    p.click(".cell[data-cell=m] .cm-content")
+    p.keyboard.press("ControlOrMeta+Enter")  # the reference: a cell that runs does send
+    until(lambda: executed(rig) == ["slides.m"])
+    assert p.locator(".cell[data-cell=n][data-status=idle]").count() == 1
+
+
+def test_a_run_never_cell_says_not_run_live_and_a_runnable_cell_does_not(open_deck):
+    p = open_deck(NEVER_DECK, **VIEW)
+    assert p.is_visible(".cell[data-cell=n] .never")
+    assert p.inner_text(".cell[data-cell=n] .never") == "Not run live"
+    assert p.is_hidden(".cell[data-cell=m] .never")
+
+
+def test_a_run_never_cell_shows_its_saved_output_and_still_does_not_run(open_deck, rig):
+    p = open_deck(NEVER_DECK, outputs={"n": NEVER_OUT}, **VIEW)
+    connect(p)
+    p.wait_for_selector(".cell[data-cell=n] .badge:not([hidden])")
+    assert "saved line" in p.inner_text(".slot[data-output=n]")
+    assert not p.is_visible(".slot[data-output=n] > .runb")
+    assert executed(rig) == []
+
+
+def test_run_this_and_below_passes_over_a_run_never_cell_and_the_menu_does_not_offer_it(
+    open_deck, rig
+):
+    p = open_deck(NEVER_DECK, **VIEW)
+    connect(p)
+    p.click(".slot[data-for=n]", button="right", position={"x": 20, "y": 20})
+    p.wait_for_selector("#menu button:has-text('Clear output')")
+    shown = p.eval_on_selector_all("#menu button", "bs => bs.map((b) => b.textContent)")
+    assert not any(t.startswith("Run") for t in shown), shown
+    p.keyboard.press("Escape")
+    p.click(".slot[data-for=m]", button="right", position={"x": 20, "y": 20})
+    p.wait_for_selector("#menu button:has-text('Run this and below')")
+    assert "Run" in p.eval_on_selector_all("#menu button", "bs => bs.map((b) => b.textContent)")
+
+
+def test_run_this_and_below_from_above_a_run_never_cell_continues_past_it(open_deck, rig):
+    deck = NEVER_DECK.replace(":id: m", ":id: m\n:x: 5").replace(
+        "# One\n", "# One\n```{code-cell} python\n:id: a\n1\n```\n"
+    )
+    p = open_deck(deck, **VIEW)
+    connect(p)
+    p.click(".slot[data-for=a]", button="right", position={"x": 20, "y": 20})
+    p.click("#menu button:has-text('Run this and below')")
+    until(lambda: executed(rig) == ["slides.a", "slides.m"], timeout=8)
+
+
+def test_a_run_never_cell_shows_its_label_and_saved_output_on_stage_without_running(open_deck, rig):
+    p = open_deck(NEVER_DECK, outputs={"n": NEVER_OUT}, **VIEW)
+    connect(p)
+    p.evaluate("window.__skydeTest.present()")
+    p.wait_for_function("document.querySelector('.deck-root').classList.contains('presenting')")
+    p.wait_for_selector(".cell[data-cell=n] .never", state="visible")  # the label shows on stage
+    assert executed(rig) == []
+    assert "saved line" in p.inner_text(".slot[data-output=n]")
+
+
+def test_presenting_offers_no_run_for_a_run_never_cell_or_its_output_box(open_deck, rig):
+    p = open_deck(NEVER_DECK, outputs={"n": NEVER_OUT}, **VIEW)
+    connect(p)
+    p.evaluate("window.__skydeTest.present()")
+    p.wait_for_function("document.querySelector('.deck-root').classList.contains('presenting')")
+    p.hover(".slot[data-output=n]")
+    assert not p.is_visible(".slot[data-output=n] > .runb")
+    for target in (".slot[data-output=n]", ".cell[data-cell=n]"):
+        p.click(target, button="right")
+        labels = p.eval_on_selector_all(".pmenu button", "bs => bs.map((b) => b.textContent)")
+        assert "Clear output" in labels and "Run cell" not in labels, labels
+        p.keyboard.press("Escape")
+    assert executed(rig) == []

@@ -547,7 +547,10 @@ function openMenu(e) {
       cell?.dataset.cell ??
       /** @type {Element} */ (e.target).closest?.("[data-output]")?.dataset.output,
     items = []; // a cell, or its output box
-  if (id) items.push(["Run cell", () => app.runCell(id)]);
+  const never =
+    cell?.dataset.run === "never" ||
+    /** @type {Element} */ (e.target).closest?.("[data-output]")?.hasAttribute("data-never");
+  if (id && !never) items.push(["Run cell", () => app.runCell(id)]);
   items.push(
     ["Run slide", ACTIONS.run[1]],
     ["Stop", ACTIONS.stop[1]],

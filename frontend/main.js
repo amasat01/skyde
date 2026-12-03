@@ -28,6 +28,7 @@ import {
   listPythons,
   onEvent,
   onKernel,
+  reconnectInDeckFolder,
   restartKernel,
   runCode,
   sendPlots,
@@ -138,6 +139,7 @@ function wireModules() {
     $("cwd").value = store.get("cwd:" + $("host").value);
     dirs.hidden = true;
   };
+  $("cwd-fix").onclick = reconnectInDeckFolder;
   $("browse").onclick = () => listDir($("cwd").value.trim() || ($("host").value ? "~" : ""));
 }
 

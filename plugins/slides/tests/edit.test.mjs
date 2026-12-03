@@ -719,3 +719,19 @@ test("a11y: contrast maths, images without alt, literal contrast, reading order"
     ["b", "c1"],
   );
 });
+
+test("setGauges rewrites only the gauges key and leaves out the default style", () => {
+  const text = "---\ntitle: Talk\ngauges: 1 2 3 4 style=full size=40\n---\n# One\n";
+  const moved = E.setGauges(text, { rect: { x: 5, y: 6, w: 7, h: 8 } });
+  assert.equal(moved, "---\ntitle: Talk\ngauges: 5 6 7 8 style=full size=40\n---\n# One\n");
+  assert.equal(
+    E.setGauges(moved, { style: "strip", size: null }),
+    "---\ntitle: Talk\ngauges: 5 6 7 8\n---\n# One\n",
+  );
+  assert.equal(E.setGauges(moved, null), "---\ntitle: Talk\n---\n# One\n");
+  assert.equal(
+    E.setGauges("# One\n", { rect: { x: 3, y: 92, w: 40, h: 6 } }),
+    "---\ngauges: 3 92 40 6\n---\n# One\n",
+  );
+  assert.throws(() => E.setGauges("# One\n", { style: "full" }), /needs a rectangle/);
+});

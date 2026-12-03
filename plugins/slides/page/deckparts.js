@@ -325,6 +325,20 @@ const PARTS = `
       </button></span
     ><span id="fmt-codesize" class="grp" role="group" aria-label="Code size" hidden
       ><select id="fmt-code-size" title="Code size of the selected cells (px)"></select></span
+    ><span id="fmt-gauges" class="grp" role="group" aria-label="Gauges overlay" hidden
+      ><select id="fmt-gauges-style" title="Look of the gauges overlay" aria-label="Gauges style">
+        <option value="strip">Strip</option>
+        <option value="compact">Compact</option>
+        <option value="full">Full</option></select
+      ><label class="pos"
+        >Dial<input
+          id="fmt-gauges-size"
+          type="number"
+          min="1"
+          step="1"
+          placeholder="auto"
+          title="Dial diameter in slide pixels; empty takes the style's own"
+          aria-label="Dial size" /></label></span
     ><span id="fmt-shape" class="grp" role="group" aria-label="Shape" hidden
       ><button type="button" id="fmt-fill" title="Fill">Fill &#9662;</button
       ><button type="button" id="fmt-line" title="Outline">Outline &#9662;</button

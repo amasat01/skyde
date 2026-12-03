@@ -102,6 +102,12 @@
       "icon": "gauge"
     },
     {
+      "id": "slides.insert-gauges-overlay",
+      "label": "Overlay",
+      "icon": "gauge",
+      "title": "Place the gauges over every slide, at a rectangle of the deck's own"
+    },
+    {
       "id": "slides.insert-media",
       "label": "Media",
       "icon": "film"
@@ -417,6 +423,10 @@
             },
             {
               "command": "slides.insert-gauges",
+              "kind": "button"
+            },
+            {
+              "command": "slides.insert-gauges-overlay",
               "kind": "button"
             },
             {

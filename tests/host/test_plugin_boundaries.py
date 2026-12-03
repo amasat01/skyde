@@ -97,6 +97,7 @@ PROBES = {
     "test_mcp_endpoint.py": "the MCP endpoint's page tools, proved with the slides tools",
     "test_open_document.py": "the explicit-claim rule of POST /api/open, proved on the deck kind",
     "test_files_route.py": "opening a file as an explicit kind, proved on slides.deck",
+    "test_app_open.py": "the app's Open names the file kind it asked for, proved on slides.deck",
     "test_open_in_kind_view.py": "a kind's view opened from either Explorer root, on graph",
     "deckapi.py": "the deck calls of the host-level tests, through the generic plugin route",
     "structure.test.mjs": "key handlers and the test hook, found across host and plugin pages",

@@ -351,6 +351,8 @@ function cellShell(id) {
   el.innerHTML =
     `<div class="signal"></div><div class="cell-bar"><span class="count">[ ]</span>` +
     `<span class="status"></span><span class="badge" hidden>Last run</span>` +
+    `<span class="never" title="This cell shows code and is never run from the deck">` +
+    `Not run live</span>` +
     `<span class="ms"></span><span class="spacer"></span>${TOOLS}</div>` +
     `<div class="editor"></div><div class="out"></div>`;
   return el;
@@ -532,12 +534,17 @@ export function createCell({ id, onRun, onStop, lang }) {
     },
     status(s) {
       el.dataset.status = s;
-      q(".status").textContent = s === "timeout" ? `Stopped after ${el.dataset.timeout} s` : s;
+      q(".status").textContent =
+        s === "timeout" ? `Stopped after ${el.dataset.timeout} s` : s === "idle" ? "" : s;
       q(".stop").disabled = s !== "running";
     },
+    /** Empty the outputs and put the status strip (count, status, run time) back to "not run". */
     clear() {
       output.resetLog();
       output.clearDom();
+      q(".count").textContent = "[ ]";
+      q(".ms").classList.remove("on");
+      api.status("idle");
     },
     /** Render and record one `output` event from the host. */
     output(ev) {

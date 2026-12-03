@@ -175,9 +175,17 @@ iframe.web {
 .out.cached {
   opacity: 0.5;
 }
-.badge {
+.badge,
+.never {
   color: var(--muted);
   font-size: var(--fs-small);
+}
+/* `:run: never` (the cell's data-run): the label shows; the deck's CSS drops the run button */
+.never {
+  display: none;
+}
+.cell[data-run="never"] .never {
+  display: inline;
 }
 /* exhibit: no header row; Run is always visible but quiet; the signal line carries state */
 .signal {
@@ -254,6 +262,11 @@ iframe.web {
 .cell[data-style="exhibit"] .badge {
   position: absolute;
   right: 150px;
+  bottom: 10px;
+}
+.cell[data-style="exhibit"] .never {
+  position: absolute;
+  left: 10px;
   bottom: 10px;
 } /* in the bar, never over the cached output */
 /* {control} inputs (slider, dropdown, toggle) */

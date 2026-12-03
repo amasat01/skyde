@@ -11,6 +11,7 @@ import { pageTools } from "./agent.js";
 import { parse } from "./deck.js";
 import {
   bake,
+  clearMedia,
   deckDocument,
   edit,
   incFiles,
@@ -223,14 +224,20 @@ function wireDeck() {
   wirePresent();
   initZoom();
   // each cell on its own: Map.forEach would pass the cell's id as `run`'s `advance`
-  // a cell with `:run: never` only shows code (its run would fail, and an error stops the queue)
-  // in the deck's order: `cells` keeps a cell added by an edit after the older ones
+  // in the deck's order: `cells` keeps a cell added by an edit after the older ones; run() itself
+  // leaves out a cell with `:run: never`
+  const runEvery = () => D.deck?.cells.forEach((spec) => run(cells.get(spec.id)));
+  // every Run all route (ribbon, Kernel view, Restart and run all) ends here, so the deck key
+  // `run_all: confirm` guards them all with one question
   const runAll = () =>
-    D.deck?.cells.forEach((spec) => {
-      if (spec.opts.run !== "never") run(cells.get(spec.id));
-    });
+    D.deck?.meta.run_all === "confirm"
+      ? host.confirm("Run every cell of this deck?", runEvery)
+      : runEvery();
   host.kernel.onRunAll(runAll); // the Kernel view's Run all
-  const clearAll = () => cells.forEach((c) => c.clear());
+  const clearAll = () => {
+    cells.forEach((c) => c.clear());
+    clearMedia();
+  };
   host.kernel.onClearAll(clearAll); // and its Clear all outputs
   const commands = deckCommands({
     presenter: openPresenter,

@@ -800,6 +800,15 @@ function hostFor(record) {
     },
     outputs: {
       /**
+       * Empty every media item and ignore the media files the host lists now (the files stay on the
+       * host; only a newer one shows again). With a number, "pending" or null it applies a kept
+       * cut-off instead (media.js `clear`).
+       * @param {number | "pending" | null} [through]
+       */
+      clearMedia: (through) => media.clear(through),
+      /** The cut-off to keep with the deck: a seconds mtime, "pending", or null (media.js). */
+      mediaClearedThrough: () => media.clearedThrough(),
+      /**
        * Show `item` in `box`: the cell `{id, code?, lang?}` (no `kind`, or "cell": editor, Run
        * button, outputs; its Run button runs it on the kernel; answers the cell), else the host
        * renderer of `item.kind` (outputs.js: a "media" item answers `{file()}`, the file it shows);
@@ -1041,6 +1050,22 @@ const claimedBy = (path, by) => claim(path, by)?.record;
 
 /** The id of the plugin that claims `path` as the Explorer opens it, or null. */
 export const claimantId = (path) => claimedBy(path)?.manifest.id ?? null;
+
+/**
+ * The file kind `<plugin>.<kind>` named `kind` whose glob matches `path`, or null. For an open
+ * that already knows what the file is: the app's Open… asked for a deck, so a kind that opens
+ * only when named (`claim: "explicit"`) is named.
+ */
+export function namedKind(path, kind) {
+  const name = path.split("/").pop();
+  for (const record of plugins.values()) {
+    const file = (record.manifest.files ?? []).find(
+      (f) => f.kind === kind && matches(f.glob, name),
+    );
+    if (file) return `${record.manifest.id}.${kind}`;
+  }
+  return null;
+}
 
 /** The display name of plugin `id`. */
 export const pluginName = (id) => plugins.get(id)?.manifest.name;

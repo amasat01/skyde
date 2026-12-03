@@ -18,6 +18,8 @@
  *   "fmt-op": HTMLInputElement;
  *   "fmt-op-range": HTMLInputElement;
  *   "fmt-code-size": HTMLSelectElement;
+ *   "fmt-gauges-size": HTMLInputElement;
+ *   "fmt-gauges-style": HTMLSelectElement;
  *   "fmt-size": HTMLInputElement;
  *   "fmt-size-default": HTMLButtonElement;
  *   "fmt-w": HTMLSelectElement;

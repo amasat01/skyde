@@ -80,6 +80,31 @@ def test_run_all_with_a_deck_open_is_the_decks_own_command(open_deck, rig):
     until(lambda: any(op["op"] == "execute" for op in rig.ops))
 
 
+def test_run_all_asks_first_only_in_a_deck_whose_run_all_key_says_confirm(open_deck, rig):
+    page = open_edit(open_deck, "---\nrun_all: confirm\n---\n" + DECK)
+    page.evaluate("window.__answerAsksMyself = true")  # the rig would answer yes itself
+    page.click(VIEW_ICON)
+    connect(page)
+    page.wait_for_selector("#kv-run-all:enabled")
+    page.click("#kv-run-all")
+    page.click("dialog.ptrust [data-ask=no]")
+    assert not any(op["op"] == "execute" for op in rig.ops)
+    page.click("#kv-run-all")
+    page.click("dialog.ptrust [data-ask=yes]")
+    until(lambda: any(op["op"] == "execute" for op in rig.ops))
+
+
+def test_run_all_runs_at_once_in_a_deck_without_the_run_all_key(open_deck, rig):
+    page = open_edit(open_deck, DECK)
+    page.evaluate("window.__answerAsksMyself = true")  # a question would stay unanswered
+    page.click(VIEW_ICON)
+    connect(page)
+    page.wait_for_selector("#kv-run-all:enabled")
+    page.click("#kv-run-all")
+    until(lambda: any(op["op"] == "execute" for op in rig.ops))
+    assert not page.query_selector("dialog.ptrust")
+
+
 def test_restart_and_run_all_runs_the_deck_only_after_the_restarted_kernel_is_ready(open_deck, rig):
     page = open_edit(open_deck, DECK)
     connect(page)

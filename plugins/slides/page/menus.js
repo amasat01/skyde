@@ -92,6 +92,13 @@ const slideMd = (i) => {
 function itemItems() {
   const a = (label, run, o) => ({ label, run, ...o }),
     cellIds = cellKeys(),
+    never = new Set(
+      app
+        .deck()
+        .cells.filter((c) => c.opts.run === "never")
+        .map((c) => c.id),
+    ),
+    runnable = cellIds.filter((k) => !never.has(k)),
     outputKeys = sel.filter((k) => slotOf(k).dataset.output !== undefined);
   return [
     a("Cut", cut, { key: MOD + "X" }),
@@ -128,8 +135,10 @@ function itemItems() {
     ...(cellIds.length
       ? [
           "-",
-          a("Run", () => cellIds.forEach((k) => app.runCell(k))),
-          a("Run this and below", () => app.runFrom(cellIds[0])),
+          ...(runnable.length ? [a("Run", () => runnable.forEach((k) => app.runCell(k)))] : []),
+          ...(runnable.includes(cellIds[0])
+            ? [a("Run this and below", () => app.runFrom(cellIds[0]))]
+            : []),
           a("Clear output", () => cellIds.forEach((k) => app.clearCell(k))),
           showItem(),
           { label: "Cell style", sub: cellStyleItems() },
