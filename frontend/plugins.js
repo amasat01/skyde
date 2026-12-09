@@ -1007,6 +1007,29 @@ function hostFor(record) {
       addEventListener("afterprint", () => root.remove(), { once: true });
       window.print();
     },
+    /**
+     * In the app window, the app draws the pages of a self-contained `document` as the screen
+     * does (native/crates/app, `/api/app/stills`; the request's keys are listed there): a PDF
+     * saved where the user picks, or PNG pictures. Null outside the app, where `print` and the
+     * page's own pictures are the way. Resolves to the reply: `{path}`, `{cancelled}` or
+     * `{pngs}` (base64); a failure throws.
+     */
+    stills:
+      window.skydeAppWindow === true
+        ? async (request) => {
+            const reply = await api("/api/app/stills", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(request),
+            });
+            if (!reply.ok) throw new Error(await reply.text());
+            const answer = await reply.json();
+            if (answer.error) throw new Error(answer.error);
+            if (answer.path)
+              window.dispatchEvent(new CustomEvent("skyde-saved", { detail: answer }));
+            return answer;
+          }
+        : null,
   };
 }
 

@@ -26,15 +26,14 @@ mod migrate;
 mod pagelog;
 #[cfg(target_os = "macos")]
 mod panel;
-mod paper;
+#[cfg(target_os = "macos")]
+mod saving;
 #[cfg(target_os = "macos")]
 #[allow(
     unsafe_code,
-    reason = "the print operation is AppKit: each call is an unsafe FFI call"
+    reason = "the web view is WebKit: each call is an unsafe FFI call"
 )]
-mod print;
-#[cfg(target_os = "macos")]
-mod saving;
+mod stills;
 #[cfg(target_os = "macos")]
 mod titlebar;
 mod window;

@@ -20,21 +20,29 @@ skyde-graph-service.workspace = true
 skyde-slides-service.workspace = true
 skyde-web.workspace = true
 axum.workspace = true
+base64.workspace = true
 serde_json.workspace = true
 tauri = { version = "2", features = [] }
 tokio.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
-objc2-app-kit = { version = "0.3", features = ["NSPrintOperation", "NSPrintInfo", "NSView", "NSWindow", "NSResponder", "NSSavePanel", "NSOpenPanel", "NSPanel", "NSApplication", "NSWorkspace", "NSImage", "NSFontManager"] }
-objc2-foundation = { version = "0.3", features = ["NSURL", "NSString", "NSDictionary", "NSGeometry", "NSUserDefaults", "NSArray", "NSData"] }
-objc2-web-kit = { version = "0.3", features = ["WKPreferences", "WKWebView", "WKWebViewConfiguration"] }
+objc2-app-kit = { version = "0.3", features = ["NSView", "NSWindow", "NSResponder", "NSSavePanel", "NSOpenPanel", "NSPanel", "NSApplication", "NSWorkspace", "NSImage", "NSFontManager", "NSBitmapImageRep", "NSGraphics", "NSGraphicsContext", "NSColorSpace", "NSColor", "NSPDFImageRep"] }
+objc2-foundation = { version = "0.3", features = ["NSURL", "NSString", "NSDictionary", "NSGeometry", "NSUserDefaults", "NSArray", "NSData", "NSError", "NSObject", "NSValue"] }
+objc2-core-foundation = "0.3"
+objc2-pdf-kit = { version = "0.3", features = ["PDFDocument", "PDFPage"] }
+objc2-web-kit = { version = "0.3", features = ["WKWebView", "WKWebViewConfiguration", "WKPDFConfiguration", "WKSnapshotConfiguration", "WKNavigationDelegate", "WKNavigation", "WKContentWorld", "block2"] }
+block2 = "0.6"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [lints]
 workspace = true
+
+[[test]]
+name = "stills"
+harness = false
 
 [dev-dependencies]
 tempfile = "3"

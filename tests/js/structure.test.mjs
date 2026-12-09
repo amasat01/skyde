@@ -26,9 +26,13 @@ test("one key router: one keydown listener, in keys.js; the Deck's keyup that en
   assert.deepEqual(hits, ["frontend/keys.js down", "plugins/slides/page/deckkeys.js up"]);
 });
 
-test("no window globals for cross-module calls (only the __skydeTest hook)", () => {
+test("no window globals for cross-module calls (only hooks an outside caller uses)", () => {
   const hits = sources.flatMap(([f, s]) =>
     (s.match(/window\.(skyde\w+|__skyde\w+)\s*=(?!=)/g) || []).map((m) => `${f}:${m}`),
   );
-  assert.deepEqual(hits, ["plugins/slides/page/index.js:window.__skydeTest ="]);
+  // the end-to-end tests' hook, and the one the app calls in the stills document it draws
+  assert.deepEqual(hits, [
+    "plugins/slides/page/export.js:window.skydeStills =",
+    "plugins/slides/page/index.js:window.__skydeTest =",
+  ]);
 });

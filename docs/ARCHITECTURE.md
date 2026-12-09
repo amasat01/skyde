@@ -129,7 +129,7 @@ wires them.
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | `main.rs`                                               | The command line (`skyde-host --help`), wiring the parts, the `run-check` sub-command          |
 | `window.rs`, `menu.rs`, `titlebar.rs`                   | The Tauri window on the host's loopback URL, the menu bar, the title bar in the page's top row |
-| `print.rs`, `paper.rs`, `saving.rs`                     | The native PDF export, the paper size the document's print style states, the save panel     |
+| `stills.rs`, `saving.rs`                                | The exported pages drawn as the screen does (PDF and pictures), the save panel              |
 
 `remote/skyde_agent.py` is embedded in the host and copied to the kernel host on connect (metrics and media
 announcements). `tools/deck.mjs` edits a deck from a script with the same parser and edit functions as the page;

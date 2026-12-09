@@ -429,12 +429,28 @@ function handoutPages(a) {
   });
 }
 
-// PDF: build the pages in a .deck-print sheet and print it through the host, which shows only it
-// while printing. With `handout` each slide's notes go below it.
+// the height a handout sheet adds below the slide for its notes (deck-modes.css .handout-notes)
+const HANDOUT_NOTES_PX = 400;
+
+// PDF: in the app, the app draws each page as the screen does into the PDF (host.stills); in a
+// browser the pages go in a .deck-print sheet that the host prints alone. With `handout` each
+// slide's notes go below it.
 async function pdf(a, handout = false) {
+  const sheets = [...(await finishedPages(a, handout)).children],
+    { w, h } = D.stageSize;
+  if (host.stills) {
+    await host.stills({
+      document: await stillDocument(sheets),
+      width: w,
+      height: handout ? h + HANDOUT_NOTES_PX : h,
+      count: sheets.length,
+      form: "pdf",
+      name: `${deckName()}${handout ? "-handout" : ""}.pdf`,
+    });
+    return;
+  }
   const sheet = Object.assign(document.createElement("div"), { className: "deck-print" });
-  sheet.append(...(handout ? handoutPages(a) : pages(a)));
-  await embed.stillsReady();
+  sheet.append(...sheets);
   host.print(sheet);
 }
 
@@ -449,8 +465,8 @@ const dataUri = async (url) => {
 };
 
 // every CSS rule of the page as text, with web fonts inlined as data: URIs unless that would exceed
-// FONT_LIMIT
-async function styles() {
+// `fontLimit` characters (then the export uses system fonts)
+async function styles(fontLimit = FONT_LIMIT) {
   const rules = [],
     faces = [];
   for (const ss of document.styleSheets) {
@@ -479,25 +495,99 @@ async function styles() {
     }
     inlined.push(css);
   }
-  return [...rules, ...(size <= FONT_LIMIT ? inlined : [])].join("\n");
+  return [...rules, ...(size <= fontLimit ? inlined : [])].join("\n");
 }
 
-// the pages in one holder, their images inlined as data: URIs so they need no network
-async function inlinedPages(a) {
-  const holder = document.createElement("div");
-  holder.append(...pages(a));
-  await embed.stillsReady();
+/**
+ * The pages as they leave the page (PDF, pictures, HTML), in one detached holder: with `handout`
+ * each slide has its notes below it. They are built in an off-screen holder in the document,
+ * because a diagram is drawn only once its box is attached (rich.js); then every image and every
+ * inline background (a slide's `background`, the template background) becomes a data: URI, so
+ * the pages need no network.
+ */
+async function finishedPages(a, handout = false) {
+  const holder = Object.assign(document.createElement("div"), {
+    style: `position:fixed;left:-99999px;top:0;width:${D.stageSize.w}px`,
+  });
+  // built and attached in one task: the diagrams queued while building find their boxes attached
+  holder.append(...(handout ? handoutPages(a) : pages(a)));
+  document.body.append(holder);
+  try {
+    await diagramsDrawn();
+    await embed.stillsReady();
+  } finally {
+    holder.remove();
+    holder.removeAttribute("style");
+  }
+  const inlined = new Map(); // one read per address: a template background is on every slide
+  const inline = (url) => {
+    if (!inlined.has(url))
+      inlined.set(
+        url,
+        dataUri(url).catch(() => url),
+      );
+    return inlined.get(url);
+  };
   for (const img of /** @type {NodeListOf<HTMLImageElement>} */ (
     holder.querySelectorAll("img[src]")
   ))
-    if (!img.src.startsWith("data:")) img.src = await dataUri(img.src).catch(() => img.src);
+    if (!img.src.startsWith("data:")) img.src = await inline(img.src);
+  for (const el of /** @type {NodeListOf<HTMLElement>} */ (
+    holder.querySelectorAll('[style*="url("]')
+  )) {
+    let style = el.getAttribute("style") ?? "";
+    for (const [, url] of style.matchAll(/url\("([^"]+)"\)/g))
+      if (!url.startsWith("data:")) style = style.replace(url, await inline(url));
+    el.setAttribute("style", style);
+  }
   return holder;
+}
+
+/**
+ * The stills document's own script, run in the app's off-screen view (`/api/app/stills`):
+ * `skydeStills.ready` once the fonts and images are in, `skydeStills.show(i)` leaves page i alone
+ * at the top left with its layout done, ready to be drawn.
+ */
+function stillsScript() {
+  const pages = /** @type {HTMLElement[]} */ ([...document.querySelector(".deck-print").children]);
+  const show = async (/** @type {number} */ i) => {
+    pages.forEach((page, n) => (page.style.display = n === i ? "" : "none"));
+    void document.body.offsetHeight; // lay the page out now: the app draws right after
+  };
+  window.skydeStills = {
+    ready: (async () => {
+      await document.fonts.ready;
+      await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+      await show(0);
+    })(),
+    show,
+  };
+}
+
+/**
+ * A self-contained document of `pages` (finishedPages) for the app's stills route: the export
+ * sheet with every CSS rule of the page (all fonts inlined: the drawing must use the deck's
+ * fonts), the root element's theme tokens and look, and stillsScript.
+ */
+async function stillDocument(pages) {
+  const css = await styles(Infinity),
+    sheet = Object.assign(document.createElement("div"), { className: "deck-print" }),
+    quoted = (v) => v.replaceAll("&", "&amp;").replaceAll('"', "&quot;"),
+    root = [...document.documentElement.attributes]
+      .map(({ name, value }) => `${name}="${quoted(value)}"`)
+      .join(" ");
+  sheet.append(...pages);
+  return (
+    `<!doctype html><html ${root}><head><meta charset="utf-8"><style>${css}\n` +
+    `body{display:block;height:auto;margin:0;padding:0;overflow:hidden}</style></head>` +
+    `<body>${sheet.outerHTML}<script>(${stillsScript})()</script></body></html>`
+  );
 }
 
 // the complete self-contained HTML document: the pages, inlined images, CSS, and a tiny script that
 // scales each page to its width
 async function html(a) {
-  const holder = await inlinedPages(a),
+  const holder = await finishedPages(a),
     css = await styles(),
     title = document.getElementById("file").textContent || "slides",
     rootStyle = document.documentElement.style.cssText.replace(/"/g, "&quot;");
@@ -522,21 +612,40 @@ async function download(a) {
 const PICTURE = { fhd: [1920, 1080], "4k": [3840, 2160] };
 
 /**
- * One PNG per slide at the deck's picture size (`size:`, see PICTURE), as data URLs: the slide as
- * the HTML export has it (inlined CSS, fonts and images), drawn through an <svg> foreignObject by
- * `toPng`. `slides` (1-based numbers; default every slide) narrows it.
+ * One PNG per slide at the deck's picture size (`size:`, see PICTURE), as data URLs. In the app the
+ * app draws each page as the screen does (host.stills); in a browser the page draws it through an
+ * <svg> foreignObject (`toPng`) with the HTML export's inlined CSS, fonts and images. `slides`
+ * (1-based numbers; default every slide) narrows it.
  */
 async function slidePictures(a, { slides = null } = {}) {
-  const holder = await inlinedPages(a),
+  const holder = await finishedPages(a),
     [pw, ph] = PICTURE[sizeOf(parse(a.text()).meta)],
-    // the stylesheet's :root tokens apply to the wrapper that carries the theme's own tokens
-    css = (await styles()).replaceAll(":root", ".frozen"),
+    total = holder.children.length,
+    chosen = /** @type {HTMLElement[]} */ ([...holder.children])
+      .map((page, i) => ({ page, number: i + 1 }))
+      .filter(({ number }) => !slides || slides.includes(number));
+  if (host.stills) {
+    const { w, h } = D.stageSize,
+      { pngs } = await host.stills({
+        document: await stillDocument(chosen.map(({ page }) => page)),
+        width: w,
+        height: h,
+        count: chosen.length,
+        form: "png",
+        pixels: [pw, ph],
+      });
+    return chosen.map(({ number }, i) => ({
+      number,
+      total,
+      png: `data:image/png;base64,${pngs[i]}`,
+    }));
+  }
+  // the stylesheet's :root tokens apply to the wrapper that carries the theme's own tokens
+  const css = (await styles()).replaceAll(":root", ".frozen"),
     { w, h } = D.stageSize,
     theme = document.documentElement.style.cssText,
     out = [];
-  const total = holder.children.length; // each page leaves the holder as it is drawn
-  for (const [i, page] of /** @type {HTMLElement[]} */ ([...holder.children]).entries()) {
-    if (slides && !slides.includes(i + 1)) continue;
+  for (const { page, number } of chosen) {
     page.style.width = `${w}px`;
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"),
       object = document.createElementNS("http://www.w3.org/2000/svg", "foreignObject"),
@@ -554,7 +663,7 @@ async function slidePictures(a, { slides = null } = {}) {
     svg.append(object);
     const png = await toPng(svg, pw, ph);
     if (!png) throw new Error("the browser could not draw a slide");
-    out.push({ number: i + 1, total, png });
+    out.push({ number, total, png });
   }
   return out;
 }

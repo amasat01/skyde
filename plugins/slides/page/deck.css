@@ -777,9 +777,16 @@ body.chrome-off #notes-pane {
   border: 3px solid transparent;
   border-radius: 7px;
 }
+/*
+ * The slide's text base, stated here rather than inherited from the app's body: an exported page
+ * drawn outside the body (a slide picture's frame) keeps the same size, line height and spacing.
+ */
 #stage,
 .pv-frame {
   font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: var(--letter-spacing);
 }
 /*
  * Cell tools keep the app's look on every theme: `all: unset` stops a native docs theme's button
@@ -1459,11 +1466,18 @@ body.chrome-off #notes-pane {
  * frame (zoom: the docs are laid out at ~1440 px)
  */
 .slide.nat {
+  --nat-zoom: 1.3333;
   display: block;
   padding: 0;
   gap: 0;
   font-size: 16px;
-  zoom: 1.3333;
+  zoom: var(--nat-zoom);
+}
+/* A framed page (an export, a preview) gives the slide its size in px, which the zoom would
+   enlarge: it gets the size before the zoom, so the zoomed slide fills the page as on the stage. */
+.pv-frame .slide.nat {
+  width: calc(var(--stage-w) / var(--nat-zoom));
+  height: calc(var(--stage-h) / var(--nat-zoom));
 }
 /* The root is the slide's box, and nothing else: the site's own stylesheet sizes it against the
    browser window (`min-height: 100vh`), which would make a percent of it differ from a percent of

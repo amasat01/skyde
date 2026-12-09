@@ -280,6 +280,10 @@ impl<'a> Native<'a> {
                             self.rules += 1;
                         }
                     }
+                    _ if rule["head"]
+                        .as_str()
+                        .and_then(|head| head.strip_prefix("@media"))
+                        .is_some_and(print_only) => {}
                     _ => {
                         let inner_rules = rule["rules"].as_array().map_or(&[][..], Vec::as_slice);
                         let inner = self.emit(inner_rules, base_url).await;
@@ -390,6 +394,17 @@ pub(super) fn source_shorthands(text: &str) -> HashMap<String, HashMap<String, O
     let mut out = HashMap::new();
     walk(&strip_css_comments(text), &mut out);
     out
+}
+
+/// True when the media query list `media` matches only when printing (`print`, `only print`,
+/// `print and (...)`, each query of a list so): a slide is always drawn in the screen look, and
+/// a docs theme's print rules hide or restyle its content (its first heading, for one).
+pub fn print_only(media: &str) -> bool {
+    let queries: Vec<String> = media.split(',').map(|q| q.trim().to_lowercase()).collect();
+    queries.iter().all(|query| {
+        let query = query.strip_prefix("only ").unwrap_or(query);
+        query == "print" || query.starts_with("print and ")
+    })
 }
 
 fn strip_css_comments(text: &str) -> String {
@@ -620,6 +635,7 @@ mod tests {
             {"k": "s", "sel": "html .x", "body": "background: url(\"i.png\") red; color: blue"},
             {"k": "s", "sel": "p", "body": "background: url(missing.gif)"},
             {"k": "g", "head": "@media (a)", "rules": [{"k": "s", "sel": "a", "body": "b: url(data:x)"}]},
+            {"k": "g", "head": "@media print", "rules": [{"k": "s", "sel": "h1", "body": "display: none"}]},
             {"k": "t", "text": "@keyframes k{from{a:url(i.png)}}"},
         ]);
         let css = native
@@ -638,7 +654,30 @@ mod tests {
         // a rule whose only declaration lost its url is not emitted at all
         assert!(!css.contains("missing") && !css.contains("gone"));
         assert!(css.contains("@media (a){.docs-native a{b: url(data:x)}}"));
+        // print-only rules are not imported: a slide is drawn in the screen look
+        assert!(!css.contains("print") && !css.contains("h1"), "{css}");
         assert_eq!((native.rules, native.assets(), cached), (4, 2, 2));
+    }
+
+    #[test]
+    fn only_a_query_list_that_matches_nothing_but_print_is_print_only() {
+        for media in [
+            "print",
+            " only print",
+            "print and (orientation: landscape)",
+            "PRINT, print",
+        ] {
+            assert!(print_only(media), "{media}");
+        }
+        for media in [
+            "screen",
+            "all",
+            "print, screen",
+            "(min-width: 600px)",
+            "not print",
+        ] {
+            assert!(!print_only(media), "{media}");
+        }
     }
 
     #[test]

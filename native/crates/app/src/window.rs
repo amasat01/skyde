@@ -1,83 +1,26 @@
-//! The window around the host: a Tauri window on the host's loopback page URL, the PDF export
-//! behind the page's own `window.print()`, and the save panel for the page's downloads. Every
+//! The window around the host: a Tauri window on the host's loopback page URL, the stills route
+//! (the PDF and slide pictures drawn as the screen does), and the save panel for the page's
+//! downloads. Every
 //! save ends with the page told where the file went (the `skyde-saved` event, detail `{path}`), and
 //! `/api/app/reveal` shows that file in Finder.
 //!
 //! The host runs on a tokio runtime inside this process; the window is the only thing on the main
-//! thread. The page needs no Tauri IPC: a script the window injects replaces `window.print` by a
-//! request to the host's own route `/api/app/print`, which prints the web view natively, and the
-//! guard of the host protects that route like every other.
+//! thread. The page needs no Tauri IPC: it asks the host's own routes, which the guard of the host
+//! protects like every other, and a script the window injects only marks the page as the app's.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
+#[cfg(target_os = "macos")]
+use objc2::MainThreadMarker;
 use skyde_core::Registry;
 use tauri::webview::{NewWindowFeatures, NewWindowResponse};
 use tauri::{AppHandle, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry};
 
-/// Marks the page as running in the app window (`window.skydeAppWindow`) and replaces
-/// `window.print`: the page's size comes from its print style, the request
-/// carries the page's token, and `beforeprint` and `afterprint` frame the export as they frame the
-/// browser's own. The size is the named `@page NAME { size: W H }` that a present element asks
-/// for (`page: NAME`), else the unnamed `@page`: `WebKit`'s print operation has one paper size
-/// and does not apply named pages itself.
-const PRINT_SHIM: &str = r#"(() => {
-  window.skydeAppWindow = true;
-  // every style rule of the page's own sheets, nested ones (@media print) included
-  const allRules = () => {
-    const found = [];
-    const walk = (rules) => {
-      for (const rule of rules) {
-        found.push(rule);
-        if (rule.cssRules) walk(rule.cssRules);
-      }
-    };
-    for (const sheet of document.styleSheets) {
-      try {
-        walk(sheet.cssRules);
-      } catch {} // a sheet of another origin cannot be read, and states no page here
-    }
-    return found;
-  };
-  const sizeOf = (rule) => {
-    const found = /size:\s*([\d.]+)px\s+([\d.]+)px/.exec(rule.cssText);
-    return found ? { width: Number(found[1]), height: Number(found[2]) } : null;
-  };
-  const sheetSize = () => {
-    const rules = allRules();
-    const pages = rules.filter((rule) => rule instanceof CSSPageRule);
-    // the names of the pages that an element on the page is placed on
-    const used = new Set();
-    for (const rule of rules) {
-      const name = rule.style && rule.style.getPropertyValue("page");
-      if (name && name !== "auto" && rule.selectorText && document.querySelector(rule.selectorText))
-        used.add(name.trim());
-    }
-    const named = pages.find((rule) => used.has(rule.cssText.match(/^@page\s+([\w-]+)/)?.[1]));
-    const unnamed = pages.find((rule) => /^@page\s*\{/.test(rule.cssText));
-    return (named && sizeOf(named)) || (unnamed && sizeOf(unnamed)) || {};
-  };
-  const browserPrint = window.print.bind(window);
-  window.print = async () => {
-    const token = new URLSearchParams(location.search).get("token") || "";
-    window.dispatchEvent(new Event("beforeprint"));
-    try {
-      const reply = await fetch(`/api/app/print?token=${encodeURIComponent(token)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...sheetSize(), name: document.title }),
-      });
-      if (reply.status === 404) return browserPrint();
-      const answer = await reply.json();
-      if (answer.path)
-        window.dispatchEvent(new CustomEvent("skyde-saved", { detail: { path: answer.path } }));
-    } finally {
-      window.dispatchEvent(new Event("afterprint"));
-    }
-  };
-})();"#;
+/// Marks the page as running in the app window (`window.skydeAppWindow`).
+const APP_MARKER: &str = "window.skydeAppWindow = true;";
 
 /// The window and what the host's routes and the serving task need of it.
 #[derive(Clone, Default)]
@@ -87,16 +30,20 @@ pub(crate) struct Shell {
 }
 
 impl Shell {
-    /// A shell whose `/api/app/*` routes (print, reveal, window, menu, icon, log, pick, fonts) are
-    /// added to `registry` (macOS prints, has its menu bar, moves its title bar, draws its Dock icon,
-    /// keeps the page's problems, opens Finder panels and lists its fonts natively; other systems
-    /// have none of them, and the page's own `window.print` and File tab stay in use).
+    /// A shell whose `/api/app/*` routes (stills, reveal, window, menu, icon, log, pick, fonts) are
+    /// added to `registry` (macOS draws exported pages, has its menu bar, moves its title bar, draws
+    /// its Dock icon, keeps the page's problems, opens Finder panels and lists its fonts natively;
+    /// other systems have none of them, and the page's own `window.print` and File tab stay in use).
     pub(crate) fn new(registry: &mut Registry) -> Self {
         let shell = Self::default();
         #[cfg(target_os = "macos")]
         registry.routes(
             axum::Router::new()
-                .route("/api/app/print", axum::routing::post(print))
+                .route(
+                    "/api/app/stills",
+                    axum::routing::post(stills)
+                        .layer(axum::extract::DefaultBodyLimit::max(STILLS_LIMIT)),
+                )
                 .route("/api/app/reveal", axum::routing::post(reveal))
                 .layer(axum::Extension(Arc::clone(&shell.window)))
                 .route("/api/app/window", axum::routing::post(crate::titlebar::act))
@@ -147,7 +94,7 @@ impl Shell {
                 let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
                     .title("SkyDE")
                     .inner_size(1280.0, 800.0)
-                    .initialization_script(PRINT_SHIM)
+                    .initialization_script(APP_MARKER)
                     .on_new_window(move |url, features| open_popup(&handle, url, features))
                     .on_download(|webview, event| on_download(&webview, event));
                 #[cfg(target_os = "macos")]
@@ -178,7 +125,7 @@ fn open_popup(
     let label = format!("popup-{}", COUNT.fetch_add(1, Ordering::Relaxed));
     let built = WebviewWindowBuilder::new(app, label, WebviewUrl::External(url))
         .window_features(features)
-        .initialization_script(PRINT_SHIM)
+        .initialization_script(APP_MARKER)
         .on_download(|webview, event| on_download(&webview, event))
         .build();
     match built {
@@ -190,25 +137,31 @@ fn open_popup(
     }
 }
 
-/// `POST /api/app/print {width?, height?, name?}`: print the page to a PDF the user picks; the
-/// answer is `{ok, cancelled?, error?}`.
+/// The largest body of the stills route: a document with its fonts and images inlined.
 #[cfg(target_os = "macos")]
-async fn print(
+const STILLS_LIMIT: usize = 512 * 1024 * 1024;
+
+/// `POST /api/app/stills`: draw the document's pages as the screen does (see `stills`). A PDF is
+/// written where the user picks and the answer is `{ok, path?, cancelled?, error?}`; PNGs come back
+/// as `{ok, pngs?, error?}`, base64 each. A bad body is a 400 with the reason.
+#[cfg(target_os = "macos")]
+async fn stills(
     axum::Extension(window): axum::Extension<Arc<OnceLock<WebviewWindow>>>,
     body: axum::body::Bytes,
 ) -> axum::response::Response {
     use axum::http::StatusCode;
     use axum::response::{IntoResponse, Json};
+    use base64::Engine;
     use serde_json::{Value, json};
 
-    use crate::paper::PrintRequest;
-    use crate::print::{Outcome, export_pdf};
+    use crate::saving::ask_destination;
+    use crate::stills::{Form, Rendered, Request, render};
 
-    let request = serde_json::from_slice::<Value>(&body)
+    let parsed = serde_json::from_slice::<Value>(&body)
         .map_err(|error| error.to_string())
-        .and_then(|body| PrintRequest::parse(&body));
-    let request = match request {
-        Ok(request) => request,
+        .and_then(|body| Request::parse(&body).map(|request| (request, body)));
+    let (request, body) = match parsed {
+        Ok(parsed) => parsed,
         Err(problem) => return (StatusCode::BAD_REQUEST, problem).into_response(),
     };
     let Some(window) = window.get() else {
@@ -218,18 +171,53 @@ async fn print(
         )
             .into_response();
     };
+    // the save panel is AppKit's: it opens on the main thread, before any drawing is done
+    let destination = if request.form == Form::Pdf {
+        let (asked, answer) = tokio::sync::oneshot::channel();
+        let name = body["name"].as_str().unwrap_or("slides.pdf").to_owned();
+        let sent = window.run_on_main_thread(move || {
+            let _ = asked.send(ask_destination(&name)); // nobody waiting is fine
+        });
+        match (sent, answer.await) {
+            (Ok(()), Ok(Some(path))) => Some(path),
+            (Ok(()), Ok(None)) => {
+                return Json(json!({"ok": false, "cancelled": true})).into_response();
+            }
+            _ => {
+                return (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "the save panel did not open",
+                )
+                    .into_response();
+            }
+        }
+    } else {
+        None
+    };
     let (done, finished) = tokio::sync::oneshot::channel();
-    let started = window.with_webview(move |platform| {
-        export_pdf(&platform, request.paper, &request.file_name, done);
+    let started = window.run_on_main_thread(move || match MainThreadMarker::new() {
+        Some(mtm) => render(mtm, request, done),
+        None => {
+            let _ = done.send(Err("not on the main thread".to_owned()));
+        }
     });
     if let Err(error) = started {
         return (StatusCode::INTERNAL_SERVER_ERROR, error.to_string()).into_response();
     }
-    let answer = match finished.await {
-        Ok(Outcome::Saved(path)) => json!({"ok": true, "path": path}),
-        Ok(Outcome::Cancelled) => json!({"ok": false, "cancelled": true}),
-        Ok(Outcome::Failed(error)) => json!({"ok": false, "error": error}),
-        Err(_) => json!({"ok": false, "error": "the export ended without an answer"}),
+    let rendered = finished
+        .await
+        .unwrap_or_else(|_| Err("the drawing ended without an answer".to_owned()));
+    let answer = match (rendered, destination) {
+        (Ok(Rendered::Pdf(bytes)), Some(path)) => match std::fs::write(&path, bytes) {
+            Ok(()) => json!({"ok": true, "path": path.to_string_lossy()}),
+            Err(error) => json!({"ok": false, "error": format!("{}: {error}", path.display())}),
+        },
+        (Ok(Rendered::Pngs(pages)), _) => {
+            let encode = |page: Vec<u8>| base64::engine::general_purpose::STANDARD.encode(page);
+            json!({"ok": true, "pngs": pages.into_iter().map(encode).collect::<Vec<_>>()})
+        }
+        (Ok(Rendered::Pdf(_)), None) => json!({"ok": false, "error": "no place to save to"}),
+        (Err(error), _) => json!({"ok": false, "error": error}),
     };
     Json(answer).into_response()
 }

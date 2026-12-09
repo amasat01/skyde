@@ -221,9 +221,12 @@ async fn native_block(
                 native::restore_shorthands(&mut rules, &native::source_shorthands(&source));
             }
         }
+        let media = sheet["media"].as_str().unwrap_or_default();
+        if native::print_only(media) {
+            continue; // a print stylesheet: slides are drawn in the screen look
+        }
         let text = native.emit(&rules, &href).await;
         if !text.is_empty() {
-            let media = sheet["media"].as_str().unwrap_or_default();
             css.push(if media.is_empty() {
                 text
             } else {

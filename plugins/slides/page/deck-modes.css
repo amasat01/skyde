@@ -281,51 +281,55 @@
   border-radius: var(--radius);
   box-shadow: var(--chrome-lift);
 }
-/* the deck's printed sheet (export.js), which the host prints alone (host.print) */
+/*
+ * The deck's exported sheet (export.js): one stage-sized page per slide, or for a handout the slide
+ * with its speaker notes below on a taller sheet. It is printed alone in the browser (host.print)
+ * and drawn page by page as the screen does in the app (host.stills), so its layout holds for
+ * both media; only the paper sizes are print rules.
+ */
 @media print {
   @page {
     size: 1920px 1080px;
     margin: 0;
   }
-  .deck-print .page {
-    width: 1920px;
-    height: 1080px;
-    aspect-ratio: auto;
-    border: 0;
-    break-after: page;
-  }
-  .deck-print .page:last-child {
-    break-after: auto;
-  }
-  /* handout: the slide with its speaker notes below, one sheet per slide on a taller named page */
   @page handout {
     size: 1920px 1480px;
     margin: 0;
   }
-  .deck-print .handout {
-    page: handout;
-    width: 1920px;
-    height: 1480px;
-    break-after: page;
-    background: #fff;
-    color: #111;
-  }
-  .deck-print .handout:last-child {
-    break-after: auto;
-  }
-  .deck-print .handout .page {
-    break-after: auto;
-  }
-  .deck-print .handout-notes {
-    box-sizing: border-box;
-    height: 400px;
-    padding: 40px 80px;
-    overflow: hidden;
-    font:
-      34px/1.45 system-ui,
-      sans-serif;
-    white-space: pre-wrap;
-  }
+}
+.deck-print .page {
+  width: 1920px;
+  height: 1080px;
+  aspect-ratio: auto;
+  border: 0;
+  break-after: page;
+}
+.deck-print .page:last-child {
+  break-after: auto;
+}
+.deck-print .handout {
+  page: handout;
+  width: 1920px;
+  height: 1480px;
+  break-after: page;
+  background: #fff;
+  color: #111;
+}
+.deck-print .handout:last-child {
+  break-after: auto;
+}
+.deck-print .handout .page {
+  break-after: auto;
+}
+.deck-print .handout-notes {
+  box-sizing: border-box;
+  height: 400px;
+  padding: 40px 80px;
+  overflow: hidden;
+  font:
+    34px/1.45 system-ui,
+    sans-serif;
+  white-space: pre-wrap;
 }
 
 /*

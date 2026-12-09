@@ -30,6 +30,8 @@ interface Window {
   skydeAppWindow?: boolean;
   /** Set by the app window when it has an overlay title bar: where the traffic lights end, in px. */
   skydeTitleBar?: { lightsRight: number; lightsCentreY: number };
+  /** Set in the stills document the app draws (the slides export.js, stillsScript). */
+  skydeStills?: { ready: Promise<void>; show(i: number): Promise<void> };
 }
 interface DisplayMediaStreamOptions {
   preferCurrentTab?: boolean;
