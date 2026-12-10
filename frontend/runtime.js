@@ -43,6 +43,9 @@ export function hideToast() {
   el.inert = true;
 }
 
+// counts the messages shown, so that a busy message's end() leaves a newer message alone
+let messages = 0;
+
 /**
  * Show a message in the toast bar (one at a time; a new one replaces the old). An `info` message
  * (the default) fades after a short time. An `error` message (a failure or a refusal) stays until
@@ -51,9 +54,32 @@ export function hideToast() {
  * @param {string} text
  * @param {{label?: string, run?: () => void, level?: "info" | "error"}} [options]
  */
-export function toast(text, { label, run, level = "info" } = {}) {
+export function toast(text, options = {}) {
+  show(text, options);
+}
+
+/**
+ * Show work under way in the toast bar: `text` with a moving bar, until a newer message replaces
+ * it or the answered end() takes it down (end() leaves a newer message alone).
+ * @param {string} text
+ * @returns {() => void}
+ */
+export function busy(text) {
+  const shown = show(text, { level: "busy" });
+  return () => {
+    if (shown === messages) hideToast();
+  };
+}
+
+/**
+ * Put a message in the toast bar (toast, busy); answers its number in `messages`.
+ * @param {string} text
+ * @param {{label?: string, run?: () => void, level?: "info" | "error" | "busy"}} options
+ */
+function show(text, { label, run, level = "info" }) {
   const el = $("toast"),
-    sticky = level === "error";
+    sticky = level === "error",
+    working = level === "busy";
   el.textContent = text;
   if (label) {
     const button = Object.assign(document.createElement("button"), {
@@ -77,10 +103,12 @@ export function toast(text, { label, run, level = "info" } = {}) {
   el.setAttribute("role", sticky ? "alert" : "status");
   el.classList.toggle("act", Boolean(label) || sticky);
   el.classList.toggle("err", sticky);
+  el.classList.toggle("busy", working);
   el.classList.add("on");
   el.inert = false;
   clearTimeout(S.toastTimer);
-  if (!sticky) S.toastTimer = setTimeout(hideToast, label ? ACTION_TOAST_MS : TOAST_MS);
+  if (!sticky && !working) S.toastTimer = setTimeout(hideToast, label ? ACTION_TOAST_MS : TOAST_MS);
+  return ++messages;
 }
 
 /**

@@ -247,7 +247,8 @@ def test_the_static_code_of_an_export_fills_its_slot_like_the_live_cell(open_dec
     export_row(p, "pdf")
     p.emulate_media(media="print")
     slot = p.locator("#print-root .page .slot[data-for]").bounding_box()
-    code = p.locator("#print-root .page pre.static").bounding_box()
+    # the code's frame, as live: a cell box holding the code (and its output, export.js)
+    code = p.locator("#print-root .page .slot[data-for] > .cell").bounding_box()
     assert abs(code["height"] - slot["height"]) < 2 and abs(code["width"] - slot["width"]) < 2
 
 

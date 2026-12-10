@@ -59,10 +59,25 @@ const redraw = () => {
  * the host lists none newer). Answers `{file()}`: the file the slot shows, or null.
  */
 export function fill(slot, glob, saved = []) {
-  for (const f of saved) if (!files.has(f.name)) files.set(f.name, f);
+  keep(saved);
   slots.add(slot);
   draw(slot);
   return { file: () => newest(glob) ?? null };
+}
+// list the files an owner saved, unless the host listed a file of the same name
+const keep = (saved) => {
+  for (const f of saved) if (!files.has(f.name)) files.set(f.name, f);
+};
+
+/**
+ * The file a slot of `glob` shows (`saved` as for `fill`), without a slot: `{kind, name, url}`
+ * with the URL ready to fetch, or null. For copies of a slide that draw the slot themselves
+ * (exports).
+ */
+export function shown(glob, saved = []) {
+  keep(saved);
+  const f = newest(glob);
+  return f ? { kind: f.kind, name: f.name, url: authorised(f.url) } : null;
 }
 /**
  * Empty every slot and ignore the files the host lists now (and any it listed before), so a

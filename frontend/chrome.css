@@ -562,6 +562,34 @@ html.app-title #qat {
 #toast.err {
   border-left-color: var(--err);
 }
+/* work under way: a bar sweeps along the message's foot until the work ends */
+#toast.busy {
+  overflow: hidden;
+}
+#toast.busy::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 30%;
+  height: 2px;
+  background: var(--chrome-accent);
+  animation: toast-busy 1.2s ease-in-out infinite;
+}
+@keyframes toast-busy {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(333%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #toast.busy::after {
+    width: 100%;
+    animation: none;
+  }
+}
 #toast .toast-close {
   margin-left: 6px;
   padding: 0 6px;

@@ -60,9 +60,9 @@ const documentOf = new WeakMap(); // view tab -> its document
 export const mounted = new Map();
 const calls = new Map(); // id -> {resolve, reject, plugin, method, params}, not answered yet
 let nextCall = 0;
-// hooks from main.js: {confirm, toast, kernel: {...}} (init names them); the host API's kernel,
-// confirm and toast delegate to them, so the plugin host imports no module that dispatches events
-// back to it
+// hooks from main.js: {confirm, toast, busy, kernel: {...}} (init names them); the host API's
+// kernel, confirm, toast and busy delegate to them, so the plugin host imports no module that
+// dispatches events back to it
 let app;
 const bus = createBus(send, (fn) => requestAnimationFrame(fn));
 
@@ -673,6 +673,7 @@ function hostFor(record) {
     ui,
     /** The host's message bar; `{level: "error"}` keeps a failure up until the user closes it. */
     toast: (text, options) => app.toast(text, options),
+    busy: (text) => app.busy(text),
     /** Ask the user `text` (the host's one confirmation); run `run` on yes. */
     confirm: (text, run) => app.confirm(text, wrap(run)),
     events: {
@@ -808,6 +809,14 @@ function hostFor(record) {
       clearMedia: (through) => media.clear(through),
       /** The cut-off to keep with the deck: a seconds mtime, "pending", or null (media.js). */
       mediaClearedThrough: () => media.clearedThrough(),
+      /**
+       * The file a media item of `glob` shows (`saved`: the files its owner kept), as
+       * `{kind: "image" | "video", name, url}`, or null: for a copy of a slide that draws it
+       * itself.
+       * @param {string} glob
+       * @param {object[]} [saved]
+       */
+      mediaShown: (glob, saved) => media.shown(glob, saved),
       /**
        * Show `item` in `box`: the cell `{id, code?, lang?}` (no `kind`, or "cell": editor, Run
        * button, outputs; its Run button runs it on the kernel; answers the cell), else the host

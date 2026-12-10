@@ -264,8 +264,7 @@ function wireDeck() {
       Object.fromEntries([...cells].filter(([, c]) => c.log.length).map(([id, c]) => [id, c.log])),
     text: () => expand(bake(), incFiles, $("file").textContent).text,
     toast: host.toast,
-    outFor: (id) =>
-      cells.get(id)?.el.querySelector(".out") || stage.querySelector(`[data-output="${id}"] .out`),
+    outFor: (id) => cells.get(id)?.out ?? null,
   });
   // the deck loads once its view is mounted (plugins.js), so its keys work from the first slide
   host.ready().then(load);

@@ -129,7 +129,10 @@ fn header_text(headers: &HeaderMap, name: header::HeaderName) -> &str {
 }
 
 /// Every response gets the CSP and `Referrer-Policy: no-referrer` (the token travels in URLs,
-/// so no Referer may carry it away).
+/// so no Referer may carry it away). A response without its own `Cache-Control` gets
+/// `no-cache`: the page files carry only `Last-Modified`, from which a browser may guess a
+/// freshness of hours and, after an upgrade, run new modules beside stale ones; `no-cache` makes it
+/// ask each time, which a 304 answers cheaply.
 async fn secure(State(host): State<Arc<Host>>, request: Request, next: Next) -> Response {
     let mut response = next.run(request).await;
     let web = host.web_origin.get().map_or("", String::as_str);
@@ -142,6 +145,9 @@ async fn secure(State(host): State<Arc<Host>>, request: Request, next: Next) -> 
         header::REFERRER_POLICY,
         HeaderValue::from_static("no-referrer"),
     );
+    headers
+        .entry(header::CACHE_CONTROL)
+        .or_insert(HeaderValue::from_static("no-cache"));
     response
 }
 

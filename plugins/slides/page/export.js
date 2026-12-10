@@ -5,7 +5,7 @@
 // theme colours and cell outputs; pictures for items PowerPoint cannot draw natively (icons,
 // diagrams, QR) are rendered here to PNG. Reads D.stageSize, D.cur and D.workspace.
 import { base64Of, blobOf } from "./deckblob.js";
-import { mediaUrl } from "./deckdoc.js";
+import { mediaFor, mediaUrl } from "./deckdoc.js";
 import { parse, place, sizeOf, splitTopLevel } from "./deck.js";
 import { stageHex } from "./theme.js";
 import { boxParts, preview } from "./slides.js";
@@ -35,6 +35,16 @@ function pages(a) {
   });
 }
 
+// The box of a cell's slot as the stage draws it: one cell frame holding the code and, unless the
+// output has a box of its own, the output under it; `:show:` picks code, output or both, as live.
+function cellBox(slot, output) {
+  const box = Object.assign(document.createElement("div"), { className: "cell" });
+  box.dataset.show = slot.item.opts.show || "both";
+  box.append(slot.querySelector("pre.static"));
+  if (output) box.append(output);
+  return box;
+}
+
 // the static view of slide `s` (number `i`): the stage's DOM with each cell's code and last output
 // in its slot
 function filledView(a, d, codes, s, i) {
@@ -43,9 +53,9 @@ function filledView(a, d, codes, s, i) {
     const o = a.outFor(id);
     return o ? o.cloneNode(true) : null;
   };
-  for (const slot of v.querySelectorAll("[data-for]")) {
-    const o = out(slot.dataset.for);
-    if (o && !v.querySelector(`[data-output="${slot.dataset.for}"]`)) slot.append(o);
+  for (const slot of /** @type {NodeListOf<any>} */ (v.querySelectorAll("[data-for]"))) {
+    const boxed = v.querySelector(`[data-output="${slot.dataset.for}"]`);
+    slot.append(cellBox(slot, boxed ? null : out(slot.dataset.for)));
   }
   for (const slot of v.querySelectorAll("[data-output]")) {
     const o = out(slot.dataset.output);
@@ -499,11 +509,101 @@ async function styles(fontLimit = FONT_LIMIT) {
 }
 
 /**
+ * The first frame of the video at `url` as a PNG data URI, what its slide shows when it opens,
+ * shaped as the stage shapes the video (deck.css): corners rounded by `radius` and edges fading
+ * out over `soft`, both in pixels of a 1400 px wide picture as a kernel's pictures count them.
+ * The shape is in the picture's own pixels: WebKit's PDF drawing paints a CSS-masked picture
+ * black.
+ */
+const firstFrame = (url, radius, soft) =>
+  new Promise((done, failed) => {
+    const video = Object.assign(document.createElement("video"), {
+      muted: true,
+      preload: "auto",
+      src: url,
+    });
+    video.onloadeddata = () => {
+      const width = video.videoWidth,
+        height = video.videoHeight,
+        unit = width / 1400,
+        canvas = Object.assign(document.createElement("canvas"), { width, height }),
+        paint = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
+      paint.drawImage(video, 0, 0);
+      paint.globalCompositeOperation = "destination-in"; // each fill below keeps what it covers
+      for (const [x, y, length] of [
+        [width, 0, width],
+        [0, height, height],
+      ]) {
+        const fade = Math.min(0.5, (soft * unit) / length),
+          edges = paint.createLinearGradient(0, 0, x, y);
+        edges.addColorStop(0, "transparent");
+        edges.addColorStop(fade, "#000");
+        edges.addColorStop(1 - fade, "#000");
+        edges.addColorStop(1, "transparent");
+        paint.fillStyle = edges;
+        paint.fillRect(0, 0, width, height);
+      }
+      paint.beginPath();
+      paint.roundRect(0, 0, width, height, radius * unit);
+      paint.fill();
+      done(canvas.toDataURL("image/png"));
+    };
+    video.onerror = () => failed(new Error(`the video ${url} could not be read`));
+  });
+
+// a slot's panel shape token (`radius` or `soft`): the deck's `panel` key, else the template's,
+// else the default, as deck.css reads them
+const panelToken = (slot, name, fallback) => {
+  const style = getComputedStyle(slot),
+    value = parseFloat(
+      style.getPropertyValue(`--deck-panel-${name}`) || style.getPropertyValue(`--panel-${name}`),
+    );
+  return Number.isFinite(value) ? value : fallback;
+};
+
+// Fill the media slots of `holder` with the file each shows on the stage, a video as its shaped
+// first frame; a video that cannot be read leaves its slot empty and is named in a message.
+async function stillMedia(holder) {
+  for (const slot of /** @type {NodeListOf<HTMLElement>} */ (
+    holder.querySelectorAll(".slot[data-media]")
+  )) {
+    const file = mediaFor(slot.dataset.media || "*");
+    if (!file) continue;
+    const picture = Object.assign(document.createElement("img"), { alt: file.name });
+    if (file.kind === "video")
+      picture.src = await firstFrame(
+        file.url,
+        panelToken(slot, "radius", 22),
+        panelToken(slot, "soft", 28),
+      ).catch((e) => {
+        host.toast(`Export: ${e.message}`, { level: "error" });
+        return "";
+      });
+    else picture.src = file.url;
+    if (picture.getAttribute("src")) slot.append(picture);
+  }
+}
+
+// Draw the code of every QR slot of `holder` that has an address, as presenting shows it; a slot
+// without one (a share link while nothing is shared) stays empty, as it is while presenting.
+function stillCodes(holder) {
+  // the slots carry `qrOpts` (set by slides.js), unknown to the DOM types
+  for (const slot of /** @type {NodeListOf<any>} */ (holder.querySelectorAll(".slot[data-qr]"))) {
+    const address = qrAddress(slot.qrOpts);
+    if (!address) continue;
+    const live = Object.assign(document.createElement("div"), { className: "qrlive" });
+    slot.append(live);
+    live.append(renderFor(address, qrRole(slot.qrOpts), live, slot));
+  }
+}
+
+/**
  * The pages as they leave the page (PDF, pictures, HTML), in one detached holder: with `handout`
  * each slide has its notes below it. They are built in an off-screen holder in the document,
- * because a diagram is drawn only once its box is attached (rich.js); then every image and every
- * inline background (a slide's `background`, the template background) becomes a data: URI, so
- * the pages need no network.
+ * because a diagram is drawn only once its box is attached (rich.js) and a QR code reads the
+ * theme it sits in; media slots get the file the stage shows. Then every image, every picture in
+ * an SVG (a QR logo) and every inline background (a slide's `background`, the template
+ * background) becomes a data: URI, so the pages need no network.
  */
 async function finishedPages(a, handout = false) {
   const holder = Object.assign(document.createElement("div"), {
@@ -513,8 +613,10 @@ async function finishedPages(a, handout = false) {
   holder.append(...(handout ? handoutPages(a) : pages(a)));
   document.body.append(holder);
   try {
+    stillCodes(holder);
     await diagramsDrawn();
     await embed.stillsReady();
+    await stillMedia(holder);
   } finally {
     holder.remove();
     holder.removeAttribute("style");
@@ -532,12 +634,17 @@ async function finishedPages(a, handout = false) {
     holder.querySelectorAll("img[src]")
   ))
     if (!img.src.startsWith("data:")) img.src = await inline(img.src);
+  for (const image of holder.querySelectorAll("svg image[href]")) {
+    const href = image.getAttribute("href") ?? "";
+    if (!href.startsWith("data:")) image.setAttribute("href", await inline(href));
+  }
   for (const el of /** @type {NodeListOf<HTMLElement>} */ (
     holder.querySelectorAll('[style*="url("]')
   )) {
     let style = el.getAttribute("style") ?? "";
+    // a url(#id) names an element of the page (a QR code's gradient), not a file to read
     for (const [, url] of style.matchAll(/url\("([^"]+)"\)/g))
-      if (!url.startsWith("data:")) style = style.replace(url, await inline(url));
+      if (!/^(data:|#)/.test(url)) style = style.replace(url, await inline(url));
     el.setAttribute("style", style);
   }
   return holder;
@@ -545,19 +652,22 @@ async function finishedPages(a, handout = false) {
 
 /**
  * The stills document's own script, run in the app's off-screen view (`/api/app/stills`):
- * `skydeStills.ready` once the fonts and images are in, `skydeStills.show(i)` leaves page i alone
- * at the top left with its layout done, ready to be drawn.
+ * `skydeStills.ready` once the fonts are in, `skydeStills.show(i)` leaves page i alone at the top
+ * left with its layout done and its pictures decoded, ready to be drawn.
  */
 function stillsScript() {
   const pages = /** @type {HTMLElement[]} */ ([...document.querySelector(".deck-print").children]);
   const show = async (/** @type {number} */ i) => {
     pages.forEach((page, n) => (page.style.display = n === i ? "" : "none"));
     void document.body.offsetHeight; // lay the page out now: the app draws right after
+    // WebKit may drop the decoded pixels of hidden pictures and decode them again, without
+    // waiting, once shown; the app draws as soon as show() resolves, so it waits for them here
+    const pictures = /** @type {HTMLImageElement[]} */ ([...pages[i].querySelectorAll("img")]);
+    await Promise.all(pictures.map((picture) => picture.decode().catch(() => {})));
   };
   window.skydeStills = {
     ready: (async () => {
       await document.fonts.ready;
-      await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
       await show(0);
     })(),
     show,
@@ -729,12 +839,19 @@ export function initExport(a) {
     bundle: () => workspaceBundle(a),
     renders: () => renderForReview(a),
   };
-  for (const row of document.querySelectorAll("[data-export]"))
+  for (const row of /** @type {NodeListOf<HTMLElement>} */ (
+    document.querySelectorAll("[data-export]")
+  ))
     row.onclick = () => {
       host.backstage.close(); // the print and picture routes draw the editor's own page
+      // the export runs for seconds on a large deck: a moving message says so until it ends, or
+      // until its outcome (saved, downloaded, failed) replaces it
+      const name = row.closest("li")?.querySelector("b")?.textContent ?? "the deck",
+        end = host.busy(`Exporting ${name}…`);
       Promise.resolve()
-        .then(formats[row.dataset.export])
-        .catch((e) => a.toast(`Export failed: ${e.message}`, { level: "error" }));
+        .then(formats[row.dataset.export ?? ""])
+        .catch((e) => a.toast(`Export failed: ${e.message}`, { level: "error" }))
+        .finally(end);
     };
 }
 

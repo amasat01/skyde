@@ -1167,7 +1167,8 @@ body.chrome-off #notes-pane {
   --fs-small: 22px;
   --pad: 16px;
 }
-.slide .cell {
+/* a cell's code size, which its static copy (previews, exports) shares */
+.slide :is(.cell, pre.static) {
   --fs-code: max(22px, calc(var(--body-size, 44px) * 0.6));
 }
 .slide .out {
@@ -1201,11 +1202,14 @@ body.chrome-off #notes-pane {
 }
 .slide pre.static {
   margin: 0;
-  padding: 16px;
+  /* the live exhibit cell's box: its editor's padding (renderers.css) plus the 4px CodeMirror
+     puts above and below the lines */
+  padding: calc(var(--exhibit-pad) * 0.6 + 4px) var(--exhibit-pad);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--exhibit-radius);
-  font: 28px/1.5 var(--font-code-user, var(--font-code));
+  /* the live cell's code size and its editor's line height (CodeMirror's 1.4) */
+  font: var(--fs-code) / 1.4 var(--font-code-user, var(--font-code));
   white-space: pre-wrap;
 }
 /* static code in a slot with a height fills it, as the live cell does */
@@ -1214,6 +1218,20 @@ body.chrome-off #notes-pane {
   height: 100%;
   overflow: hidden;
   background: var(--code-bg, var(--surface));
+}
+/* static code in an exported cell frame (export.js) takes the editor's place: the frame is the
+   cell's, the code fills what its output leaves, and `:show: output` hides it as it hides the
+   editor */
+.slide .cell > pre.static {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.slide .cell[data-show="output"] > pre.static {
+  display: none;
 }
 /* a live cell's editor wears the same code font as the static code of previews and exports */
 .slide .cell .cm-scroller {
@@ -1494,11 +1512,13 @@ body.chrome-off #notes-pane {
   gap: 16px;
   min-width: 0;
 }
-.slide.nat :is(.cell, .out) {
+.slide.nat :is(.cell, .out, pre.static) {
   --fs-code: 15px;
+  --exhibit-pad: 20px;
+}
+.slide.nat :is(.cell, .out) {
   --fs-small: 13px;
   --pad: 10px;
-  --exhibit-pad: 20px;
 }
 .slide.nat .out {
   padding: 0;
@@ -1585,6 +1605,7 @@ html[data-theme="expressive"] .deck-root:not(.presenting) #viewport {
 .slot[data-media] {
   container-type: inline-size;
 }
+/* an export's still of a video carries this shape in its pixels (export.js) */
 .slot[data-media] video {
   --soft: calc(var(--deck-panel-soft, var(--panel-soft, 28)) / 1400 * 100cqw);
   border-radius: calc(var(--deck-panel-radius, var(--panel-radius, 22)) / 1400 * 100cqw);
@@ -1863,14 +1884,12 @@ pre.static .dim {
 .slot[data-crd] > :is(.cell, pre.static) {
   border-radius: var(--crd);
 }
-.slot[data-ccs] > .cell {
+/* the code inside an exported cell frame too (export.js) */
+.slot[data-ccs] :is(.cell, pre.static) {
   --fs-code: var(--ccs);
 }
 .slot[data-ccs] .out {
   --fs-code: calc(var(--ccs) * 1.17);
-}
-.slot[data-ccs] > pre.static {
-  font-size: var(--ccs);
 }
 /*
  * item `opacity` (--op, a percentage): a cell fades its panel and keeps its code opaque; every

@@ -38,6 +38,7 @@ import {
   sheet,
   stateLook,
   toast,
+  busy,
 } from "./runtime.js";
 import * as scmview from "./scmview.js";
 import * as search from "./search.js";
@@ -102,6 +103,7 @@ const openFile = (file) =>
 const initPlugins = () =>
   plugins.init({
     toast,
+    busy,
     confirm: confirmAction,
     kernel: {
       ready: kernelReady,

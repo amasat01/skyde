@@ -47,6 +47,9 @@ export function mountMedia(slot, glob) {
   mediaShown.set(glob, host.outputs.mount(slot, { kind: "media", glob, saved }));
 }
 
+/** The file a media slot of `glob` shows, `{kind, name, url}` or null, for exports to draw. */
+export const mediaFor = (glob) => host.outputs.mediaShown(glob, savedMedia[glob] ?? []);
+
 /** Empty every media slot and keep the cut-off for the next save (Clear all outputs). */
 export function clearMedia() {
   host.outputs.clearMedia();

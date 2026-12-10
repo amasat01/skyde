@@ -471,6 +471,14 @@ export function createCell({ id, onRun, onStop, lang }) {
       out.style.viewTransitionName = "o-" + safeId(id);
       slot.append(out);
     },
+    /**
+     * The output node, wherever it sits: in the cell, in a slot of the slide on the stage, or in
+     * the slot of a slide that has left the stage (placeOut moved it there; it comes home only
+     * when the cell is mounted again).
+     */
+    get out() {
+      return out;
+    },
     get code() {
       return view.state.doc.toString();
     },

@@ -94,7 +94,7 @@ async fn guarded_paths_need_the_token_a_loopback_host_and_their_own_origin() {
 }
 
 #[tokio::test]
-async fn the_page_is_served_without_a_token_and_with_the_csp() {
+async fn the_page_is_served_without_a_token_with_the_csp_and_revalidated() {
     let response = skyde_core::server::router(&host())
         .oneshot(Request::get("/").body(Body::empty()).unwrap())
         .await
@@ -108,6 +108,8 @@ async fn the_page_is_served_without_a_token_and_with_the_csp() {
         "{csp}"
     );
     assert_eq!(response.headers()[header::REFERRER_POLICY], "no-referrer");
+    // a browser revalidates every page file, so an upgrade never mixes old and new modules
+    assert_eq!(response.headers()[header::CACHE_CONTROL], "no-cache");
 }
 
 #[tokio::test]
